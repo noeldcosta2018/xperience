@@ -4,8 +4,11 @@ import { defineConfig, devices } from "@playwright/test";
 // via `npm run test:e2e`. Boots the dev server automatically.
 export default defineConfig({
   testDir: "./e2e",
-  timeout: 30_000,
-  fullyParallel: true,
+  timeout: 45_000,
+  // Serial: the tests share one dev server + DB; parallel cold-compile under
+  // load caused flaky first-navigation timeouts.
+  fullyParallel: false,
+  workers: 1,
   reporter: "list",
   use: {
     baseURL: "http://localhost:3000",

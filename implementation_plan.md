@@ -1,73 +1,50 @@
-# Implementation Plan — Phase 2: Profiles
+# Implementation Plan — Phase 3: Search
 
-**Goal:** Working Person and Organization profiles with the **two separate timelines** (career affiliations vs QF interactions), create/edit/soft-delete, affiliation add/close (never delete), interaction add/edit/soft-delete, expertise assignment, and the reusable **VoiceInput** component wired into long-text fields. Everything on-brand (burgundy) and every mutation writes an AuditLog row.
+**Goal:** One combined directory search across people and organizations, with composable filters, backed by real Postgres full-text (`tsvector` + GIN) and `pg_trgm` fuzzy name matching, plus voice search on the directory bar.
 
 **Mode:** Antigravity C. Halt for approval before execution.
 
-**Access rule this phase (interim, per access-control.md build note):** logged-in users read full profiles (gating OFF); writes gated by role — EDITOR/ENTITY_ADMIN/SUPER_ADMIN edit profiles & affiliations; CONTRIBUTOR+ add interactions; VIEWER read-only. Full grant model is Phase 5. Soft-delete only (`deletedAt`), never hard-delete.
+**Verify criterion (tasks.md):** a climate-policy expert is findable by expertise + region + QF involvement in one place; filters compose correctly.
 
 ---
 
-## Scope boundaries (to keep the phase honest)
-- **Tag assignment UI → Phase 4** (roadmap puts "assign multiple tags" there). Phase 2 **displays** tags and assigns **expertise** (taxonomy already seeded). See Q2.
-- **Search/filters → Phase 3.** Phase 2 ships minimal `/people` and `/organizations` **list** pages (newest first) just for navigation to profiles.
-- **Modals → Phase 8 polish.** Affiliation/interaction add/edit use inline forms / dedicated sections now (server-action friendly, robust), styled as cards.
-- **Field gating stays OFF** (decision #2).
+## Decisions I've defaulted (override if you want)
+- **New `/directory` route** = the combined search (Stitch screen 4), primary entry. Keep the plain `/people` and `/organizations` list pages from Phase 2 for now.
+- **Real FTS** per the task: generated `tsvector` columns + GIN, `pg_trgm` for fuzzy names — not ILIKE-only.
+- Search **respects nothing extra for access** — v1 gating is off, all authenticated users see results (decision #2).
+- Results ranked by FTS rank when a text query is present, else newest-updated.
 
-## 1. Brand theme + app shell (see Q1)
-- `[MODIFY] app/globals.css` — set shadcn CSS variables to the palette: primary Oryx burgundy `#660033`, dark burgundy `#4A0024`, canvas `#F7F5F3`, card white, gold accent `#B79A5B`, borders `#E5E1DC`.
-- `[MODIFY] app/layout.tsx` — Plus Jakarta Sans via `next/font/google`; keep RTL-ready.
-- `[NEW] components/app/TopNav.tsx` — burgundy top bar (entity name, user, role) per Block 0. Used by an `app` route group layout.
-- `[NEW] app/(app)/layout.tsx` — authed shell (redirects to /login if no session) + TopNav.
+## 1. Migration — FTS infrastructure
+Add via Prisma where possible, hand-edit the generated SQL for the generated columns.
+- `datasource` gains `extensions = [pgTrgm(map: "pg_trgm")]` + `previewFeatures = ["postgresqlExtensions"]` (if Prisma 7 still gates it); `CREATE EXTENSION IF NOT EXISTS pg_trgm`.
+- **Person**: add `searchVector Unsupported("tsvector")?` + `@@index([searchVector], type: Gin)`; hand-edit migration so the column is `GENERATED ALWAYS AS (to_tsvector('simple', coalesce(fullName,'') ...bio, region, country)) STORED`. Add a `gin_trgm_ops` index on `fullName`.
+- **Organization**: same, over `name, description, region, country`; trgm index on `name`.
+- Flow: `prisma migrate dev --create-only --name search` → edit `migration.sql` (extension, GENERATED columns, trgm index ops) → `prisma migrate dev` to apply → `prisma generate`.
+- Note: Prisma can't express `GENERATED` columns, so the generated-ness lives only in the migration SQL; schema keeps the `Unsupported("tsvector")?` field so no drift.
 
-## 2. Data access + domain helpers (pure, unit-testable)
-- `[NEW] lib/directory/affiliations.ts` — `deriveIsCurrent(endDate)`, `closeAffiliationData(endDate)`, sort newest-first. Pure.
-- `[NEW] lib/access/can.ts` — `canEditProfiles(role)`, `canAddInteractions(role)`, `canDelete(role)`. Pure (interim; Phase 5 replaces).
-- `[NEW] lib/directory/queries.ts` — server: `getPerson(id)` (with affiliations→org, expertise, tags, interactions fetched **separately**), `getOrganization(id)` (with ALL affiliations past+present→person, interactions, tags), `listPeople()`, `listOrganizations()`. Active queries filter `deletedAt: null`; profile pages may load archived to show the banner.
-- `activeFilter = { deletedAt: null }` shared constant (tested).
+## 2. Search query layer
+- `[NEW] lib/search/params.ts` — **pure**: `parseSearchParams(searchParams)` → normalized `SearchFilters` (q, scope All/People/Orgs, expertiseIds[], region, locationType, orgTypes[], tagIds[], currentAffiliation bool, qfInvolvement bool). Plus `hasActiveFilters()`, `toQueryString()`. Unit-tested.
+- `[NEW] lib/search/query.ts` — server: `searchDirectory(filters)` → `{ people, organizations, counts }`.
+  - Builds parameterized SQL with `Prisma.sql` fragments (no injection): people-id query joining `PersonExpertise`, `Affiliation` (current), `TagAssignment`, `Interaction` (QF involvement), with `searchVector @@ websearch_to_tsquery('simple', :q)` OR `fullName % :q` (trgm) when `q` present, ordered by `ts_rank`. Org-id query analogous (+ org type). Then hydrate the ids via Prisma `findMany` (with current affiliation + expertise for cards). Always applies `deletedAt IS NULL`.
+  - Scope: People tab runs only the people query; Organizations tab only orgs; All runs both.
 
-## 3. Server actions (each calls writeAudit)
-`[NEW] lib/directory/actions.ts`:
-- People: `createPerson`, `updatePerson`, `softDeletePerson`, `restorePerson`.
-- Orgs: `createOrganization`, `updateOrganization`, `softDeleteOrganization`, `restoreOrganization`.
-- Affiliations: `addAffiliation` (links to an existing org; sets isCurrent from endDate), `closeAffiliation` (set endDate + isCurrent=false — never delete).
-- Interactions: `addInteraction`, `updateInteraction`, `softDeleteInteraction`.
-- Each: check session + role capability, mutate, `writeAudit({action, resourceType, resourceId, before/after})`, `revalidatePath`.
+## 3. UI — /directory
+- `[NEW] app/(app)/directory/page.tsx` (server) — reads `searchParams`, calls `searchDirectory`, renders: search bar, segmented All/People/Orgs, result count, result cards (person vs org, distinct but consistent — name, type badge, location marker, expertise, current affiliation line).
+- `[NEW] components/search/SearchBar.tsx` (client) — text input bound to URL `?q=`, with the **VoiceInput** mic wired in (voice search); submits/updates query params.
+- `[NEW] components/search/FilterPanel.tsx` (client) — expertise (multi), region (text), Local/International, org type (multi), tags (grouped), "has current affiliation", "previous QF involvement". Updates URL params (removable filter chips). Server re-queries on navigation.
+- Add a "Directory" link to `TopNav`; point the home dashboard search at `/directory`.
 
-## 4. VoiceInput (reusable, engine interface)
-- `[NEW] lib/voice/engine.ts` — `VoiceEngine` interface (`start(onResult, onEnd)`, `stop()`, `isSupported`), `createVoiceEngine(lang)` returning a **Web Speech API** engine in the browser (dev) or an unsupported no-op when absent. Locale: English now, Arabic (`ar-QA`) selectable — production Azure Speech swap deferred (decision #7). Pure-ish factory, unit-testable for the unsupported path.
-- `[NEW] components/voice/VoiceInput.tsx` — client: a mic button beside a field; appends transcript via callback. `data-testid="voice-input"`.
-- Wire into: Person **bio** + **notes**, Organization **notes** + **description**, Interaction **description**.
-
-## 5. Forms + pages
-Client form components using the server actions, styled as cards:
-- `[NEW] components/directory/PersonForm.tsx`, `OrganizationForm.tsx`, `AffiliationForm.tsx`, `InteractionForm.tsx`, `ExpertisePicker.tsx`.
-- Pages (under `app/(app)/`):
-  - `people/page.tsx` (list), `people/new/page.tsx`, `people/[id]/page.tsx` (profile — header, gated-look contact card [shown, not gated in v1], **two separate timeline sections**, expertise, tags display, Archived banner if deleted), `people/[id]/edit/page.tsx`.
-  - `organizations/page.tsx`, `organizations/new/page.tsx`, `organizations/[id]/page.tsx` (details + **affiliated people past & present** + interactions + tags), `organizations/[id]/edit/page.tsx`.
-- Affiliation/interaction add + close/soft-delete live as sections on the person (and org for interactions) profile pages.
-- shadcn components to add: `input, textarea, label, card, badge, select` (Button exists).
-
-## 6. Tests — the Phase-2 gate
-- **Vitest units:** `deriveIsCurrent`/`closeAffiliationData`; `activeFilter`; `can.ts` capability matrix; a pure `buildPersonTimelines(affiliations, interactions)` proving the two lists stay **separate** (never merged); voice engine unsupported-path.
-- **Playwright e2e (seeded DB, login as super@qf.test):**
-  1. Create an organization, create a person, add a **current** affiliation to that org + a **past** one, add an interaction → person profile renders **two distinct timeline sections** (assert both, with the affiliation and interaction content in their own sections, not merged); the org profile lists the person under affiliated people (past + present).
-  2. Soft-delete the person → `/people` list no longer shows them, but the profile still loads with an **Archived** banner (row stays).
-  3. VoiceInput mic button is present on the bio field.
+## 4. Tests — the Phase-3 gate
+- **Vitest units:** `parseSearchParams` (defaults, scope coercion, array params, booleans); `toQueryString` round-trip; `hasActiveFilters`; a pure `buildOrderClause`/`hasTextQuery` helper.
+- **Playwright e2e (seeded + created via UI):** create an org, a person with expertise **Climate Policy** + region set + a QF interaction; go to `/directory`, filter by expertise=Climate Policy + region + "previous QF involvement" → the person appears (found in one place). Then tighten a filter that excludes them (e.g. wrong region) → they disappear (filters compose). Also assert the VoiceInput mic is present on the search bar.
 
 ## Files summary
-`[MODIFY]` app/globals.css, app/layout.tsx, package.json (shadcn comps), prisma/seed.ts (add a few sample Tags for display).
-`[NEW]` app/(app)/layout.tsx + people/** + organizations/**, components/app/TopNav.tsx, components/directory/*, components/voice/VoiceInput.tsx, components/ui/* (added), lib/directory/{affiliations,queries,actions}.ts, lib/access/can.ts, lib/voice/engine.ts, tests/*.test.ts, e2e/profiles.spec.ts.
+`[MODIFY]` prisma/schema.prisma (+ Unsupported tsvector fields, Gin indexes, extension), a new migration, components/app/TopNav.tsx, app/page.tsx (search → /directory), prisma/seed.ts (ensure a Climate Policy expert exists for a deterministic demo, optional).
+`[NEW]` lib/search/{params,query}.ts, app/(app)/directory/page.tsx, components/search/{SearchBar,FilterPanel}.tsx, tests/search.test.ts, e2e/search.spec.ts.
 
-## Execution order → `task.md`
-1. Theme + fonts + app shell/layout → 2. add shadcn comps → 3. pure helpers (affiliations, can, timelines) + unit tests → 4. queries → 5. actions (+audit) → 6. VoiceInput + engine → 7. Person pages/forms → 8. Organization pages/forms → 9. affiliation/interaction sections → 10. seed sample tags → 11. e2e → 12. **GATE** verify + test:e2e → 13. reviewer → 14. bookkeeping → `PHASE-COMPLETE: Phase 2`.
+## Execution order → task.md
+1. Schema + create-only migration → hand-edit SQL (extension, generated tsvector, trgm ops) → apply + generate → 2. `lib/search/params.ts` + unit tests → 3. `lib/search/query.ts` (raw FTS + hydrate) → 4. `/directory` page → 5. SearchBar (+voice) + FilterPanel → 6. TopNav/home wiring → 7. e2e → 8. GATE verify + test:e2e → 9. reviewer → 10. bookkeeping → `PHASE-COMPLETE: Phase 3`.
 
----
-
-## Questions to confirm before I build
-
-**Q1 — Apply the burgundy brand theme now, or stay minimal until Phase 8?** The Stitch pack gives a full palette + Plus Jakarta Sans. Applying it now (CSS variables + font + a burgundy top nav) is cheap and sets the visual language for every later screen; deep polish still happens in Phase 8. Recommend applying it now.
-
-**Q2 — Tag *assignment* in Phase 2 or Phase 4?** The roadmap puts "assign multiple tags to a profile" in Phase 4 (with tag CRUD). I recommend Phase 2 **displays** tags + assigns **expertise** only, and full tag assignment lands in Phase 4. (Alternative: pull basic tag assignment forward into Phase 2.)
-
-**Note (no action needed):** interim write-permission gating (EDITOR+ edits, CONTRIBUTOR+ adds interactions, VIEWER read-only) is a placeholder until the Phase 5 grant model; profiles remain readable to all authenticated users.
+## Risk notes
+- The generated-`tsvector` + Prisma `Unsupported` interplay is the fiddly part; if drift appears on the next `migrate`, the fix is to keep the column in schema as `Unsupported("tsvector")?` and never let Prisma rewrite it. I'll verify `prisma migrate status` is clean after applying.
+- Raw SQL uses `Prisma.sql`/parameter binding only — no string interpolation of user input.

@@ -61,8 +61,14 @@ export default async function Home() {
       </div>
       <div className="flex gap-3">
         <Link
-          href="/people"
+          href="/directory"
           className="bg-primary text-primary-foreground inline-flex items-center rounded-md px-4 py-2 text-sm font-medium"
+        >
+          Search directory
+        </Link>
+        <Link
+          href="/people"
+          className="inline-flex items-center rounded-md border px-4 py-2 text-sm font-medium"
         >
           People
         </Link>

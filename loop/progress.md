@@ -52,3 +52,15 @@ Append one short entry per iteration: what you did, what you learned, anything t
 **Advisories carried forward (reviewer, low/none-blocking):**
 - `updatePerson` expertise reconcile is delete-all-then-recreate (not in a `$transaction`) — fine at v1 scale; consider wrapping later.
 - `restore*` actions revalidate without redirect (intentional).
+
+## 2026-07-02 — Phase 3: Search ✅
+
+**Did:** Real Postgres FTS — `pg_trgm` extension + GENERATED `tsvector` columns (GIN-indexed) on Person/Organization, `gin_trgm_ops` indexes for fuzzy names. Migration hand-authored (Prisma can't express GENERATED); schema keeps `searchVector Unsupported("tsvector")`; `migrate status` clean. `lib/search/query.ts` runs parameterized `Prisma.sql` (websearch_to_tsquery + trgm `%`, composable `EXISTS` filters for expertise/tags/current-affiliation/QF-involvement), hydrated via Prisma + reordered by rank; org query skipped when people-only filters active. Pure `lib/search/params.ts`. `/directory` combined search (All/People/Orgs scope, all filters) + VoiceInput voice search. Wired into TopNav + home. 5 new unit tests (33 total) + `e2e/search.spec.ts`.
+
+**Verify:** `npm run verify` green (typecheck + lint + 33 tests + build); `npm run test:e2e` green (5). Reviewer PASS — SQL-injection safety confirmed clean (all user input parameter-bound via Prisma.sql/Prisma.join).
+
+**Learned / watch next time:**
+- **GENERATED tsvector + Prisma:** create the migration with `--create-only`, hand-edit `ADD COLUMN ... tsvector` → `... GENERATED ALWAYS AS (to_tsvector('simple', coalesce(...))) STORED`, add `CREATE EXTENSION pg_trgm` at top. Keep column as `Unsupported("tsvector")?` in schema so no drift. `migrate dev` still didn't regenerate the client — run `prisma generate` after.
+- **trgm index opclass in schema:** `@@index([fullName(ops: raw("gin_trgm_ops"))], type: Gin, map: "...")` — no `postgresqlExtensions` preview flag needed; the extension is created in the migration SQL.
+- **Query tsvector via `$queryRaw`** with `Prisma.sql`/`Prisma.join` — the Prisma query builder can't filter `Unsupported` columns. Bind ILIKE wildcards into the *parameter* (`${"%"+region+"%"}`), enum casts as `${val}::"EnumName"`.
+- **E2E flakiness:** parallel specs against one `next dev` server timed out during cold route compilation. Set `fullyParallel:false, workers:1` in playwright.config → reliably green. (reuseExistingServer can leave a stale server; re-run if a cold run flakes.)

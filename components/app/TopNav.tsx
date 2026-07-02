@@ -20,6 +20,9 @@ export function TopNav({
             QF Talent Directory
           </Link>
           <nav className="flex items-center gap-4 text-sm opacity-90">
+            <Link href="/directory" className="hover:opacity-100">
+              Directory
+            </Link>
             <Link href="/people" className="hover:opacity-100">
               People
             </Link>

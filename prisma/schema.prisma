@@ -68,10 +68,17 @@ model Person {
   updatedAt DateTime  @updatedAt
   deletedAt DateTime? // Soft-delete only. Never hard-delete.
 
+  // Full-text search vector. Materialized as a Postgres GENERATED column in the
+  // migration (Prisma can't express GENERATED); kept here as Unsupported so
+  // Prisma tracks the column without rewriting it.
+  searchVector Unsupported("tsvector")?
+
   @@index([locationType])
   @@index([region])
   @@index([status])
   @@index([deletedAt])
+  @@index([searchVector], type: Gin)
+  @@index([fullName(ops: raw("gin_trgm_ops"))], type: Gin, map: "person_fullname_trgm")
 }
 
 model Organization {
@@ -97,11 +104,17 @@ model Organization {
   updatedAt DateTime  @updatedAt
   deletedAt DateTime? // Soft-delete only.
 
+  // Full-text search vector (GENERATED column — see migration). Unsupported so
+  // Prisma tracks but does not rewrite it.
+  searchVector Unsupported("tsvector")?
+
   @@index([type])
   @@index([locationType])
   @@index([region])
   @@index([status])
   @@index([deletedAt])
+  @@index([searchVector], type: Gin)
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "organization_name_trgm")
 }
 
 // Career history. Time-boxed. Past entries kept, never deleted.

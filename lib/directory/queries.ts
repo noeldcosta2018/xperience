@@ -75,6 +75,13 @@ export async function listExpertise() {
   return prisma.expertise.findMany({ orderBy: { name: "asc" } });
 }
 
+export async function listTagCategoriesWithTags() {
+  return prisma.tagCategory.findMany({
+    orderBy: { name: "asc" },
+    include: { tags: { orderBy: { name: "asc" } } },
+  });
+}
+
 export async function listOrganizationsForPicker() {
   return prisma.organization.findMany({
     where: activeFilter,

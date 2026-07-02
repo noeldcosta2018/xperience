@@ -37,11 +37,11 @@ Decisions in `loop/decisions.md` override `docs/`.
   - Note: tag *assignment* deferred to Phase 4 (roadmap); Phase 2 displays tags + assigns expertise. Interim write-gating until Phase 5.
 
 ## Phase 3 — Search
-- [ ] Combined search across people and organizations.
-- [ ] Filters: free text, expertise (from taxonomy), region, local/international, org type, current affiliation, tags, previous QF involvement.
-- [ ] Postgres full-text (tsvector + GIN) and pg_trgm for fuzzy names.
-- [ ] Voice search: the VoiceInput component on the directory search bar.
-- **Verify:** a climate-policy expert is findable by expertise + region + QF involvement in one place; filters compose correctly.
+- [x] Combined search across people and organizations.
+- [x] Filters: free text, expertise (from taxonomy), region, local/international, org type, current affiliation, tags, previous QF involvement.
+- [x] Postgres full-text (tsvector + GIN) and pg_trgm for fuzzy names.
+- [x] Voice search: the VoiceInput component on the directory search bar.
+- **Verify:** a climate-policy expert is findable by expertise + region + QF involvement in one place; filters compose correctly. ✅ (33 unit tests + 5 e2e incl. search.spec; verify + test:e2e green; reviewer PASS, SQL-injection safety confirmed)
 
 ## Phase 4 — Tags and strategic mapping
 - [ ] TagCategory and Tag CRUD in admin (no hardcoded lists).

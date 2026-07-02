@@ -11,7 +11,8 @@ import type {
 } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { requireSession } from "@/lib/auth/session";
-import { canAddInteractions, canDelete, canEditProfiles } from "@/lib/access/can";
+import { canEditProfiles } from "@/lib/access/can";
+import { assertCanContribute, assertCanEdit } from "@/lib/access/guard";
 import { writeAudit, toJsonSafe } from "@/lib/audit";
 import { deriveIsCurrent, closeAffiliationData } from "./affiliations";
 
@@ -59,6 +60,7 @@ export async function createPerson(formData: FormData) {
       bio: optStr(formData, "bio"),
       notes: optStr(formData, "notes"),
       createdById: ctx.userId,
+      ownerEntityId: ctx.qfEntityId,
     },
   });
 
@@ -84,7 +86,7 @@ export async function createPerson(formData: FormData) {
 
 export async function updatePerson(id: string, formData: FormData) {
   const ctx = await requireSession();
-  if (!canEditProfiles(ctx.roleName)) throw new Error("Forbidden");
+  await assertCanEdit(ctx, "PERSON", id);
 
   const before = await prisma.person.findUnique({
     where: { id },
@@ -134,7 +136,7 @@ export async function updatePerson(id: string, formData: FormData) {
 
 export async function softDeletePerson(id: string) {
   const ctx = await requireSession();
-  if (!canDelete(ctx.roleName)) throw new Error("Forbidden");
+  await assertCanEdit(ctx, "PERSON", id);
   await prisma.person.update({ where: { id }, data: { deletedAt: new Date() } });
   await writeAudit({
     userId: ctx.userId,
@@ -149,7 +151,7 @@ export async function softDeletePerson(id: string) {
 
 export async function restorePerson(id: string) {
   const ctx = await requireSession();
-  if (!canDelete(ctx.roleName)) throw new Error("Forbidden");
+  await assertCanEdit(ctx, "PERSON", id);
   await prisma.person.update({ where: { id }, data: { deletedAt: null } });
   await writeAudit({
     userId: ctx.userId,
@@ -180,6 +182,7 @@ export async function createOrganization(formData: FormData) {
       description: optStr(formData, "description"),
       notes: optStr(formData, "notes"),
       createdById: ctx.userId,
+      ownerEntityId: ctx.qfEntityId,
     },
   });
 
@@ -197,7 +200,7 @@ export async function createOrganization(formData: FormData) {
 
 export async function updateOrganization(id: string, formData: FormData) {
   const ctx = await requireSession();
-  if (!canEditProfiles(ctx.roleName)) throw new Error("Forbidden");
+  await assertCanEdit(ctx, "ORGANIZATION", id);
 
   const before = await prisma.organization.findUnique({ where: { id } });
   if (!before) throw new Error("Not found");
@@ -233,7 +236,7 @@ export async function updateOrganization(id: string, formData: FormData) {
 
 export async function softDeleteOrganization(id: string) {
   const ctx = await requireSession();
-  if (!canDelete(ctx.roleName)) throw new Error("Forbidden");
+  await assertCanEdit(ctx, "ORGANIZATION", id);
   await prisma.organization.update({ where: { id }, data: { deletedAt: new Date() } });
   await writeAudit({
     userId: ctx.userId,
@@ -248,7 +251,7 @@ export async function softDeleteOrganization(id: string) {
 
 export async function restoreOrganization(id: string) {
   const ctx = await requireSession();
-  if (!canDelete(ctx.roleName)) throw new Error("Forbidden");
+  await assertCanEdit(ctx, "ORGANIZATION", id);
   await prisma.organization.update({ where: { id }, data: { deletedAt: null } });
   await writeAudit({
     userId: ctx.userId,
@@ -265,7 +268,7 @@ export async function restoreOrganization(id: string) {
 // ---- Affiliation (never deleted) -----------------------------------------
 export async function addAffiliation(personId: string, formData: FormData) {
   const ctx = await requireSession();
-  if (!canEditProfiles(ctx.roleName)) throw new Error("Forbidden");
+  await assertCanEdit(ctx, "PERSON", personId);
 
   const endDate = optDate(formData, "endDate");
   const affiliation = await prisma.affiliation.create({
@@ -294,10 +297,10 @@ export async function addAffiliation(personId: string, formData: FormData) {
 
 export async function closeAffiliation(affiliationId: string, formData: FormData) {
   const ctx = await requireSession();
-  if (!canEditProfiles(ctx.roleName)) throw new Error("Forbidden");
 
   const before = await prisma.affiliation.findUnique({ where: { id: affiliationId } });
   if (!before) throw new Error("Not found");
+  await assertCanEdit(ctx, "PERSON", before.personId);
 
   const endDate = optDate(formData, "endDate") ?? new Date();
   const affiliation = await prisma.affiliation.update({
@@ -321,10 +324,10 @@ export async function closeAffiliation(affiliationId: string, formData: FormData
 // ---- Interaction ---------------------------------------------------------
 export async function addInteraction(formData: FormData) {
   const ctx = await requireSession();
-  if (!canAddInteractions(ctx.roleName)) throw new Error("Forbidden");
 
   const subjectType = str(formData, "subjectType") as InteractionSubjectType;
   const subjectId = str(formData, "subjectId");
+  await assertCanContribute(ctx, subjectType, subjectId);
 
   const interaction = await prisma.interaction.create({
     data: {
@@ -354,7 +357,10 @@ export async function addInteraction(formData: FormData) {
 
 export async function softDeleteInteraction(id: string) {
   const ctx = await requireSession();
-  if (!canDelete(ctx.roleName)) throw new Error("Forbidden");
+
+  const existing = await prisma.interaction.findUnique({ where: { id } });
+  if (!existing) throw new Error("Not found");
+  await assertCanEdit(ctx, existing.subjectType, existing.subjectId);
 
   const before = await prisma.interaction.update({
     where: { id },

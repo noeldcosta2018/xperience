@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getSessionContext } from "@/lib/auth/session";
 import { canAccessAdmin } from "@/lib/access/can";
 
-const PLACEHOLDERS = ["Entities", "Users", "Roles", "Access grants", "Audit log"];
+const PLACEHOLDERS = ["Entities", "Users", "Roles", "Audit log"];
 
 export default async function AdminLayout({
   children,
@@ -24,6 +24,12 @@ export default async function AdminLayout({
           className="hover:bg-muted rounded-md px-2 py-1.5 font-medium"
         >
           Tag categories
+        </Link>
+        <Link
+          href="/admin/settings"
+          className="hover:bg-muted rounded-md px-2 py-1.5 font-medium"
+        >
+          Settings
         </Link>
         {PLACEHOLDERS.map((p) => (
           <span key={p} className="text-muted-foreground/50 px-2 py-1.5">

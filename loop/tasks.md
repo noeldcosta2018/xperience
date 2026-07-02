@@ -51,12 +51,12 @@ Decisions in `loop/decisions.md` override `docs/`.
 - **Verify:** one profile carries three tags across categories at once; the directory filters by each. ✅ (36 unit tests + 6 e2e incl. tags.spec; verify + test:e2e green; reviewer PASS)
 
 ## Phase 5 — Access control *(supervise closely, Opus)*
-- [ ] Role baseline permissions enforced (SUPER_ADMIN, ENTITY_ADMIN, EDITOR, CONTRIBUTOR, VIEWER).
-- [ ] Ownership defaults: owning entity gets full edit, others get baseline.
-- [ ] Per-profile AccessGrant (entity-level), controlling edit/full.
-- [ ] No field-level read gating. Add the admin `fieldGatingEnabled` flag (default off) as the future switch only.
-- [ ] Grants write AuditLog.
-- **Verify:** one team has full edit on a profile while another is view-only on the same profile; read stays open; edit respects role + grant + ownership; granting writes an audit row.
+- [x] Role baseline permissions enforced (SUPER_ADMIN, ENTITY_ADMIN, EDITOR, CONTRIBUTOR, VIEWER).
+- [x] Ownership defaults: owning entity gets full edit, others get baseline. (ownerEntityId + backfill)
+- [x] Per-profile AccessGrant (entity-level), controlling edit/full. (AccessManager on profiles)
+- [x] No field-level read gating. Add the admin `fieldGatingEnabled` flag (default off) as the future switch only. (flag + admin toggle; nothing consumes it)
+- [x] Grants write AuditLog. (GRANT on create, DELETE on revoke)
+- **Verify:** one team has full edit on a profile while another is view-only on the same profile; read stays open; edit respects role + grant + ownership; granting writes an audit row. ✅ (47 unit tests incl. policy matrix + 7 e2e incl. access.spec; verify + test:e2e green; reviewer PASS — no authorization bypass)
 
 ## Phase 6 — Succession
 - [ ] Register positions (ENTITY_ADMIN / SUPER_ADMIN). Positions visible to all entities.

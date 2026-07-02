@@ -26,12 +26,16 @@ export async function getPerson(id: string) {
     include: { tag: { include: { category: true } } },
   });
 
+  const grants = await prisma.accessGrant.findMany({
+    where: { resourceType: "PERSON", resourceId: id },
+  });
+
   // Build the two parallel histories as separate lists (never merged).
   const timelines = buildPersonTimelines(
     sortAffiliationsNewestFirst(person.affiliations),
     interactions,
   );
-  return { person, ...timelines, tags };
+  return { person, ...timelines, tags, grants };
 }
 
 // An organization profile: the record + EVERYONE ever affiliated (past and
@@ -55,7 +59,11 @@ export async function getOrganization(id: string) {
     include: { tag: { include: { category: true } } },
   });
 
-  return { organization, affiliations: organization.affiliations, interactions, tags };
+  const grants = await prisma.accessGrant.findMany({
+    where: { resourceType: "ORGANIZATION", resourceId: id },
+  });
+
+  return { organization, affiliations: organization.affiliations, interactions, tags, grants };
 }
 
 export async function listPeople() {
@@ -83,6 +91,10 @@ export async function listOrganizations() {
 
 export async function listExpertise() {
   return prisma.expertise.findMany({ orderBy: { name: "asc" } });
+}
+
+export async function listEntities() {
+  return prisma.qFEntity.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } });
 }
 
 // All categories + tags, including archived — for the admin module.

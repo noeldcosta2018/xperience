@@ -59,6 +59,9 @@ model Person {
   notes        String?
   status       RecordStatus @default(ACTIVE)
   createdById  String
+  // Owning QF entity (scalar ref to QFEntity). Owner gets FULL edit; others get
+  // baseline VIEW unless an AccessGrant opens it up. See docs/access-control.md.
+  ownerEntityId String?
 
   affiliations Affiliation[]
   expertise    PersonExpertise[]
@@ -77,6 +80,7 @@ model Person {
   @@index([region])
   @@index([status])
   @@index([deletedAt])
+  @@index([ownerEntityId])
   @@index([searchVector], type: Gin)
   @@index([fullName(ops: raw("gin_trgm_ops"))], type: Gin, map: "person_fullname_trgm")
 }
@@ -97,6 +101,8 @@ model Organization {
   metadata       Json? // type-specific fields (faculties, mandates) until promoted
   status         RecordStatus @default(ACTIVE)
   createdById    String
+  // Owning QF entity (scalar ref to QFEntity). See Person.ownerEntityId.
+  ownerEntityId  String?
 
   affiliations Affiliation[]
 
@@ -113,6 +119,7 @@ model Organization {
   @@index([region])
   @@index([status])
   @@index([deletedAt])
+  @@index([ownerEntityId])
   @@index([searchVector], type: Gin)
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "organization_name_trgm")
 }

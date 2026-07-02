@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import type { TagSubjectType } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { requireSession } from "@/lib/auth/session";
-import { canAssignTags } from "@/lib/access/can";
+import { assertCanContribute } from "@/lib/access/guard";
 import { writeAudit, toJsonSafe } from "@/lib/audit";
 
 function subjectPath(subjectType: TagSubjectType, subjectId: string): string {
@@ -19,7 +19,7 @@ export async function assignTag(
   formData: FormData,
 ) {
   const ctx = await requireSession();
-  if (!canAssignTags(ctx.roleName)) throw new Error("Forbidden");
+  await assertCanContribute(ctx, subjectType, subjectId);
 
   const tagId = typeof formData.get("tagId") === "string" ? String(formData.get("tagId")) : "";
   if (!tagId) return;
@@ -46,7 +46,10 @@ export async function assignTag(
 
 export async function unassignTag(assignmentId: string) {
   const ctx = await requireSession();
-  if (!canAssignTags(ctx.roleName)) throw new Error("Forbidden");
+
+  const existing = await prisma.tagAssignment.findUnique({ where: { id: assignmentId } });
+  if (!existing) throw new Error("Not found");
+  await assertCanContribute(ctx, existing.subjectType, existing.subjectId);
 
   const before = await prisma.tagAssignment.delete({ where: { id: assignmentId } });
   await writeAudit({

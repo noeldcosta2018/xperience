@@ -1,3 +1,3 @@
-# Phase 4 — Tags & strategic mapping — COMPLETE
+# Phase 5 — Access control — COMPLETE
 
-All tasks done; verify + test:e2e green; reviewer PASS. See loop/progress.md.
+All tasks done; verify + test:e2e green; reviewer PASS (no authorization bypass). See loop/progress.md.

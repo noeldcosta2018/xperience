@@ -78,3 +78,18 @@ Append one short entry per iteration: what you did, what you learned, anything t
 - Passing bound server actions (`fn.bind(null, id, bool)`) from server components to client components works for archive/restore toggles.
 
 **Non-blocking (reviewer):** archive-toggle audit rows carry `after:{archived}` but no `before` (trivially inferable) — fine.
+
+## 2026-07-02 — Phase 5: Access control ✅ (load-bearing)
+
+**Did:** Replaced interim role-only checks with the real segmented model. `lib/access/policy.ts` (pure): `resolveResourceLevel` (super→FULL, owner-entity→FULL, entity/user grants, read-open VIEW floor, highest wins) + `canEditProfile`/`canContribute`/`canManageGrants` (role × level). `lib/access/guard.ts` loads owner+grants from DB and asserts before every mutation. `ownerEntityId` on Person/Org (migration + backfill from createdById), set server-side on create. Per-profile `AccessManager` (entity → VIEW/EDIT/FULL) gated to admins with FULL; `createGrant` (audit GRANT) / `revokeGrant` (audit DELETE). `fieldGatingEnabled` AppConfig flag (default off) + `/admin/settings` toggle (SUPER_ADMIN) — **nothing consumes it** (read stays open). Profile pages gate all controls via the same policy; read (name/contact/timelines) ungated. 47 unit tests (incl. `policy.test.ts` role×level×ownership matrix) + `e2e/access.spec.ts`.
+
+**Model (user-confirmed):** editing/affiliations/soft-delete require the user's ENTITY to own the profile OR hold EDIT/FULL grant; contributing (interactions/tags) also requires EDIT-level; grants need FULL + admin role; SUPER_ADMIN FULL everywhere; read open to all.
+
+**Verify:** `npm run verify` green (47 tests + build); `npm run test:e2e` green (7 — existing super-admin tests unaffected). Reviewer PASS, adversarial — **no authorization bypass**; every mutation asserts on the real resource, no client-trusted owner/level.
+
+**Learned / watch next time:**
+- **Editing an already-applied migration file breaks its checksum** → `migrate dev` demands a reset. Non-destructive fix: `sha256sum` the file, `UPDATE "_prisma_migrations" SET checksum=... WHERE migration_name=...` via `npx prisma db execute --stdin` (Prisma 7: no `--schema` flag). Better: apply new migrations with `migrate deploy` (records current-file checksum) rather than re-`migrate dev` after a hand-edit.
+- Generated-column drift recurs on EVERY migration touching Person/Org: `--create-only`, strip the `ALTER COLUMN "searchVector" DROP DEFAULT` lines, `migrate deploy`.
+- Prisma enums (InteractionSubjectType, TagSubjectType, AccessResourceType) are string-literal unions, so `PERSON`/`ORGANIZATION` values are cross-assignable — no cast needed passing subjectType to the access guard.
+
+**Non-blocking (reviewer):** implementation_plan doc drift (getFieldGatingEnabled is in config.ts not settings.ts) — cosmetic.

@@ -159,6 +159,13 @@ async function main() {
     await prisma.expertise.upsert({ where: { name }, update: {}, create: { name } });
   }
 
+  // Future field-gating switch — OFF in v1 (read stays open). See decisions.md #2.
+  await prisma.appConfig.upsert({
+    where: { key: "fieldGatingEnabled" },
+    update: {},
+    create: { key: "fieldGatingEnabled", value: "false" },
+  });
+
   console.log(
     `seed: ${users.length} users, ${ROLES.length} roles, 2 entities, ` +
       `${MAPPING_STATUSES.length} statuses, ${TAG_CATEGORIES.length} tag categories, ` +

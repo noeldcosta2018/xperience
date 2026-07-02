@@ -1,58 +1,79 @@
-# Implementation Plan — Phase 4: Tags & Strategic Mapping
+# Implementation Plan — Phase 5: Access Control (load-bearing)
 
-**Goal:** Admin-managed tag categories + tags (no hardcoded lists), assign multiple tags to a profile, filter the directory by tag and by category, and an optional interaction→initiative-tag link. This is the first **admin module** surface.
+**Goal:** Replace the interim "editors can edit everything" checks with the real segmented model: role baseline + per-profile ownership + per-profile AccessGrant. Read stays open to all authenticated users (field gating OFF, flag added for later). Grants write audit.
 
-**Mode:** Antigravity C. Halt for approval before execution.
+**Mode:** Antigravity C, supervised closely (Opus). Halt for approval — especially the resolution model below.
 
-**Verify criterion (tasks.md):** one profile carries three tags across categories at once; the directory filters by each.
+**Verify criterion (tasks.md):** one team has full edit on a profile while another is view-only on the same profile; read stays open; edit respects role + grant + ownership; granting writes an audit row.
 
 ---
 
-## What's already done (Phase 3)
-The directory already renders tag checkboxes grouped by category and filters by `tagId`. Phase 4 adds the **admin CRUD**, **tag assignment UI on profiles**, a **by-category** filter, and the optional interaction link.
+## The resolution model (this is the crux — please confirm, Q1/Q2)
 
-## Access (from access-control.md roles table)
-- **Manage tag categories/tags (admin):** SUPER_ADMIN (see Q1).
-- **Assign tags to profiles:** CONTRIBUTOR and up ("Add interactions and tags"). New `canAssignTags(role)` and `canManageTaxonomies(role)` in `lib/access/can.ts` (unit-tested).
+Two independent dimensions combine for every mutation:
 
-## 1. Migration — archive flags
-- Add `archived Boolean @default(false)` to `Tag` and `TagCategory` (Stitch shows archive, not delete; tags are metadata but assignments must not orphan). Normal Prisma migration (no raw SQL). Pickers/filters hide archived; assigned rows keep working.
+**A. Resource access level** — how much the user's *entity* may touch *this* profile. One of `NONE < VIEW < EDIT < FULL`:
+- SUPER_ADMIN → `FULL` on everything.
+- Base = `VIEW` (read is open to all authenticated users).
+- Ownership: if `resource.ownerEntityId === user.entityId` → `FULL`.
+- Grants: any `AccessGrant` for the user's entity (or the user directly) on this resource → its level.
+- Effective = the **highest** applicable level.
 
-## 2. Admin module shell + tag admin
-- `[NEW] app/(app)/admin/layout.tsx` — admin nav (Tag categories now; Entities/Users/Roles/Grants/Audit as disabled placeholders for Phase 8). Redirects non-admins.
-- `[NEW] app/(app)/admin/tags/page.tsx` — categories with their tags; forms to add category, add tag (under a category), rename, archive/restore.
-- `[NEW] lib/admin/tags.ts` — server actions: `createTagCategory`, `renameTagCategory`, `archiveTagCategory`/restore, `createTag`, `renameTag`, `archiveTag`/restore. Each `canManageTaxonomies` + `writeAudit`.
+**B. Role capability** — what *kind* of action the role permits, regardless of resource:
+- Edit core fields / affiliations / soft-delete: EDITOR, ENTITY_ADMIN, SUPER_ADMIN.
+- Add interactions / assign tags: CONTRIBUTOR and up.
+- Manage grants: ENTITY_ADMIN (own-entity resources), SUPER_ADMIN.
+- Manage taxonomies / admin: (already Phase 4) SUPER_ADMIN + ENTITY_ADMIN.
 
-## 3. Tag assignment on profiles
-- `[NEW] lib/directory/tags.ts` — `assignTag({subjectType, subjectId, tagId})`, `unassignTag(assignmentId)`. `canAssignTags` + `writeAudit` (action GRANT? no — CREATE/DELETE on TagAssignment). Revalidate the profile.
-- `[NEW] components/directory/TagManager.tsx` (client) — shows assigned tags (removable chips) + an add-picker of non-archived tags grouped by category. Wired into Person and Organization profile pages.
-- `[MODIFY] lib/directory/queries.ts` — `getPerson`/`getOrganization` also load assigned tags (TagAssignment→Tag→category) for the profile; add `listTagsGroupedActive()` for pickers (exclude archived).
-- Render an assigned-tags section on both profiles (replaces the current empty tag display).
+**A mutation is allowed iff the role permits the action AND the resource level is sufficient:**
+- edit/affiliation/delete → role allows editing **AND** level ≥ `EDIT`.
+- add interaction / assign tag → role allows contributing **AND** level ≥ `EDIT` (Q2).
+- create grant → role can manage grants **AND** level == `FULL`.
+- **read/view a profile → always** (open in v1).
 
-## 4. Directory: filter by category
-- `[MODIFY] lib/search/params.ts` — add `categoryIds: string[]` (param `category`), parse + serialize (unit-tested).
-- `[MODIFY] lib/search/query.ts` — category filter = EXISTS a TagAssignment whose tag's `categoryId` ∈ categoryIds (people & orgs).
-- `[MODIFY] components/search/SearchControls.tsx` — a "whole category" checkbox per category alongside the per-tag checkboxes.
+Consequence (Q1): an EDITOR can only edit a profile their **entity owns** or has been **granted** on — not every profile. This is what "data shared, access segmented" means, and it flips the current interim behavior.
 
-## 5. Optional — interaction → initiative tag (see Q2)
-- `[MODIFY] components/directory/InteractionForm.tsx` — multi-select of "Strategic Initiative" tags; store ids in `Interaction.relatedTagIds`.
-- `[MODIFY] lib/directory/actions.ts addInteraction` — persist `relatedTagIds`; show them on the interaction row.
+## 1. Schema + migration — ownership
+- Add `ownerEntityId String?` to `Person` and `Organization` (+ index). Set on create to the creator's `qfEntityId`. Backfill existing rows in the migration SQL from `createdById`'s user entity.
+- Add `AppConfig` seed row `fieldGatingEnabled = "false"` (the future switch; no gating logic reads it yet).
 
-## 6. Tests — the Phase-4 gate
-- **Vitest units:** `canManageTaxonomies`/`canAssignTags`; extended `parseSearchParams` with `categoryIds`; a pure `groupTagsByCategory` helper if added.
-- **Playwright e2e (as super):** in `/admin/tags` create a new category + a tag (proves admin CRUD, no hardcoded list). Create a person; assign **three tags across different categories**; the profile shows all three. In `/directory`, filter by each of the three tags (and by a category) → the person is found; filter by an unrelated tag → excluded. (Proves the verify criterion.)
+## 2. Pure policy layer (heavily unit-tested — the core of this phase)
+- `[NEW] lib/access/policy.ts`:
+  - `type AccessLevel = "NONE"|"VIEW"|"EDIT"|"FULL"`, order helper `atLeast(a, b)`.
+  - `resolveResourceLevel(ctx, { ownerEntityId, grants })` → AccessLevel (pure).
+  - `canEditProfile(roleName, level)`, `canContribute(roleName, level)`, `canManageGrants(roleName, level)` — combine role predicates (reusing `lib/access/can.ts`) with the level. Pure.
+- Big unit-test matrix: super/entity-admin/editor/contributor/viewer × owned/granted-VIEW/granted-EDIT/granted-FULL/none.
+
+## 3. Enforce in server actions
+- `[NEW] lib/access/guard.ts` — server helper `getResourceLevel(ctx, resourceType, resourceId)` loads `ownerEntityId` + grants and returns the level; `assertCanEdit`/`assertCanContribute`/`assertCanManageGrants` throw `Forbidden` when denied.
+- `[MODIFY] lib/directory/actions.ts` — every mutation loads the (subject) resource level and asserts via the policy instead of `canEditProfiles(role)`. Create actions set `ownerEntityId = ctx.qfEntityId` and only need the role capability.
+- `[MODIFY] lib/directory/tags.ts` — assignTag/unassignTag assert `canContribute` on the subject.
+
+## 4. Grants + management UI
+- `[NEW] lib/access/actions.ts` — `createGrant(resourceType, resourceId, formData{subjectEntityId, level})`, `revokeGrant(grantId)`. Assert `canManageGrants`; write `AuditLog` with action `GRANT`. Entity-level grants only in v1 (subjectType ENTITY).
+- `[NEW] components/access/AccessManager.tsx` (client) — on person & org profiles, visible only when `canManageGrants`: list current entity grants (level + revoke), form to grant an entity a level. Needs `listEntities()`.
+- `[MODIFY] queries.ts` — `getPerson`/`getOrganization` also load `grants` (AccessGrant for the resource); profile pages compute `level` and gate every control (Edit/Archive/affiliation/interaction/tag/grant) through the policy.
+
+## 5. fieldGatingEnabled (flag only)
+- `[NEW] lib/admin/settings.ts` — `getFieldGatingEnabled()` (reads AppConfig), `setFieldGatingEnabled(bool)` (SUPER_ADMIN, audited).
+- `[NEW] app/(app)/admin/settings/page.tsx` — a single toggle; note "read gating is off in v1; this is the future switch." No field is actually gated.
+
+## 6. Tests — the Phase-5 gate
+- **Vitest (extensive):** the `resolveResourceLevel` matrix; the three combined capability checks across roles×levels; `atLeast` ordering. These are the most important tests in the project so far.
+- **Playwright e2e (`access.spec.ts`), multi-user:**
+  1. WISE entity-admin creates person P (owned by WISE) → can Edit.
+  2. R&D editor opens P → **reads** name (open) but **no** Edit/Archive/add controls (not owner, no grant).
+  3. WISE admin grants R&D entity `EDIT` on P (AccessManager) → grant row appears.
+  4. R&D editor reopens P → Edit control now present; can edit.
+  This proves full-edit-for-one-team, view-only-for-another, read-open, grant-enables-edit. (Grant→audit is unit-tested on the action.)
 
 ## Files summary
-`[NEW]` migration, app/(app)/admin/{layout,tags/page}.tsx, lib/admin/tags.ts, lib/directory/tags.ts, components/directory/TagManager.tsx, tests updates, e2e/tags.spec.ts.
-`[MODIFY]` prisma/schema.prisma, lib/access/can.ts, lib/directory/queries.ts, lib/search/{params,query}.ts, components/search/SearchControls.tsx, app/(app)/people/[id]/page.tsx, app/(app)/organizations/[id]/page.tsx, components/app/TopNav.tsx (Admin link for admins), components/directory/InteractionForm.tsx + actions (if Q2 = now).
+`[NEW]` migration, lib/access/{policy,guard,actions}.ts, lib/admin/settings.ts, components/access/AccessManager.tsx, app/(app)/admin/settings/page.tsx, tests/policy.test.ts, e2e/access.spec.ts.
+`[MODIFY]` prisma/schema.prisma, lib/directory/{actions,tags,queries}.ts, app/(app)/people/[id]/page.tsx, app/(app)/organizations/[id]/page.tsx, app/(app)/admin/layout.tsx (enable Settings + Access-related nav), prisma/seed.ts (AppConfig flag).
 
 ## Execution order → task.md
-1. Migration (archive flags) → apply + generate → 2. can.ts helpers + units → 3. tag admin actions + admin shell + /admin/tags → 4. tag assignment actions + TagManager + profile wiring → 5. category filter (params/query/UI) + units → 6. (optional) interaction→tag → 7. e2e → 8. GATE verify + test:e2e → 9. reviewer → 10. bookkeeping → `PHASE-COMPLETE: Phase 4`.
+1. Migration (ownerEntityId + backfill) + AppConfig seed → 2. policy.ts + full unit matrix → 3. guard.ts → 4. enforce in actions/tags → 5. queries load grants + gate pages → 6. grants actions + AccessManager → 7. fieldGating flag + settings toggle → 8. e2e → 9. GATE verify + test:e2e → 10. reviewer → 11. bookkeeping → `PHASE-COMPLETE: Phase 5`.
 
----
-
-## Questions to confirm before I build
-
-**Q1 — Who manages tag categories/tags?** The roles table assigns tag-category management to SUPER_ADMIN. Recommend **SUPER_ADMIN only** for now (ENTITY_ADMIN gets the broader admin surface in Phase 8). OK, or should ENTITY_ADMIN also manage tags?
-
-**Q2 — Build the optional interaction→initiative-tag link now, or defer?** It's marked optional in the roadmap. Recommend **building it now** (schema already has `relatedTagIds`, small addition). Or defer to keep this phase tight.
+## Risk notes
+- This flips edit permissions app-wide; the existing Phase 2–4 e2es log in as `super@qf.test` (SUPER_ADMIN → FULL everywhere), so they keep passing. I'll confirm the whole suite stays green.
+- Generated-column drift will recur on this migration; same hand-fix as Phase 4 (documented).

@@ -5,15 +5,17 @@ import {
   listOrganizationsForPicker,
   listActiveTagsGrouped,
   listInitiativeTags,
+  listEntities,
 } from "@/lib/directory/queries";
 import { getSessionContext } from "@/lib/auth/session";
 import {
-  canAddInteractions,
-  canAssignTags,
-  canDelete,
-  canEditProfiles,
-} from "@/lib/access/can";
+  canContribute,
+  canEditProfile,
+  canManageGrants,
+  resolveResourceLevel,
+} from "@/lib/access/policy";
 import { TagManager } from "@/components/directory/TagManager";
+import { AccessManager } from "@/components/access/AccessManager";
 import {
   addAffiliation,
   addInteraction,
@@ -39,18 +41,26 @@ export default async function PersonProfilePage({
   const { id } = await params;
   const data = await getPerson(id);
   if (!data) notFound();
-  const { person, affiliations, interactions, tags } = data;
+  const { person, affiliations, interactions, tags, grants } = data;
 
   const ctx = await getSessionContext();
-  const canEdit = ctx ? canEditProfiles(ctx.roleName) : false;
-  const canInteract = ctx ? canAddInteractions(ctx.roleName) : false;
-  const canRemove = ctx ? canDelete(ctx.roleName) : false;
-  const canTag = ctx ? canAssignTags(ctx.roleName) : false;
+  const level = ctx
+    ? resolveResourceLevel(
+        { roleName: ctx.roleName, userEntityId: ctx.qfEntityId, userId: ctx.userId },
+        { ownerEntityId: person.ownerEntityId, grants },
+      )
+    : "VIEW";
+  const canEdit = ctx ? canEditProfile(ctx.roleName, level) : false;
+  const canInteract = ctx ? canContribute(ctx.roleName, level) : false;
+  const canRemove = canEdit;
+  const canTag = canInteract;
+  const canGrant = ctx ? canManageGrants(ctx.roleName, level) : false;
   const archived = person.deletedAt !== null;
-  const [organizations, tagOptions, initiativeTags] = await Promise.all([
+  const [organizations, tagOptions, initiativeTags, entities] = await Promise.all([
     canEdit && !archived ? listOrganizationsForPicker() : Promise.resolve([]),
     canTag && !archived ? listActiveTagsGrouped() : Promise.resolve([]),
     canInteract && !archived ? listInitiativeTags() : Promise.resolve([]),
+    canGrant ? listEntities() : Promise.resolve([]),
   ]);
 
   return (
@@ -122,6 +132,19 @@ export default async function PersonProfilePage({
           canManage={canTag && !archived}
         />
       </section>
+
+      {canGrant && (
+        <section className="bg-card rounded-lg border p-5">
+          <h2 className="mb-3 text-xs font-semibold tracking-wide uppercase">Access</h2>
+          <AccessManager
+            resourceType="PERSON"
+            resourceId={person.id}
+            ownerEntityId={person.ownerEntityId}
+            grants={grants}
+            entities={entities}
+          />
+        </section>
+      )}
 
       {person.bio && (
         <section className="bg-card rounded-lg border p-5 text-sm">

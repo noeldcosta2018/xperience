@@ -29,3 +29,11 @@ export function buildAuditData(input: AuditInput) {
 export async function writeAudit(input: AuditInput) {
   return prisma.auditLog.create({ data: buildAuditData(input) });
 }
+
+// Convert a Prisma record (with Date objects, etc.) into a JSON-safe value for
+// audit before/after snapshots. JSON round-trip turns Dates into ISO strings.
+export function toJsonSafe(value: unknown): Prisma.InputJsonValue {
+  // Cast is justified: JSON.parse returns `any`; the round-trip guarantees a
+  // plain JSON value assignable to Prisma.InputJsonValue.
+  return JSON.parse(JSON.stringify(value ?? null)) as Prisma.InputJsonValue;
+}

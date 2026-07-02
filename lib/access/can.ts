@@ -1,0 +1,33 @@
+// Interim role-capability checks for Phase 2. The full grant model (per-profile
+// AccessGrant + ownership) lands in Phase 5; this is the "logged-in users read,
+// editors write" baseline from access-control.md's build note.
+
+export type RoleName =
+  | "SUPER_ADMIN"
+  | "ENTITY_ADMIN"
+  | "EDITOR"
+  | "CONTRIBUTOR"
+  | "VIEWER";
+
+const EDIT_ROLES: readonly RoleName[] = ["SUPER_ADMIN", "ENTITY_ADMIN", "EDITOR"];
+const INTERACTION_ROLES: readonly RoleName[] = [
+  "SUPER_ADMIN",
+  "ENTITY_ADMIN",
+  "EDITOR",
+  "CONTRIBUTOR",
+];
+
+// Create/edit/soft-delete profiles, and manage affiliations.
+export function canEditProfiles(role: string): boolean {
+  return EDIT_ROLES.includes(role as RoleName);
+}
+
+// Add/edit interactions (contributors can, on top of editors).
+export function canAddInteractions(role: string): boolean {
+  return INTERACTION_ROLES.includes(role as RoleName);
+}
+
+// Soft-delete / restore records.
+export function canDelete(role: string): boolean {
+  return EDIT_ROLES.includes(role as RoleName);
+}

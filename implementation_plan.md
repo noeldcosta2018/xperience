@@ -1,91 +1,73 @@
-# Implementation Plan — Phase 1: Foundation (model + auth + tenant)
+# Implementation Plan — Phase 2: Profiles
 
-**Goal:** The full domain schema migrated into Supabase, Auth.js email/password login that puts `userId`/`qfEntityId`/`roleId` in the session, subdomain→entity resolution with a dev override, and an AuditLog write helper every future mutation calls. Seeded with real starter data.
+**Goal:** Working Person and Organization profiles with the **two separate timelines** (career affiliations vs QF interactions), create/edit/soft-delete, affiliation add/close (never delete), interaction add/edit/soft-delete, expertise assignment, and the reusable **VoiceInput** component wired into long-text fields. Everything on-brand (burgundy) and every mutation writes an AuditLog row.
 
 **Mode:** Antigravity C. Halt for approval before execution.
 
-**Depends on decisions:** `loop/decisions.md` (statuses = lookup table, field gating OFF, positions shared, expertise taxonomy, Credentials auth behind an abstraction, Prisma+Auth.js on Supabase). These override `docs/`.
+**Access rule this phase (interim, per access-control.md build note):** logged-in users read full profiles (gating OFF); writes gated by role — EDITOR/ENTITY_ADMIN/SUPER_ADMIN edit profiles & affiliations; CONTRIBUTOR+ add interactions; VIEWER read-only. Full grant model is Phase 5. Soft-delete only (`deletedAt`), never hard-delete.
 
 ---
 
-## 1. Prisma schema — all domain models
+## Scope boundaries (to keep the phase honest)
+- **Tag assignment UI → Phase 4** (roadmap puts "assign multiple tags" there). Phase 2 **displays** tags and assigns **expertise** (taxonomy already seeded). See Q2.
+- **Search/filters → Phase 3.** Phase 2 ships minimal `/people` and `/organizations` **list** pages (newest first) just for navigation to profiles.
+- **Modals → Phase 8 polish.** Affiliation/interaction add/edit use inline forms / dedicated sections now (server-action friendly, robust), styled as cards.
+- **Field gating stays OFF** (decision #2).
 
-One migration creates everything. Models (+ keep existing `AppConfig`):
+## 1. Brand theme + app shell (see Q1)
+- `[MODIFY] app/globals.css` — set shadcn CSS variables to the palette: primary Oryx burgundy `#660033`, dark burgundy `#4A0024`, canvas `#F7F5F3`, card white, gold accent `#B79A5B`, borders `#E5E1DC`.
+- `[MODIFY] app/layout.tsx` — Plus Jakarta Sans via `next/font/google`; keep RTL-ready.
+- `[NEW] components/app/TopNav.tsx` — burgundy top bar (entity name, user, role) per Block 0. Used by an `app` route group layout.
+- `[NEW] app/(app)/layout.tsx` — authed shell (redirects to /login if no session) + TopNav.
 
-**Directory (shared, NOT tenant-scoped):**
-- `Person` — + `gender Gender?`, `expertise PersonExpertise[]`, sensitive-field markers kept (gating off in v1). Soft-delete via `deletedAt`.
-- `Organization` — + `metadata Json?`. Soft-delete.
-- `Affiliation` — time-boxed; `endDate` null = current; `isCurrent` stored; never deleted (no `deletedAt`, we keep rows; closing = set endDate).
-- `Interaction` — polymorphic (`subjectType`/`subjectId`), `qfEntityId`, soft-delete.
-- `Expertise` (taxonomy) + `PersonExpertise` (join).
-- `Tag`, `TagCategory`, `TagAssignment` (polymorphic).
+## 2. Data access + domain helpers (pure, unit-testable)
+- `[NEW] lib/directory/affiliations.ts` — `deriveIsCurrent(endDate)`, `closeAffiliationData(endDate)`, sort newest-first. Pure.
+- `[NEW] lib/access/can.ts` — `canEditProfiles(role)`, `canAddInteractions(role)`, `canDelete(role)`. Pure (interim; Phase 5 replaces).
+- `[NEW] lib/directory/queries.ts` — server: `getPerson(id)` (with affiliations→org, expertise, tags, interactions fetched **separately**), `getOrganization(id)` (with ALL affiliations past+present→person, interactions, tags), `listPeople()`, `listOrganizations()`. Active queries filter `deletedAt: null`; profile pages may load archived to show the banner.
+- `activeFilter = { deletedAt: null }` shared constant (tested).
 
-**Succession:**
-- `Position` (owned by `qfEntityId`, shared visibility), `PositionMapping` (`statusId` → lookup), `MappingStatus` (lookup: `name`, `order`, `isTerminal`, `isActive`).
+## 3. Server actions (each calls writeAudit)
+`[NEW] lib/directory/actions.ts`:
+- People: `createPerson`, `updatePerson`, `softDeletePerson`, `restorePerson`.
+- Orgs: `createOrganization`, `updateOrganization`, `softDeleteOrganization`, `restoreOrganization`.
+- Affiliations: `addAffiliation` (links to an existing org; sets isCurrent from endDate), `closeAffiliation` (set endDate + isCurrent=false — never delete).
+- Interactions: `addInteraction`, `updateInteraction`, `softDeleteInteraction`.
+- Each: check session + role capability, mutate, `writeAudit({action, resourceType, resourceId, before/after})`, `revalidatePath`.
 
-**Access + tenant:**
-- `QFEntity`, `User` (+ **`passwordHash String?`** — see note), `Role` (`permissions Json`), `AccessGrant`.
+## 4. VoiceInput (reusable, engine interface)
+- `[NEW] lib/voice/engine.ts` — `VoiceEngine` interface (`start(onResult, onEnd)`, `stop()`, `isSupported`), `createVoiceEngine(lang)` returning a **Web Speech API** engine in the browser (dev) or an unsupported no-op when absent. Locale: English now, Arabic (`ar-QA`) selectable — production Azure Speech swap deferred (decision #7). Pure-ish factory, unit-testable for the unsupported path.
+- `[NEW] components/voice/VoiceInput.tsx` — client: a mic button beside a field; appends transcript via callback. `data-testid="voice-input"`.
+- Wire into: Person **bio** + **notes**, Organization **notes** + **description**, Interaction **description**.
 
-**Import + audit:**
-- `ImportBatch`, `ImportRow`, `AuditLog`.
+## 5. Forms + pages
+Client form components using the server actions, styled as cards:
+- `[NEW] components/directory/PersonForm.tsx`, `OrganizationForm.tsx`, `AffiliationForm.tsx`, `InteractionForm.tsx`, `ExpertisePicker.tsx`.
+- Pages (under `app/(app)/`):
+  - `people/page.tsx` (list), `people/new/page.tsx`, `people/[id]/page.tsx` (profile — header, gated-look contact card [shown, not gated in v1], **two separate timeline sections**, expertise, tags display, Archived banner if deleted), `people/[id]/edit/page.tsx`.
+  - `organizations/page.tsx`, `organizations/new/page.tsx`, `organizations/[id]/page.tsx` (details + **affiliated people past & present** + interactions + tags), `organizations/[id]/edit/page.tsx`.
+- Affiliation/interaction add + close/soft-delete live as sections on the person (and org for interactions) profile pages.
+- shadcn components to add: `input, textarea, label, card, badge, select` (Button exists).
 
-**Enums:** `LocationType, OrgType, RecordStatus, Gender, InteractionSubjectType, InteractionType, TagSubjectType, PositionType, PositionStatus, UserStatus, QFEntityStatus, AccessSubjectType, AccessResourceType, AccessLevel, ImportBatchStatus, ImportResolution, AuditAction`.
-
-**Indexes:** FKs, `Affiliation(personId/organizationId/isCurrent)`, `Interaction(subjectType,subjectId)`, `TagAssignment(subjectType,subjectId)`, `AccessGrant(resourceType,resourceId)`, `User.email @unique`, `QFEntity.slug @unique`. (Full-text/pg_trgm deferred to Phase 3.)
-
-> **Schema addition to flag:** `User.passwordHash` is not in `data-model.md`, but `decisions.md` mandates email/password via Auth.js Credentials, which needs a stored hash. Nullable so future SSO users need no password. Hashing: **bcryptjs** (pure-JS, no native build on Windows).
-
-## 2. Prisma runtime + migration (Prisma 7)
-- `[NEW] lib/db/prisma.ts` — singleton `PrismaClient` using the **driver adapter** `@prisma/adapter-pg` + `pg`, connection = pooled `DATABASE_URL`. (Prisma 7 requires an adapter for runtime.)
-- `prisma.config.ts` already points Migrate at `DIRECT_URL`.
-- Run `prisma migrate dev --name init` → **writes tables to the live Supabase dev DB** (see Q1). Migration checked in under `prisma/migrations/`.
-- **Installs:** `@prisma/adapter-pg`, `pg`, `@types/pg`, `bcryptjs`, `@types/bcryptjs`, `next-auth@beta` (Auth.js v5, App-Router/React-19 compatible).
-
-## 3. Auth.js (v5) — email/password behind an abstraction
-- `[NEW] lib/auth/config.ts` — Auth.js config, **Credentials provider** with an `authorize()` that: looks up `User` by email, verifies bcrypt hash, checks `status=ACTIVE`, returns `{id, email, name, qfEntityId, roleId}`. JWT session strategy.
-- `[NEW] lib/auth/index.ts` — exports `auth`, `signIn`, `signOut`, `handlers`. Provider list is a thin array so **Entra ID SSO** slots in later without reworking sessions/callbacks.
-- `jwt`/`session` callbacks copy `userId`, `qfEntityId`, `roleId` onto the token/session. `[NEW] types/next-auth.d.ts` augments Session/JWT types.
-- `[NEW] app/api/auth/[...nextauth]/route.ts` — mounts handlers.
-- `[NEW] app/(auth)/login/page.tsx` — minimal branded login form (entity from tenant context). Server action → `signIn`.
-
-## 4. Subdomain → entity resolution (with dev override)
-- `[NEW] middleware.ts` — read host subdomain slug; set `x-qf-entity-slug`. **Dev override:** if `NEXT_PUBLIC_DEV_ENTITY_SLUG` env or `?entity=` present (dev only), use it — so localhost works without real subdomains.
-- `[NEW] lib/auth/tenant.ts` — `resolveEntityBySlug(slug)` → cached `QFEntity` lookup; helper to read current entity in server components.
-
-## 5. AuditLog write helper
-- `[NEW] lib/audit.ts` — `writeAudit({ userId, qfEntityId, action, resourceType, resourceId, before?, after? })` → `prisma.auditLog.create`. Every mutation from Phase 2 on calls this. Add a thin `withAudit()` wrapper pattern for mutations.
-
-## 6. Seed (`prisma/seed.ts`, replace the empty stub)
-- QFEntities: **WISE** (`wise`), **QF R&D** (`rnd`).
-- 5 Roles with baseline `permissions` JSON: `SUPER_ADMIN, ENTITY_ADMIN, EDITOR, CONTRIBUTOR, VIEWER`.
-- Test users (bcrypt-hashed password, e.g. `Passw0rd!`): one SUPER_ADMIN, one ENTITY_ADMIN@WISE, one EDITOR@rnd, one VIEWER.
-- Default `MappingStatus` set (Shortlisted, Nominated, Under Review, Confirmed; Declined + Not Selected as terminal exits) with `order`.
-- TagCategories: Strategic Initiative, Theme, Demographic. A few Expertise rows.
-- Idempotent (`upsert`), re-runnable.
-
-## 7. Tests — the Phase-1 gate
-Verify criteria: *login sets right entity+role in session; middleware resolves a slug to an entity; a sample mutation writes an AuditLog row.* Proposed split (see Q2):
-- **Vitest unit (in `npm run verify`, no live DB — Prisma mocked):**
-  - `authorize()` returns the user with correct `qfEntityId`/`roleId` for valid creds; rejects bad password / suspended user.
-  - `jwt`/`session` callbacks attach `userId`/`qfEntityId`/`roleId`.
-  - middleware slug parsing + dev override.
-  - `writeAudit()` calls `auditLog.create` with the exact expected payload (mocked Prisma).
-  - bcrypt hash/verify round-trip.
-- **Playwright e2e (`test:e2e`, against seeded dev DB):** log in as the WISE ENTITY_ADMIN via the login form → session reflects WISE + role; one seeded mutation writes a visible AuditLog row.
+## 6. Tests — the Phase-2 gate
+- **Vitest units:** `deriveIsCurrent`/`closeAffiliationData`; `activeFilter`; `can.ts` capability matrix; a pure `buildPersonTimelines(affiliations, interactions)` proving the two lists stay **separate** (never merged); voice engine unsupported-path.
+- **Playwright e2e (seeded DB, login as super@qf.test):**
+  1. Create an organization, create a person, add a **current** affiliation to that org + a **past** one, add an interaction → person profile renders **two distinct timeline sections** (assert both, with the affiliation and interaction content in their own sections, not merged); the org profile lists the person under affiliated people (past + present).
+  2. Soft-delete the person → `/people` list no longer shows them, but the profile still loads with an **Archived** banner (row stays).
+  3. VoiceInput mic button is present on the bio field.
 
 ## Files summary
-`[MODIFY]` prisma/schema.prisma, prisma/seed.ts, package.json (deps), .env(.example) (add `NEXT_PUBLIC_DEV_ENTITY_SLUG`).
-`[NEW]` prisma/migrations/**, lib/db/prisma.ts, lib/auth/{config,index,tenant}.ts, types/next-auth.d.ts, middleware.ts, lib/audit.ts, app/api/auth/[...nextauth]/route.ts, app/(auth)/login/page.tsx, tests/*.test.ts, e2e/login.spec.ts.
+`[MODIFY]` app/globals.css, app/layout.tsx, package.json (shadcn comps), prisma/seed.ts (add a few sample Tags for display).
+`[NEW]` app/(app)/layout.tsx + people/** + organizations/**, components/app/TopNav.tsx, components/directory/*, components/voice/VoiceInput.tsx, components/ui/* (added), lib/directory/{affiliations,queries,actions}.ts, lib/access/can.ts, lib/voice/engine.ts, tests/*.test.ts, e2e/profiles.spec.ts.
 
 ## Execution order → `task.md`
-1. Install deps → 2. Write schema → 3. `lib/db/prisma.ts` adapter → 4. `migrate dev --name init` (live Supabase) → 5. Auth config + route + types → 6. middleware + tenant → 7. audit helper → 8. login page → 9. seed + run seed → 10. tests (unit + e2e) → 11. **GATE** `npm run verify` + `npm run test:e2e` green → 12. reviewer subagent → 13. progress/tasks bookkeeping → `PHASE-COMPLETE: Phase 1`.
+1. Theme + fonts + app shell/layout → 2. add shadcn comps → 3. pure helpers (affiliations, can, timelines) + unit tests → 4. queries → 5. actions (+audit) → 6. VoiceInput + engine → 7. Person pages/forms → 8. Organization pages/forms → 9. affiliation/interaction sections → 10. seed sample tags → 11. e2e → 12. **GATE** verify + test:e2e → 13. reviewer → 14. bookkeeping → `PHASE-COMPLETE: Phase 2`.
 
 ---
 
 ## Questions to confirm before I build
 
-**Q1 — Migrate against the live Supabase DB now?** Phase 1's first migration writes ~19 tables into your Supabase project (`gbqchkxkxrjvjgteckbk`). It's a dev DB and this is expected, but it's a real write to your cloud DB. OK to proceed? (Alternative: I stand up a local Postgres via Docker for dev/tests and keep Supabase for later — more moving parts.)
+**Q1 — Apply the burgundy brand theme now, or stay minimal until Phase 8?** The Stitch pack gives a full palette + Plus Jakarta Sans. Applying it now (CSS variables + font + a burgundy top nav) is cheap and sets the visual language for every later screen; deep polish still happens in Phase 8. Recommend applying it now.
 
-**Q2 — Test strategy for DB-touching code.** Recommend: Prisma **mocked** in Vitest units (fast, deterministic, in `verify`) + one **Playwright e2e** login against the seeded Supabase dev DB. Alternative: full integration tests against a real test database (needs a separate test DB/schema so `verify` stays isolated and repeatable).
+**Q2 — Tag *assignment* in Phase 2 or Phase 4?** The roadmap puts "assign multiple tags to a profile" in Phase 4 (with tag CRUD). I recommend Phase 2 **displays** tags + assigns **expertise** only, and full tag assignment lands in Phase 4. (Alternative: pull basic tag assignment forward into Phase 2.)
 
-**Note (no action needed):** I'm adding `User.passwordHash` (nullable) — required by the Credentials decision, absent from `data-model.md`. Flag if you'd rather store credentials elsewhere.
+**Note (no action needed):** interim write-permission gating (EDITOR+ edits, CONTRIBUTOR+ adds interactions, VIEWER read-only) is a placeholder until the Phase 5 grant model; profiles remain readable to all authenticated users.

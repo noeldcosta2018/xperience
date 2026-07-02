@@ -132,8 +132,27 @@ async function main() {
     });
   }
 
+  const categoryIdByName: Record<string, string> = {};
   for (const name of TAG_CATEGORIES) {
-    await prisma.tagCategory.upsert({ where: { name }, update: {}, create: { name } });
+    const cat = await prisma.tagCategory.upsert({ where: { name }, update: {}, create: { name } });
+    categoryIdByName[name] = cat.id;
+  }
+
+  // A few sample tags for display (full tag CRUD + assignment lands in Phase 4).
+  const SAMPLE_TAGS: Record<string, string[]> = {
+    "Strategic Initiative": ["Grand Challenge 2"],
+    Theme: ["Women in Tech", "Climate"],
+    Demographic: ["Youth"],
+  };
+  for (const [category, tags] of Object.entries(SAMPLE_TAGS)) {
+    const categoryId = categoryIdByName[category];
+    for (const name of tags) {
+      await prisma.tag.upsert({
+        where: { categoryId_name: { categoryId, name } },
+        update: {},
+        create: { name, categoryId },
+      });
+    }
   }
 
   for (const name of EXPERTISE) {

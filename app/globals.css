@@ -46,41 +46,51 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* QF brand extras */
+  --color-nav: var(--nav);
+  --color-nav-foreground: var(--nav-foreground);
+  --color-gold: var(--gold);
 }
 
+/* QF Talent Directory brand — Oryx burgundy, champagne gold, warm off-white.
+   Reference aesthetic: Qatar Airways (premium, calm, spacious). */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --background: #f7f5f3; /* warm off-white canvas */
+  --foreground: #1a1a1a;
+  --card: #ffffff;
+  --card-foreground: #1a1a1a;
+  --popover: #ffffff;
+  --popover-foreground: #1a1a1a;
+  --primary: #660033; /* Oryx burgundy */
+  --primary-foreground: #ffffff;
+  --secondary: #f0ece7;
+  --secondary-foreground: #4a0024;
+  --muted: #f0ece7;
+  --muted-foreground: #666666;
+  --accent: #b79a5b; /* champagne gold */
+  --accent-foreground: #1a1a1a;
+  --destructive: #9b1c1c;
+  --border: #e5e1dc;
+  --input: #e5e1dc;
+  --ring: #660033;
+  --chart-1: #660033;
+  --chart-2: #b79a5b;
+  --chart-3: #4a0024;
+  --chart-4: #8a4b6b;
+  --chart-5: #cbb98a;
+  --radius: 0.6rem;
+  /* Brand extras */
+  --nav: #4a0024; /* deep burgundy nav */
+  --nav-foreground: #ffffff;
+  --gold: #b79a5b;
+  --sidebar: #4a0024;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #b79a5b;
+  --sidebar-primary-foreground: #4a0024;
+  --sidebar-accent: #660033;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #e5e1dc;
+  --sidebar-ring: #b79a5b;
 }
 
 .dark {

@@ -1,15 +1,17 @@
-# Phase 1 — Execution Checklist (Foundation: model + auth + tenant) ✅
+# Phase 2 — Execution Checklist (Profiles) ✅
 
-- [x] 1. Install deps: @prisma/adapter-pg, pg, @types/pg, bcryptjs, @types/bcryptjs, next-auth@beta
-- [x] 2. Prisma schema — all domain models + enums + indexes (keep AppConfig)
-- [x] 3. lib/db/prisma.ts — PrismaClient via @prisma/adapter-pg (pooled DATABASE_URL)
-- [x] 4. `prisma migrate dev --name init` → live Supabase; migration checked in
-- [x] 5. Auth.js v5: lib/auth/{config,index,credentials,callbacks,password}.ts, jwt/session callbacks, types/next-auth.d.ts, app/api/auth/[...nextauth]/route.ts
-- [x] 6. proxy.ts (subdomain slug + dev override) + lib/tenant/{slug,entity}.ts
-- [x] 7. lib/audit.ts — writeAudit helper (login writes an audit row)
-- [x] 8. app/(auth)/login/page.tsx + app/page.tsx dashboard
-- [x] 9. prisma/seed.ts — entities, 5 roles, test users, MappingStatus set, tag categories, expertise; seeded
-- [x] 10. Tests: 20 Vitest units (mocked Prisma) + e2e/login.spec.ts (3 e2e)
-- [x] 11. GATE: `npm run verify` + `npm run test:e2e` green
-- [x] 12. Reviewer subagent PASS (2 low-severity advisories, non-blocking)
-- [x] 13. progress.md + tasks.md bookkeeping; PHASE-COMPLETE: Phase 1
+- [x] 1. Brand theme: globals.css burgundy palette + Plus Jakarta Sans (layout) + RTL-ready
+- [x] 2. App shell: components/app/TopNav.tsx + app/(app)/layout.tsx (auth redirect)
+- [x] 3. Add shadcn components: input, textarea, label, card, badge, select
+- [x] 4. Pure helpers + unit tests: lib/directory/affiliations.ts, lib/access/can.ts, buildPersonTimelines, activeFilter
+- [x] 5. lib/directory/queries.ts (getPerson/getOrganization/listPeople/listOrganizations; deletedAt filter)
+- [x] 6. lib/directory/actions.ts server actions (person/org/affiliation/interaction) — each writes audit
+- [x] 7. VoiceInput: lib/voice/engine.ts + components/voice/VoiceInput.tsx
+- [x] 8. Person pages/forms: list, new, [id] profile (two timelines), edit
+- [x] 9. Organization pages/forms: list, new, [id] profile (affiliated people past+present), edit
+- [x] 10. Affiliation add/close + Interaction add/edit/soft-delete sections
+- [x] 11. Seed a few sample Tags (for display); wire VoiceInput into bio/notes/description
+- [x] 12. Tests: Vitest units + e2e/profiles.spec.ts
+- [x] 13. GATE: npm run verify + test:e2e green
+- [x] 14. Reviewer subagent PASS
+- [x] 15. progress.md + tasks.md bookkeeping; PHASE-COMPLETE: Phase 2

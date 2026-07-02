@@ -34,3 +34,21 @@ Append one short entry per iteration: what you did, what you learned, anything t
 - Actor references (createdById, recordedById, mappedById, grantedById, uploadedById, assignedById, AuditLog.userId) are unenforced scalar `String`s by design (documented in schema header) — tighten to FKs in Phase 8 hardening.
 - e2e audit assertion is cumulative (`> 0`), not a before/after delta — fine for now.
 - Design addition: `User.passwordHash` (nullable) — required by the Credentials decision, absent from data-model.md.
+
+## 2026-07-02 — Phase 2: Profiles ✅
+
+**Did:** Brand theme (Oryx burgundy palette + Plus Jakarta Sans + burgundy TopNav) applied. Authed app shell at `app/(app)/`. Person + Organization profiles, create/edit/soft-delete, affiliation add/close (never delete), interaction add/soft-delete — all via server actions in `lib/directory/actions.ts` that role-check (`lib/access/can.ts`) then `writeAudit`. Person profile renders the **two separate timelines** (affiliation-history / interaction-history) — wired through `buildPersonTimelines` so the unit test guards the real path. Org profile lists everyone ever affiliated (past + present). Reusable `VoiceInput` (mic) behind `lib/voice/engine.ts` (Web Speech dev; Azure prod later), wired into bio/notes/org-description/org-notes/interaction-description. Minimal `/people` + `/organizations` lists. Seed adds a few sample tags. 8 new Vitest units (28 total) + `e2e/profiles.spec.ts`.
+
+**Verify:** `npm run verify` green (typecheck + lint + 28 tests + build, 12 routes); `npm run test:e2e` green (4). Reviewer PASS, no blockers.
+
+**Decisions honored:** tag *assignment* deferred to Phase 4 (Phase 2 displays tags, assigns expertise); search → Phase 3; modals → Phase 8; field gating OFF; interim write-gating (EDITOR+ edit, CONTRIBUTOR+ interactions, VIEWER read-only) until the Phase 5 grant model.
+
+**Learned / watch next time:**
+- **base-ui Button has no `asChild`** (unlike Radix shadcn). Style `Link` with `buttonVariants({ variant })` instead. Its `render` prop is the polymorphism escape hatch.
+- shadcn base-nova `Select` doesn't submit a native form value — used native `<select name>` for FormData-based server actions.
+- Server actions bound with `.bind(null, id)` in server components, passed to client form components as the `action` prop.
+- VoiceInput dictates into a field by `id` (`document.getElementById` + dispatch `input`) so it works with uncontrolled forms.
+
+**Advisories carried forward (reviewer, low/none-blocking):**
+- `updatePerson` expertise reconcile is delete-all-then-recreate (not in a `$transaction`) — fine at v1 scale; consider wrapping later.
+- `restore*` actions revalidate without redirect (intentional).

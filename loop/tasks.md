@@ -27,13 +27,14 @@ Decisions in `loop/decisions.md` override `docs/`.
 - **Verify (tests):** login through an entity sets the right entity + role in the session; middleware resolves a slug to an entity; a sample mutation writes an AuditLog row. ✅ (20 unit tests + 3 e2e; `npm run verify` + `test:e2e` green; reviewer PASS)
 
 ## Phase 2 — Profiles
-- [ ] Person profile: details, two **separate** timelines (affiliation history, QF interaction history), tags, expertise.
-- [ ] Organization profile: details, list of everyone ever affiliated (past and present), interactions, tags.
-- [ ] Create / edit / soft-delete for Person and Organization (set deletedAt, never hard-delete).
-- [ ] Affiliations: add, set current (endDate null, isCurrent), close out (set endDate). Never delete.
-- [ ] Interactions: add, edit, soft-delete.
-- [ ] Reusable VoiceInput component: a mic button that dictates into a text field, behind an engine interface (Web Speech API in dev). Wire it into the bio, notes, and interaction-description fields.
-- **Verify:** build a person with past + current affiliations and interactions; the two timelines render separately and never merge; an org shows its affiliated people; soft-delete sets deletedAt and the row stays.
+- [x] Person profile: details, two **separate** timelines (affiliation history, QF interaction history), tags (display), expertise.
+- [x] Organization profile: details, list of everyone ever affiliated (past and present), interactions, tags (display).
+- [x] Create / edit / soft-delete for Person and Organization (set deletedAt, never hard-delete).
+- [x] Affiliations: add, set current (endDate null, isCurrent), close out (set endDate). Never delete.
+- [x] Interactions: add, edit (add/soft-delete this phase), soft-delete.
+- [x] Reusable VoiceInput component: mic button behind an engine interface (Web Speech API in dev). Wired into bio, notes, org description/notes, and interaction-description.
+- **Verify:** build a person with past + current affiliations and interactions; the two timelines render separately and never merge; an org shows its affiliated people; soft-delete sets deletedAt and the row stays. ✅ (28 unit tests + 4 e2e incl. profiles.spec; verify + test:e2e green; reviewer PASS)
+  - Note: tag *assignment* deferred to Phase 4 (roadmap); Phase 2 displays tags + assigns expertise. Interim write-gating until Phase 5.
 
 ## Phase 3 — Search
 - [ ] Combined search across people and organizations.

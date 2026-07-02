@@ -59,6 +59,20 @@ export default async function Home() {
           Audit events: <strong>{auditCount}</strong>
         </p>
       </div>
+      <div className="flex gap-3">
+        <Link
+          href="/people"
+          className="bg-primary text-primary-foreground inline-flex items-center rounded-md px-4 py-2 text-sm font-medium"
+        >
+          People
+        </Link>
+        <Link
+          href="/organizations"
+          className="inline-flex items-center rounded-md border px-4 py-2 text-sm font-medium"
+        >
+          Organizations
+        </Link>
+      </div>
       <form action={handleSignOut}>
         <button
           type="submit"

@@ -1,0 +1,183 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getPosition, listActiveMappingStatuses } from "@/lib/succession/queries";
+import { getSessionContext } from "@/lib/auth/session";
+import { prisma } from "@/lib/db/prisma";
+import { activeFilter } from "@/lib/directory/constants";
+import { groupMappingsByStatus } from "@/lib/succession/status";
+import { mapCandidate, removeMapping, setMappingStatus } from "@/lib/succession/actions";
+import { buttonVariants } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+
+const TYPE_LABEL: Record<string, string> = {
+  BOARD_SEAT: "Board seat",
+  LEADERSHIP: "Leadership",
+  ADVISORY: "Advisory",
+  OTHER: "Other",
+};
+
+export default async function PositionBoardPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const { id } = await params;
+  const { q } = await searchParams;
+  const [position, statuses, ctx] = await Promise.all([
+    getPosition(id),
+    listActiveMappingStatuses(),
+    getSessionContext(),
+  ]);
+  if (!position) notFound();
+
+  const canManage =
+    ctx?.roleName === "SUPER_ADMIN" ||
+    (ctx?.roleName === "ENTITY_ADMIN" && ctx.qfEntityId === position.qfEntity.id);
+
+  const columns = groupMappingsByStatus(position.mappings, statuses);
+  const activeColumns = columns.filter((c) => !c.status.isTerminal);
+  const terminalColumns = columns.filter((c) => c.status.isTerminal);
+  const mappedIds = new Set(position.mappings.map((m) => m.personId));
+
+  const query = (q ?? "").trim();
+  const candidates =
+    canManage && query
+      ? await prisma.person.findMany({
+          where: { ...activeFilter, fullName: { contains: query, mode: "insensitive" } },
+          take: 10,
+          select: { id: true, fullName: true, honorific: true },
+        })
+      : [];
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex items-start justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold" data-testid="position-title">
+            {position.title}
+          </h1>
+          <p className="text-muted-foreground mt-1 flex flex-wrap items-center gap-2 text-sm">
+            <Badge variant="outline">{TYPE_LABEL[position.type] ?? position.type}</Badge>
+            <Badge variant="secondary">{position.status}</Badge>
+            <span>{position.qfEntity.name}</span>
+          </p>
+          {position.criteria && (
+            <p className="text-muted-foreground mt-2 max-w-2xl text-sm">
+              <strong>Criteria:</strong> {position.criteria}
+            </p>
+          )}
+        </div>
+        {canManage && (
+          <Link href={`/positions/${position.id}/edit`} className={buttonVariants({ variant: "outline" })}>
+            Edit
+          </Link>
+        )}
+      </div>
+
+      {/* Board — candidates grouped by status */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {activeColumns.map((col) => (
+          <div key={col.status.id} data-testid="status-column" data-status={col.status.name} className="flex flex-col gap-2">
+            <h2 className="text-primary text-sm font-semibold">
+              {col.status.name} ({col.mappings.length})
+            </h2>
+            {col.mappings.map((m) => {
+              const aff = m.person.affiliations[0];
+              return (
+              <div key={m.id} data-testid="candidate-card" className="bg-card rounded-lg border p-3 text-sm">
+                <Link href={`/people/${m.person.id}`} className="font-medium hover:underline">
+                  {m.person.honorific ? `${m.person.honorific} ` : ""}
+                  {m.person.fullName}
+                </Link>
+                <p className="text-muted-foreground text-xs">
+                  {aff ? `${aff.role} · ${aff.organization.name}` : ""}
+                </p>
+                {canManage && (
+                  <div className="mt-2 flex items-center gap-2">
+                    <form action={setMappingStatus.bind(null, m.id)}>
+                      <select
+                        name="statusId"
+                        defaultValue={m.statusId}
+                        className="border-input h-7 rounded-md border bg-transparent px-2 text-xs"
+                        aria-label="Change status"
+                      >
+                        {statuses.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.name}
+                          </option>
+                        ))}
+                      </select>
+                      <button type="submit" className="ml-1 text-xs underline">
+                        set
+                      </button>
+                    </form>
+                    <form action={removeMapping.bind(null, m.id)}>
+                      <button type="submit" className="text-muted-foreground hover:text-destructive text-xs">
+                        remove
+                      </button>
+                    </form>
+                  </div>
+                )}
+              </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+
+      {terminalColumns.some((c) => c.mappings.length > 0) && (
+        <div className="text-muted-foreground flex flex-wrap gap-4 rounded-lg border border-dashed p-4 text-sm">
+          {terminalColumns.map((col) => (
+            <div key={col.status.id}>
+              <span className="font-medium">{col.status.name}:</span>{" "}
+              {col.mappings.map((m) => m.person.fullName).join(", ") || "—"}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Map candidate from the directory */}
+      {canManage && (
+        <section className="bg-card rounded-lg border p-5">
+          <h2 className="mb-3 text-sm font-semibold tracking-wide uppercase">Map candidate from directory</h2>
+          <form method="get" className="flex items-center gap-2">
+            <input
+              name="q"
+              defaultValue={query}
+              placeholder="Search people by name…"
+              data-testid="candidate-search"
+              className="border-input h-9 flex-1 rounded-md border bg-transparent px-3 text-sm"
+            />
+            <button type="submit" className={buttonVariants({ variant: "outline" })}>
+              Search
+            </button>
+          </form>
+          {query && (
+            <ul className="mt-3 flex flex-col gap-2">
+              {candidates.length === 0 && <li className="text-muted-foreground text-sm">No matches.</li>}
+              {candidates.map((c) => (
+                <li key={c.id} className="flex items-center justify-between rounded-md border p-2 text-sm">
+                  <span>
+                    {c.honorific ? `${c.honorific} ` : ""}
+                    {c.fullName}
+                  </span>
+                  {mappedIds.has(c.id) ? (
+                    <Badge variant="secondary">Already mapped</Badge>
+                  ) : (
+                    <form action={mapCandidate.bind(null, position.id, c.id)}>
+                      <button type="submit" data-testid="map-candidate" className={buttonVariants({ variant: "outline", size: "sm" })}>
+                        Map to position
+                      </button>
+                    </form>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}

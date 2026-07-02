@@ -30,6 +30,9 @@ export function TopNav({
             <Link href="/organizations" className="hover:opacity-100">
               Organizations
             </Link>
+            <Link href="/positions" className="hover:opacity-100">
+              Positions
+            </Link>
             {canAccessAdmin(roleName) && (
               <Link href="/admin/tags" className="hover:opacity-100">
                 Admin

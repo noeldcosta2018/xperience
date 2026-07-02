@@ -46,3 +46,9 @@ export function canAssignTags(role: string): boolean {
 export function canAccessAdmin(role: string): boolean {
   return role === "SUPER_ADMIN" || role === "ENTITY_ADMIN";
 }
+
+// Register/manage succession positions (decision #5). Entity ownership of the
+// specific position is checked server-side for ENTITY_ADMIN.
+export function canRegisterPositions(role: string): boolean {
+  return role === "SUPER_ADMIN" || role === "ENTITY_ADMIN";
+}

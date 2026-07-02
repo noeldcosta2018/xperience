@@ -357,8 +357,12 @@ model AccessGrant {
 model ImportBatch {
   id             String            @id @default(uuid())
   fileName       String
+  mimeType       String?
+  rawFile        Bytes? // original uploaded file, kept in Postgres
   source         String?
   status         ImportBatchStatus @default(UPLOADED)
+  headers        String[] // detected spreadsheet columns
+  mapping        Json? // column → system field mapping
   rowCount       Int               @default(0)
   matchedCount   Int               @default(0)
   newCount       Int               @default(0)
@@ -374,6 +378,7 @@ model ImportRow {
   batch            ImportBatch      @relation(fields: [batchId], references: [id])
   rawData          Json // original row, preserved
   mappedData       Json? // after column mapping
+  error            String? // validation issue, if any
   matchCandidateId String? // likely existing profile
   matchConfidence  Float?
   resolution       ImportResolution @default(PENDING)

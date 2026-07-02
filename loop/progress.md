@@ -110,3 +110,19 @@ Append one short entry per iteration: what you did, what you learned, anything t
 - Calling a server action (`mapCandidate`) from another server action (`confirmSuggestion`) works and re-runs its own auth checks.
 
 **Deferred to production:** real pgvector embeddings + Claude re-rank (behind MatchEngine); needs API key + data-residency confirmation.
+
+## 2026-07-02 — Phase 7: Import & cleaning ✅
+
+**Did:** Upload wizard (admin-gated, `canImport`) staging into ImportBatch/ImportRow. Original file bytes in Supabase Postgres (`ImportBatch.rawFile Bytes`, user choice). Parse CSV (papaparse) + XLSX (exceljs) → `parseSpreadsheet`. Per-batch column mapping (`saveMapping`), validate + dedupe (`analyzeBatch`: email 0.95 / name 0.8 confidence, default resolution invalid→SKIP/strong→LINK/else CREATE_NEW), per-row human resolve, commit (LINK fills BLANK fields only, CREATE_NEW owned by importer entity, SKIP no-op, rawData never mutated). Status-driven wizard (MAPPING→VALIDATING→READY→COMMITTED). Pure `lib/import/{parse,mapping}.ts` unit-tested. 65 unit tests + e2e/import.spec.
+
+**Verify:** `npm run verify` green (65 tests + build, no lint warnings); `npm run test:e2e` green (10). Reviewer PASS — no live-data mutation before commit, no overwrite on LINK, rawData preserved, admin-gated, no `any`.
+
+**Learned / watch next time:**
+- **File upload via server action:** `formData.get("file") instanceof File`; `Buffer.from(await file.arrayBuffer())` → Prisma `Bytes`. Works without special encType.
+- **exceljs cell values** are a union (Date/hyperlink `.text`/richText `.richText`/formula `.result`) — needs a `cellToString` normalizer; `wb.xlsx.load(buffer as unknown as ExcelJS.Buffer)`.
+- **SYSTEM_FIELDS `as const` union:** only some members have `required`, so guard access with `"required" in f && f.required`.
+- Prisma `Json` field accepts `Record<string,string>` as `Prisma.InputJsonValue` (may need a cast).
+
+**Addressed from review:** commitBatch now writes a per-person AuditLog (CREATE/UPDATE) in addition to the batch-level IMPORT row — satisfies CLAUDE.md "every mutation writes an AuditLog row."
+
+**Non-blocking (reviewer):** dedupe candidate query capped at 2000 (fine for now); matchConfidence===0 would render "new" (bestMatch never returns 0, so moot).

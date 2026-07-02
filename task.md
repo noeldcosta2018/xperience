@@ -1,3 +1,3 @@
-# Phase 6 — Succession + AI matching — COMPLETE
+# Phase 7 — Import & cleaning — COMPLETE
 
-All tasks done; verify + test:e2e green; reviewer PASS. AI matching built keyless (engine interface + heuristic default; pgvector+Claude documented slot-in). See loop/progress.md.
+All tasks done; verify + test:e2e green; reviewer PASS. See loop/progress.md.

@@ -1,38 +1,45 @@
-# Implementation Plan — Phase 6: Succession + AI Matching
+# Implementation Plan — Phase 7: Import & Cleaning
 
-**Mode:** Antigravity C. User delegated the decisions ("do what you think is best"). Built in two increments, each gated + reviewed + committed.
+**Goal:** Upload Excel/CSV → stage in ImportBatch/ImportRow (Supabase Postgres, original file bytes kept in the DB) → map columns → validate → match/dedupe against existing profiles with confidence → per-row human resolve (link/create/skip) → commit, with the raw source row preserved on every ImportRow.
 
-**Verify criteria (tasks.md):**
-- Open a seat, shortlist candidates from the directory, move each through status; the same person sits in two positions at different statuses; status changes write AuditLog.
-- (AI) open a position, get ranked suggestions each with a rationale; a human confirms one into a mapping; the run is audited; protected attributes are not part of the signal.
+**Mode:** Antigravity C, delegated. Build + gate + review + commit.
 
-**Delegated decisions I'm taking:**
-- **Position + mapping mutations:** SUPER_ADMIN, or ENTITY_ADMIN of the position's owning entity (`canManagePosition`). Positions are shared/visible to all authenticated users (decision #3). Registering = ENTITY_ADMIN/SUPER_ADMIN (decision #5).
-- **Mapping status:** the admin-managed `MappingStatus` lookup (already seeded). Board groups by non-terminal statuses; terminal (Declined/Not Selected) shown in a muted area.
-- **AI matching = keyless by default.** A `MatchEngine` interface with a deterministic `HeuristicMatchEngine` (scores overlap of expertise/tags/region/QF-involvement vs the position's criteria/type/tags; excludes protected attributes: gender + Demographic-category tags). No external calls, no keys, deterministic → unit-testable. The production `PgVectorClaudeMatchEngine` (embed → retrieve top-N → Claude re-rank + rationale) is documented and slots in behind the same interface, activated by an API key + data-residency sign-off. Every suggestion run is audited.
+**Verify criterion (tasks.md):** an Excel of past collaborators imports, dedupes against existing profiles, links in without duplicates, and rawData is preserved.
 
----
+**Decisions:** Import gated to admins (SUPER_ADMIN/ENTITY_ADMIN — decision #5 "likely admin-level"). Original file bytes stored in Supabase Postgres (user choice). Parsing: `exceljs` (xlsx) + `papaparse` (csv). New Person rows owned by the importer's entity (Phase 5 ownership).
 
-## 6a — Succession core
-- `lib/access/can.ts`: `canRegisterPositions(role)` = SUPER_ADMIN | ENTITY_ADMIN. Server checks also verify entity ownership for ENTITY_ADMIN.
-- `[NEW] lib/succession/queries.ts`: `listPositions` (all, + candidate counts + owner entity), `getPosition` (+ mappings → person + status), `listActiveMappingStatuses`, `getPositionForBoard`.
-- `[NEW] lib/succession/actions.ts`: `createPosition` (owner = ctx entity), `updatePosition`, `mapCandidate` (PositionMapping, default = first non-terminal status; dedupe person per position), `setMappingStatus` (audit STATUS_CHANGE), `removeMapping`. Guard: `assertCanManagePosition(ctx, positionId)` (super, or entity-admin of the owning entity) + writeAudit on each.
-- Pages under `app/(app)/positions/`: `page.tsx` (list, "Register position" for admins), `new/page.tsx`, `[id]/page.tsx` (board: columns by status + muted terminal area; per-candidate status select; "Map candidate" panel), `[id]/edit/page.tsx`.
-- `MapCandidatePanel` — reuse the directory people search, each result a "Map to position" action; already-mapped people marked.
-- TopNav: add "Positions".
-- Tests: unit (canRegisterPositions; a pure `groupMappingsByStatus`/`defaultMappingStatus` helper); e2e `succession.spec.ts` — register a position, map two candidates, move each through status, put one person on a second position at a different status, confirm status change persists.
+## 1. Schema + migration
+- `ImportBatch`: add `rawFile Bytes?`, `mimeType String?`, `headers String[]`, `mapping Json?`.
+- `ImportRow`: add `error String?` (validation issue).
+- Migration (hand-fix the generated-column drift as before).
 
-## 6b — AI matching (keyless)
-- `[NEW] lib/matching/engine.ts` — `MatchEngine` interface: `suggest(position, candidates) → { personId, score, rationale }[]`. `HeuristicMatchEngine` (pure, deterministic): builds a signal from candidate expertise/tags(non-demographic)/region/QF-involvement vs the position's required expertise/tags/type/criteria; **excludes** gender and Demographic-category tags; returns ranked top-N with a one-line rationale. Unit-tested, incl. a test that protected attributes don't change the ranking.
-- `[NEW] lib/matching/actions.ts` — `suggestCandidates(positionId)`: load position criteria + eligible candidates (people, minus already-mapped), run the engine, **audit** the run (criteria + ranked output, action e.g. MAP/STATUS or a dedicated note), return suggestions. `confirmSuggestion(positionId, personId)` → creates a PositionMapping via `mapCandidate` (human-in-the-loop; AI never maps automatically).
-- `[NEW] components/succession/SuggestionsPanel.tsx` — on the position board: "Suggest candidates" → ranked list each with score + rationale + "Add to shortlist" (calls confirmSuggestion).
-- Production path documented: `PgVectorClaudeMatchEngine` (Supabase pgvector + embeddings + Claude re-rank) behind the same interface; env-gated. Not activated (no keys; data residency unconfirmed — docs flag CONFIRM).
-- Tests: unit for HeuristicMatchEngine (ranking + fairness exclusion); e2e — open a position, get ranked suggestions with rationales, confirm one into a mapping, verify it appears on the board.
+## 2. Parsing + access
+- `[NEW] lib/import/parse.ts` — `parseSpreadsheet(buffer, fileName) → { headers: string[]; rows: Record<string,string>[] }` (xlsx via exceljs, csv via papaparse). Pure-ish (buffer in, data out) → unit-testable with a CSV buffer.
+- `lib/access/can.ts`: `canImport(role)` = SUPER_ADMIN | ENTITY_ADMIN.
+- `[NEW] lib/import/mapping.ts` (pure) — the mappable system fields, `applyMapping(rawRow, mapping)`, `validateRow(mappedRow)` (required: fullName), `matchConfidence(mappedRow, existing)` (email exact → 0.95, name exact → 0.8, else null) + default resolution. Unit-tested.
+
+## 3. Queries + actions
+- `[NEW] lib/import/queries.ts` — `listBatches`, `getBatch` (with rows), counts.
+- `[NEW] lib/import/actions.ts` (all gated `canImport`, audited):
+  - `createBatch(formData)` — read file bytes, store rawFile+mimeType+headers, parse, create ImportBatch (status MAPPING) + one ImportRow per row (`rawData` = header→value). redirect to batch.
+  - `saveMapping(batchId, formData)` — store `mapping`; compute `mappedData` per row; status VALIDATING.
+  - `runValidation(batchId)` — set `error` on bad rows; status READY-ish.
+  - `runMatching(batchId)` — per row set `matchCandidateId`/`matchConfidence` vs existing Person; set default `resolution` (LINK if strong match else CREATE_NEW; SKIP if invalid); update batch counts.
+  - `setRowResolution(rowId, resolution)` — human override.
+  - `commitBatch(batchId)` — LINK→update existing (fill blanks); CREATE_NEW→create Person (ownerEntityId = ctx entity); SKIP→nothing. Preserve rawData. status COMMITTED. audit IMPORT.
+
+## 4. UI
+- `[NEW] app/(app)/import/page.tsx` — batch list + upload form (file input, source). Admins only.
+- `[NEW] app/(app)/import/[id]/page.tsx` — step-driven by batch status: a burgundy step indicator (Upload→Map→Validate→Match/Resolve→Commit); mapping form; Validate/Match buttons; resolve table (raw vs match + confidence + per-row resolution select); Commit button; post-commit summary with links.
+- TopNav: "Import" for admins.
+
+## 5. Tests
+- **Vitest:** `parseSpreadsheet` on a CSV buffer (headers+rows); `applyMapping`/`validateRow`/`matchConfidence` matrix; `canImport`.
+- **Playwright e2e (`import.spec.ts`, as super):** create an existing person; upload a CSV (via `setInputFiles` with a generated file) containing that person (should dedupe/LINK) + a new person (CREATE_NEW); map columns; validate; match; resolve; commit → assert the new person exists, no duplicate of the existing one, and a row's rawData is preserved.
 
 ## Execution order → task.md
-6a: can helper → queries → actions+guard → pages+board → map panel → nav → tests → GATE → reviewer → commit.
-6b: engine+interface → actions → suggestions panel → tests → GATE → reviewer → commit → `PHASE-COMPLETE: Phase 6`.
+1. deps (exceljs, papaparse, @types/papaparse) → 2. schema + migration → 3. parse.ts + mapping.ts (pure) + units → 4. can.ts → 5. queries → 6. actions → 7. pages + nav → 8. e2e → 9. GATE verify + test:e2e → 10. reviewer → 11. bookkeeping → PHASE-COMPLETE.
 
 ## Notes
-- Positions/mappings need no new migration (models exist since Phase 1). 6b adds no migration in the keyless build (pgvector column ships with the real engine later).
-- Generated-column drift only bites migrations touching Person/Org — 6a/6b keyless add none.
+- File bytes in Postgres via Prisma `Bytes` (bytea). Fine for dev-scale imports.
+- Nothing commits until the human clicks Commit; raw rows preserved before and after.

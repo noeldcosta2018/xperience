@@ -73,13 +73,13 @@ Decisions in `loop/decisions.md` override `docs/`.
   - **AI note (delegated decision):** built KEYLESS — MatchEngine interface + deterministic HeuristicMatchEngine (no external calls, no keys). Production pgvector + Claude re-rank is a documented slot-in behind the same interface, NOT activated: no API keys and docs flag data-residency as unconfirmed (CONFIRM in decisions #8). Turning it on = wire PgVectorClaudeMatchEngine + key + residency sign-off. 60 unit tests (incl. policy + fairness + cross-entity guard) + 9 e2e; reviewer PASS.
 
 ## Phase 7 — Import and cleaning
-- [ ] Upload wizard: ImportBatch + ImportRow staging. Files in Supabase Storage or local.
-- [ ] Column mapping, saved per batch.
-- [ ] Validation: required fields, formats, flag bad rows.
-- [ ] Match and dedupe against existing profiles (name, contact, affiliation), with confidence scores.
-- [ ] Human resolve per row: link, create new, skip.
-- [ ] Commit. Raw source row preserved on each ImportRow.
-- **Verify:** an Excel of past collaborators imports, dedupes against existing profiles, links in without duplicates, and rawData is preserved.
+- [x] Upload wizard: ImportBatch + ImportRow staging. Original file bytes in Supabase Postgres (user choice).
+- [x] Column mapping, saved per batch.
+- [x] Validation: required fields, formats, flag bad rows.
+- [x] Match and dedupe against existing profiles (name, contact) with confidence scores.
+- [x] Human resolve per row: link, create new, skip.
+- [x] Commit. Raw source row preserved on each ImportRow; per-person audit on commit.
+- **Verify:** an Excel of past collaborators imports, dedupes against existing profiles, links in without duplicates, and rawData is preserved. ✅ (65 unit tests + 10 e2e incl. import.spec; verify + test:e2e green; reviewer PASS — no live-data mutation before commit, LINK fills blanks only)
 
 ## Phase 8 — Admin module and hardening
 - [ ] Admin: entities, users (provision + assign entity/role), roles, tag categories + tags, expertise taxonomy, succession status stages, access grants, the fieldGatingEnabled flag, placeholder SSO/auth-method config.

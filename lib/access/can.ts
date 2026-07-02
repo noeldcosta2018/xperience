@@ -52,3 +52,8 @@ export function canAccessAdmin(role: string): boolean {
 export function canRegisterPositions(role: string): boolean {
   return role === "SUPER_ADMIN" || role === "ENTITY_ADMIN";
 }
+
+// Run legacy-data imports — admin-level (decision #5, "likely admin-level").
+export function canImport(role: string): boolean {
+  return role === "SUPER_ADMIN" || role === "ENTITY_ADMIN";
+}

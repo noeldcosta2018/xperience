@@ -4,9 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { PositionStatus, PositionType } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
-import { requireSession, type SessionContext } from "@/lib/auth/session";
-import { canRegisterPositions } from "@/lib/access/can";
+import { requireSession } from "@/lib/auth/session";
 import { writeAudit, toJsonSafe } from "@/lib/audit";
+import { assertCanCreatePosition, assertCanManagePosition } from "./guard";
 import { defaultMappingStatusId } from "./status";
 
 function str(fd: FormData, key: string): string {
@@ -16,21 +16,6 @@ function str(fd: FormData, key: string): string {
 function optStr(fd: FormData, key: string): string | null {
   const s = str(fd, key);
   return s === "" ? null : s;
-}
-
-function assertCanCreatePosition(ctx: SessionContext) {
-  if (!canRegisterPositions(ctx.roleName)) throw new Error("Forbidden");
-}
-
-// SUPER_ADMIN manages any position; ENTITY_ADMIN only its own entity's.
-async function assertCanManagePosition(ctx: SessionContext, positionId: string) {
-  if (ctx.roleName === "SUPER_ADMIN") return;
-  if (ctx.roleName !== "ENTITY_ADMIN") throw new Error("Forbidden");
-  const pos = await prisma.position.findUnique({
-    where: { id: positionId },
-    select: { qfEntityId: true },
-  });
-  if (!pos || pos.qfEntityId !== ctx.qfEntityId) throw new Error("Forbidden");
 }
 
 export async function createPosition(formData: FormData) {

@@ -59,17 +59,18 @@ Decisions in `loop/decisions.md` override `docs/`.
 - **Verify:** one team has full edit on a profile while another is view-only on the same profile; read stays open; edit respects role + grant + ownership; granting writes an audit row. ✅ (47 unit tests incl. policy matrix + 7 e2e incl. access.spec; verify + test:e2e green; reviewer PASS — no authorization bypass)
 
 ## Phase 6 — Succession
-- [ ] Register positions (ENTITY_ADMIN / SUPER_ADMIN). Positions visible to all entities.
-- [ ] Map candidates from the directory to a position. Several per position.
-- [ ] Status on each mapping via the MappingStatus lookup (admin-editable).
-- [ ] Position board: candidates grouped by status.
-- [ ] AI matching — enable pgvector in Supabase. Add a profile embedding for Person; generate and refresh it on profile save.
-- [ ] AI matching — embed a position's criteria; retrieve the top candidate profiles by similarity.
-- [ ] AI matching — Claude re-ranks the retrieved shortlist and writes a one-line rationale per candidate. Run the LLM only on the top-N. Exclude demographic and protected attributes from the signal.
-- [ ] AI matching — suggested-candidates panel on the position. A human accepts a suggestion to create a PositionMapping; the AI never maps automatically.
-- [ ] AI matching — log each suggestion run (criteria + ranked output) to AuditLog.
-- **Verify:** open a seat, shortlist candidates from the directory, move each through status; the same person sits in two positions at different statuses; status changes write AuditLog.
-- **Verify (AI):** open a position, get ranked suggestions each with a rationale; a human confirms one into a mapping; the run is audited; protected attributes are not part of the signal.
+- [x] Register positions (ENTITY_ADMIN / SUPER_ADMIN). Positions visible to all entities.
+- [x] Map candidates from the directory to a position. Several per position.
+- [x] Status on each mapping via the MappingStatus lookup (admin-editable).
+- [x] Position board: candidates grouped by status.
+- [~] AI matching — pgvector/embeddings: DEFERRED to the production engine (keyless build). See note.
+- [~] AI matching — retrieve top candidates by similarity: heuristic overlap in the keyless engine; pgvector similarity is the documented slot-in.
+- [x] AI matching — re-ranks the shortlist + one-line rationale per candidate; top-N only; demographic/protected attributes excluded. (Claude re-rank is the documented slot-in; keyless HeuristicMatchEngine ships as default.)
+- [x] AI matching — suggested-candidates panel; a human confirms to create a PositionMapping; AI never maps automatically.
+- [x] AI matching — log each suggestion run (criteria + ranked output) to AuditLog.
+- **Verify:** open a seat, shortlist candidates from the directory, move each through status; the same person sits in two positions at different statuses; status changes write AuditLog. ✅ (e2e/succession.spec)
+- **Verify (AI):** open a position, get ranked suggestions each with a rationale; a human confirms one into a mapping; the run is audited; protected attributes are not part of the signal. ✅ (e2e/matching.spec + signal fairness unit test)
+  - **AI note (delegated decision):** built KEYLESS — MatchEngine interface + deterministic HeuristicMatchEngine (no external calls, no keys). Production pgvector + Claude re-rank is a documented slot-in behind the same interface, NOT activated: no API keys and docs flag data-residency as unconfirmed (CONFIRM in decisions #8). Turning it on = wire PgVectorClaudeMatchEngine + key + residency sign-off. 60 unit tests (incl. policy + fairness + cross-entity guard) + 9 e2e; reviewer PASS.
 
 ## Phase 7 — Import and cleaning
 - [ ] Upload wizard: ImportBatch + ImportRow staging. Files in Supabase Storage or local.

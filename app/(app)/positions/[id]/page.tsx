@@ -8,6 +8,7 @@ import { groupMappingsByStatus } from "@/lib/succession/status";
 import { mapCandidate, removeMapping, setMappingStatus } from "@/lib/succession/actions";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { SuggestionsPanel } from "@/components/succession/SuggestionsPanel";
 
 const TYPE_LABEL: Record<string, string> = {
   BOARD_SEAT: "Board seat",
@@ -137,6 +138,8 @@ export default async function PositionBoardPage({
           ))}
         </div>
       )}
+
+      {canManage && <SuggestionsPanel positionId={position.id} />}
 
       {/* Map candidate from the directory */}
       {canManage && (

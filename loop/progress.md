@@ -93,3 +93,20 @@ Append one short entry per iteration: what you did, what you learned, anything t
 - Prisma enums (InteractionSubjectType, TagSubjectType, AccessResourceType) are string-literal unions, so `PERSON`/`ORGANIZATION` values are cross-assignable — no cast needed passing subjectType to the access guard.
 
 **Non-blocking (reviewer):** implementation_plan doc drift (getFieldGatingEnabled is in config.ts not settings.ts) — cosmetic.
+
+## 2026-07-02 — Phase 6: Succession + AI matching ✅ (two increments)
+
+**6a — Succession core:** Positions register/edit (`canRegisterPositions` = SUPER_ADMIN/ENTITY_ADMIN; `assertCanManagePosition` restricts ENTITY_ADMIN to its own entity's positions — SUPER_ADMIN any). Shared visibility. Map candidates from directory (dedupe, default = first non-terminal MappingStatus), status board grouped by status + muted terminal area, change status (audit STATUS_CHANGE) / remove. `lib/succession/{guard,queries,actions,status}.ts`, `/positions` pages. e2e/succession.spec.
+
+**6b — AI matching (KEYLESS, delegated decision):** `lib/matching/engine.ts` — `MatchEngine` interface + deterministic `HeuristicMatchEngine` (keyword-overlap score + rationale). `lib/matching/signal.ts` (pure) assembles candidate signals and **excludes protected attributes** (gender never selected; Demographic tags stripped) — unit-tested with a real fairness proof (a 'youth' criteria token that would match a leaked Demographic tag does not change the score). `suggestCandidates` audits every run; `confirmSuggestion` is human-in-the-loop (routes through mapCandidate → re-checks permission). Production **pgvector + Claude re-rank** documented as a slot-in behind the interface, NOT activated (no keys; data residency unconfirmed per docs). SuggestionsPanel on the board (useTransition → server action → rationale list → confirm).
+
+**Verify:** `npm run verify` green (60 unit tests + build); `npm run test:e2e` green (9). Reviewer PASS (adversarial on position auth + fairness). Addressed both reviewer findings: added `tests/signal.test.ts` (real fairness) + `tests/succession-guard.test.ts` (cross-entity ENTITY_ADMIN denied, mocked prisma).
+
+**Learned / watch next time:**
+- **JSX arrow-body conversion:** changing `.map(x => (…))` to `.map(x => { const y=…; return (…) })` means the closing `))` becomes `);})}` — easy to miss, tsc/build catches it.
+- **`notFound()` narrowing doesn't reach a nested closure's TYPE references** (`typeof position.mappings` inside a helper fn declared after the guard) → "possibly null". Inline the logic or capture a non-null const.
+- **Prisma `notIn: []`** — guard against empty arrays (`...(ids.length ? { id: { notIn: ids } } : {})`).
+- Extracting DB-bound logic (protected-attr exclusion) into a **pure helper** made the fairness guarantee unit-testable — do this for anything security/fairness-relevant.
+- Calling a server action (`mapCandidate`) from another server action (`confirmSuggestion`) works and re-runs its own auth checks.
+
+**Deferred to production:** real pgvector embeddings + Claude re-rank (behind MatchEngine); needs API key + data-residency confirmation.

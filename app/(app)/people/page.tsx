@@ -5,6 +5,7 @@ import { canEditProfiles } from "@/lib/access/can";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Portrait } from "@/components/directory/Portrait";
+import { PageHeader } from "@/components/app/PageHeader";
 
 export default async function PeoplePage() {
   const [people, ctx] = await Promise.all([listPeople(), getSessionContext()]);
@@ -12,42 +13,45 @@ export default async function PeoplePage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">People</h1>
-        {canEdit && (
-          <Link href="/people/new" className={buttonVariants({})}>
-            Add person
-          </Link>
-        )}
-      </div>
+      <PageHeader
+        title="People"
+        subtitle={`${people.length} profiles in the directory`}
+        action={
+          canEdit && (
+            <Link href="/people/new" className={buttonVariants({ className: "rounded-full" })}>
+              Add person
+            </Link>
+          )
+        }
+      />
 
       {people.length === 0 ? (
         <p className="text-muted-foreground">No people yet.</p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="grid gap-3 sm:grid-cols-2">
           {people.map((p) => {
             const current = p.affiliations[0];
             return (
               <li key={p.id}>
                 <Link
                   href={`/people/${p.id}`}
-                  className="bg-card hover:border-primary/40 flex items-center justify-between rounded-lg border p-4"
+                  className="bg-card hover:border-coral/50 flex items-center justify-between gap-3 rounded-xl border p-4 transition-colors duration-200"
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
                     <Portrait name={p.fullName} gender={p.gender} id={p.id} className="h-10 w-10" />
-                    <div>
-                      <span className="font-medium">
+                    <div className="min-w-0">
+                      <div className="truncate font-medium">
                         {p.honorific ? `${p.honorific} ` : ""}
                         {p.fullName}
-                      </span>
+                      </div>
                       {current && (
-                        <span className="text-muted-foreground ml-2 text-sm">
+                        <div className="text-muted-foreground truncate text-sm">
                           {current.role} · {current.organization.name}
-                        </span>
+                        </div>
                       )}
                     </div>
                   </div>
-                  <Badge variant="secondary">
+                  <Badge variant="secondary" className="shrink-0">
                     {p.locationType === "LOCAL" ? "Local" : "International"}
                   </Badge>
                 </Link>

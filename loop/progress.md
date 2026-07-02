@@ -126,3 +126,21 @@ Append one short entry per iteration: what you did, what you learned, anything t
 **Addressed from review:** commitBatch now writes a per-person AuditLog (CREATE/UPDATE) in addition to the batch-level IMPORT row — satisfies CLAUDE.md "every mutation writes an AuditLog row."
 
 **Non-blocking (reviewer):** dedupe candidate query capped at 2000 (fine for now); matchConfidence===0 would render "new" (bestMatch never returns 0, so moot).
+
+## 2026-07-02 — Phase 8: Admin module & hardening ✅ (final phase)
+
+**Did:** Consolidated admin at `/admin` with a role-gated nav: Entities (super), Users (provision + role/entity), Roles (read-only + counts), Tag categories, Expertise, Succession statuses, Access grants (super, read-only review), Audit log (filterable, ENTITY_ADMIN scoped to own entity), Settings (fieldGating toggle). Actions in `lib/admin/{entities,users,expertise,statuses}.ts` — each requireSession + capability + writeAudit. `guardEntityAdminScope` prevents ENTITY_ADMIN acting cross-entity or minting SUPER_ADMIN. New access helpers (canManageEntities/Users/ViewAudit/ViewGrants). SSO: env-gated Entra ID provider in `lib/auth/config.ts` (inert unless `AUTH_MICROSOFT_ENTRA_ID_ID` set). `docs/deployment-hardening.md` covers SSO, Azure STT (+ ar-QA confirm), AI residency (CONFIRM), wildcard subdomain/TLS, backups/retention, search perf. 66 unit tests + e2e/admin.spec.
+
+**Verify:** `npm run verify` green (66 tests + build, no warnings); `npm run test:e2e` green (11). Reviewer PASS — no ENTITY_ADMIN escalation, no auth regression, every admin mutation audited. Whole 8-phase build confirmed to hang together on one requireSession + capability + writeAudit spine.
+
+**Learned / watch next time:**
+- **next-auth v5:** `Provider` type is from `next-auth/providers`, not `next-auth`. Env-gate optional providers with `...(process.env.X ? [Provider] : [])`.
+- **Playwright `getByText` doesn't match `<input>` values** — a name shown in a rename `<input defaultValue>` needs `locator('input[value="…"]')`, not `getByText`.
+
+**Addressed from review (hardening):** `createUser` now requires an 8+ char password (no silent default); `updateEntity` has a not-found guard (consistency with updateUser/updateMappingStatus).
+
+**Deferred (need external systems, documented):** live SSO (Entra app registration), Azure AI Speech STT, pinned AI inference location for data residency, wildcard subdomain + TLS, Supabase PITR/backups.
+
+---
+
+## Build complete — Phases 0–8 all green, reviewed, committed.

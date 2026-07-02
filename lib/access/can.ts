@@ -57,3 +57,23 @@ export function canRegisterPositions(role: string): boolean {
 export function canImport(role: string): boolean {
   return role === "SUPER_ADMIN" || role === "ENTITY_ADMIN";
 }
+
+// Manage QF entities (system admin).
+export function canManageEntities(role: string): boolean {
+  return role === "SUPER_ADMIN";
+}
+
+// Provision/manage users. ENTITY_ADMIN is scoped to its own entity server-side.
+export function canManageUsers(role: string): boolean {
+  return role === "SUPER_ADMIN" || role === "ENTITY_ADMIN";
+}
+
+// View the audit trail. ENTITY_ADMIN sees only its own entity's rows.
+export function canViewAudit(role: string): boolean {
+  return role === "SUPER_ADMIN" || role === "ENTITY_ADMIN";
+}
+
+// Review all access grants (system admin).
+export function canViewGrants(role: string): boolean {
+  return role === "SUPER_ADMIN";
+}

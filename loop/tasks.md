@@ -82,13 +82,13 @@ Decisions in `loop/decisions.md` override `docs/`.
 - **Verify:** an Excel of past collaborators imports, dedupes against existing profiles, links in without duplicates, and rawData is preserved. ✅ (65 unit tests + 10 e2e incl. import.spec; verify + test:e2e green; reviewer PASS — no live-data mutation before commit, LINK fills blanks only)
 
 ## Phase 8 — Admin module and hardening
-- [ ] Admin: entities, users (provision + assign entity/role), roles, tag categories + tags, expertise taxonomy, succession status stages, access grants, the fieldGatingEnabled flag, placeholder SSO/auth-method config.
-- [ ] Audit review screens.
-- [ ] Backups and retention notes. Wildcard subdomain + TLS for Azure. Search performance pass. Access edge cases.
-- [ ] SSO provider slot-in (Entra ID) wired behind the auth abstraction.
-- [ ] Swap STT to Azure AI Speech for production; confirm the Arabic locale.
-- [ ] Confirm and pin the AI inference location for data residency (Anthropic API / Bedrock / Azure).
-- **Verify:** each admin section does CRUD and writes AuditLog; adding a tag category, a status stage, or an expertise needs no code change.
+- [x] Admin: entities, users (provision + assign entity/role), roles, tag categories + tags, expertise taxonomy, succession status stages, access grants, the fieldGatingEnabled flag, placeholder SSO/auth-method config.
+- [x] Audit review screens. (filterable; ENTITY_ADMIN scoped to own entity)
+- [x] Backups and retention notes. Wildcard subdomain + TLS for Azure. Search performance pass. Access edge cases. (docs/deployment-hardening.md)
+- [x] SSO provider slot-in (Entra ID) wired behind the auth abstraction. (env-gated, inert by default)
+- [~] Swap STT to Azure AI Speech for production; confirm the Arabic locale. (documented; behind VoiceEngine interface — needs Azure key)
+- [~] Confirm and pin the AI inference location for data residency. (documented CONFIRM; behind MatchEngine interface)
+- **Verify:** each admin section does CRUD and writes AuditLog; adding a tag category, a status stage, or an expertise needs no code change. ✅ (66 unit tests + 11 e2e incl. admin.spec; verify + test:e2e green; reviewer PASS — no ENTITY_ADMIN escalation, no auth regression)
 
 ---
 

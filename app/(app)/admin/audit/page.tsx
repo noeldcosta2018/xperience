@@ -1,0 +1,69 @@
+import { redirect } from "next/navigation";
+import type { AuditAction } from "@prisma/client";
+import { getSessionContext } from "@/lib/auth/session";
+import { canViewAudit } from "@/lib/access/can";
+import { listAudit } from "@/lib/admin/queries";
+import { Badge } from "@/components/ui/badge";
+
+const ACTIONS: AuditAction[] = [
+  "CREATE", "UPDATE", "DELETE", "GRANT", "IMPORT", "MAP", "STATUS_CHANGE",
+];
+
+function fmt(d: Date): string {
+  return new Date(d).toISOString().replace("T", " ").slice(0, 19);
+}
+
+export default async function AdminAuditPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ action?: string }>;
+}) {
+  const ctx = await getSessionContext();
+  if (!ctx || !canViewAudit(ctx.roleName)) redirect("/");
+
+  const { action } = await searchParams;
+  const actionFilter = ACTIONS.includes(action as AuditAction) ? (action as AuditAction) : undefined;
+
+  // ENTITY_ADMIN sees only its own entity's rows; SUPER_ADMIN sees all.
+  const rows = await listAudit({
+    action: actionFilter,
+    qfEntityId: ctx.roleName === "SUPER_ADMIN" ? undefined : ctx.qfEntityId,
+    limit: 100,
+  });
+
+  return (
+    <div className="flex flex-col gap-6">
+      <h1 className="text-2xl font-semibold">Audit log</h1>
+      <p className="text-muted-foreground text-sm">
+        Every mutation, most recent first. The government-data trail.
+      </p>
+
+      <form method="get" className="flex items-center gap-2 text-sm">
+        <label htmlFor="action" className="font-medium">Action</label>
+        <select id="action" name="action" defaultValue={actionFilter ?? ""} className="border-input h-9 rounded-md border bg-transparent px-3 text-sm">
+          <option value="">All</option>
+          {ACTIONS.map((a) => (
+            <option key={a} value={a}>{a}</option>
+          ))}
+        </select>
+        <button type="submit" className="underline">Filter</button>
+      </form>
+
+      <table className="w-full text-sm">
+        <thead className="text-muted-foreground text-left text-xs uppercase">
+          <tr><th className="p-2">When</th><th className="p-2">User</th><th className="p-2">Action</th><th className="p-2">Resource</th></tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.id} data-testid="audit-row" className="border-t">
+              <td className="text-muted-foreground p-2 text-xs">{fmt(r.createdAt)}</td>
+              <td className="p-2">{r.userEmail}</td>
+              <td className="p-2"><Badge variant="secondary">{r.action}</Badge></td>
+              <td className="p-2 text-xs">{r.resourceType} · {r.resourceId.slice(0, 8)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

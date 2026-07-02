@@ -1,0 +1,23 @@
+// Prisma schema — single source of schema truth.
+// Phase 0: datasource + generator only. The full domain model
+// (Person, Organization, Affiliation, ...) lands in Phase 1 with the
+// first checked-in migration. `AppConfig` is a real, kept model that
+// also lets `prisma generate` succeed before the domain model exists.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  // Prisma 7: connection URLs live in prisma.config.ts (Migrate) and are
+  // passed to PrismaClient via a driver adapter at runtime (wired in Phase 1).
+  provider = "postgresql"
+}
+
+// Key/value application config. Home of future admin flags such as
+// `fieldGatingEnabled` (see loop/decisions.md). Migrated in Phase 1.
+model AppConfig {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}

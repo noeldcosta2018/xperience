@@ -23,6 +23,7 @@ export async function getPosition(id: string) {
               id: true,
               fullName: true,
               honorific: true,
+              gender: true,
               affiliations: {
                 where: { isCurrent: true },
                 include: { organization: { select: { name: true } } },

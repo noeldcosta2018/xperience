@@ -9,6 +9,8 @@ import { mapCandidate, removeMapping, setMappingStatus } from "@/lib/succession/
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { SuggestionsPanel } from "@/components/succession/SuggestionsPanel";
+import { Portrait } from "@/components/directory/Portrait";
+import { Search } from "lucide-react";
 
 const TYPE_LABEL: Record<string, string> = {
   BOARD_SEAT: "Board seat",
@@ -48,30 +50,37 @@ export default async function PositionBoardPage({
       ? await prisma.person.findMany({
           where: { ...activeFilter, fullName: { contains: query, mode: "insensitive" } },
           take: 10,
-          select: { id: true, fullName: true, honorific: true },
+          select: { id: true, fullName: true, honorific: true, gender: true },
         })
       : [];
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold" data-testid="position-title">
+    <div className="flex flex-col gap-8">
+      {/* Header */}
+      <div className="xp-grid border-border relative -mx-6 -mt-6 flex flex-wrap items-start justify-between gap-4 border-b px-6 pt-10 pb-8">
+        <div className="max-w-2xl">
+          <h1
+            className="xp-serif text-3xl font-medium tracking-tight text-balance"
+            data-testid="position-title"
+          >
             {position.title}
           </h1>
-          <p className="text-muted-foreground mt-1 flex flex-wrap items-center gap-2 text-sm">
+          <p className="text-muted-foreground mt-2 flex flex-wrap items-center gap-2 text-sm">
             <Badge variant="outline">{TYPE_LABEL[position.type] ?? position.type}</Badge>
             <Badge variant="secondary">{position.status}</Badge>
             <span>{position.qfEntity.name}</span>
           </p>
           {position.criteria && (
-            <p className="text-muted-foreground mt-2 max-w-2xl text-sm">
-              <strong>Criteria:</strong> {position.criteria}
+            <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
+              <span className="text-foreground/80 font-medium">Criteria:</span> {position.criteria}
             </p>
           )}
         </div>
         {canManage && (
-          <Link href={`/positions/${position.id}/edit`} className={buttonVariants({ variant: "outline" })}>
+          <Link
+            href={`/positions/${position.id}/edit`}
+            className={buttonVariants({ variant: "outline", className: "rounded-full" })}
+          >
             Edit
           </Link>
         )}
@@ -80,59 +89,90 @@ export default async function PositionBoardPage({
       {/* Board — candidates grouped by status */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {activeColumns.map((col) => (
-          <div key={col.status.id} data-testid="status-column" data-status={col.status.name} className="flex flex-col gap-2">
-            <h2 className="text-primary text-sm font-semibold">
-              {col.status.name} ({col.mappings.length})
+          <div
+            key={col.status.id}
+            data-testid="status-column"
+            data-status={col.status.name}
+            className="flex flex-col gap-3"
+          >
+            <h2 className="flex items-center justify-between border-b border-border pb-2 text-sm font-semibold">
+              <span>{col.status.name}</span>
+              <span className="text-coral">{col.mappings.length}</span>
             </h2>
             {col.mappings.map((m) => {
               const aff = m.person.affiliations[0];
               return (
-              <div key={m.id} data-testid="candidate-card" className="bg-card rounded-lg border p-3 text-sm">
-                <Link href={`/people/${m.person.id}`} className="font-medium hover:underline">
-                  {m.person.honorific ? `${m.person.honorific} ` : ""}
-                  {m.person.fullName}
-                </Link>
-                <p className="text-muted-foreground text-xs">
-                  {aff ? `${aff.role} · ${aff.organization.name}` : ""}
-                </p>
-                {canManage && (
-                  <div className="mt-2 flex items-center gap-2">
-                    <form action={setMappingStatus.bind(null, m.id)}>
-                      <select
-                        name="statusId"
-                        defaultValue={m.statusId}
-                        className="border-input h-7 rounded-md border bg-transparent px-2 text-xs"
-                        aria-label="Change status"
-                      >
-                        {statuses.map((s) => (
-                          <option key={s.id} value={s.id}>
-                            {s.name}
-                          </option>
-                        ))}
-                      </select>
-                      <button type="submit" className="ml-1 text-xs underline">
-                        set
-                      </button>
-                    </form>
-                    <form action={removeMapping.bind(null, m.id)}>
-                      <button type="submit" className="text-muted-foreground hover:text-destructive text-xs">
-                        remove
-                      </button>
-                    </form>
+                <div
+                  key={m.id}
+                  data-testid="candidate-card"
+                  className="bg-card rounded-xl border p-3 text-sm"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Portrait
+                      name={m.person.fullName}
+                      gender={m.person.gender}
+                      id={m.person.id}
+                      className="h-9 w-9"
+                    />
+                    <Link
+                      href={`/people/${m.person.id}`}
+                      className="hover:text-coral leading-tight font-medium transition-colors"
+                    >
+                      {m.person.honorific ? `${m.person.honorific} ` : ""}
+                      {m.person.fullName}
+                    </Link>
                   </div>
-                )}
-              </div>
+                  {aff && (
+                    <p className="text-muted-foreground mt-2 text-xs">
+                      {aff.role} · {aff.organization.name}
+                    </p>
+                  )}
+                  {canManage && (
+                    <div className="border-border mt-3 flex items-center gap-2 border-t pt-3">
+                      <form action={setMappingStatus.bind(null, m.id)}>
+                        <select
+                          name="statusId"
+                          defaultValue={m.statusId}
+                          className="border-input h-7 rounded-md border bg-transparent px-2 text-xs"
+                          aria-label="Change status"
+                        >
+                          {statuses.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.name}
+                            </option>
+                          ))}
+                        </select>
+                        <button type="submit" className="text-coral ml-1 text-xs hover:underline">
+                          set
+                        </button>
+                      </form>
+                      <form action={removeMapping.bind(null, m.id)}>
+                        <button
+                          type="submit"
+                          className="text-muted-foreground hover:text-destructive text-xs"
+                        >
+                          remove
+                        </button>
+                      </form>
+                    </div>
+                  )}
+                </div>
               );
             })}
+            {col.mappings.length === 0 && (
+              <p className="text-muted-foreground/60 rounded-xl border border-dashed p-3 text-center text-xs">
+                No candidates
+              </p>
+            )}
           </div>
         ))}
       </div>
 
       {terminalColumns.some((c) => c.mappings.length > 0) && (
-        <div className="text-muted-foreground flex flex-wrap gap-4 rounded-lg border border-dashed p-4 text-sm">
+        <div className="text-muted-foreground flex flex-wrap gap-6 rounded-xl border border-dashed p-4 text-sm">
           {terminalColumns.map((col) => (
             <div key={col.status.id}>
-              <span className="font-medium">{col.status.name}:</span>{" "}
+              <span className="text-foreground/80 font-medium">{col.status.name}:</span>{" "}
               {col.mappings.map((m) => m.person.fullName).join(", ") || "—"}
             </div>
           ))}
@@ -143,34 +183,52 @@ export default async function PositionBoardPage({
 
       {/* Map candidate from the directory */}
       {canManage && (
-        <section className="bg-card rounded-lg border p-5">
-          <h2 className="mb-3 text-sm font-semibold tracking-wide uppercase">Map candidate from directory</h2>
+        <section className="bg-card rounded-xl border p-6">
+          <h2 className="mb-4 text-sm font-semibold tracking-wide">Map candidate from directory</h2>
           <form method="get" className="flex items-center gap-2">
-            <input
-              name="q"
-              defaultValue={query}
-              placeholder="Search people by name…"
-              data-testid="candidate-search"
-              className="border-input h-9 flex-1 rounded-md border bg-transparent px-3 text-sm"
-            />
-            <button type="submit" className={buttonVariants({ variant: "outline" })}>
+            <div className="bg-ink-elevated relative flex-1 rounded-full border border-border">
+              <Search
+                className="text-muted-foreground pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2"
+                aria-hidden
+              />
+              <input
+                name="q"
+                defaultValue={query}
+                placeholder="Search people by name…"
+                data-testid="candidate-search"
+                className="h-10 w-full rounded-full bg-transparent pr-4 pl-11 text-sm outline-none"
+              />
+            </div>
+            <button type="submit" className={buttonVariants({ variant: "outline", className: "rounded-full" })}>
               Search
             </button>
           </form>
           {query && (
-            <ul className="mt-3 flex flex-col gap-2">
-              {candidates.length === 0 && <li className="text-muted-foreground text-sm">No matches.</li>}
+            <ul className="mt-4 flex flex-col gap-2">
+              {candidates.length === 0 && (
+                <li className="text-muted-foreground text-sm">No matches.</li>
+              )}
               {candidates.map((c) => (
-                <li key={c.id} className="flex items-center justify-between rounded-md border p-2 text-sm">
-                  <span>
-                    {c.honorific ? `${c.honorific} ` : ""}
-                    {c.fullName}
-                  </span>
+                <li
+                  key={c.id}
+                  className="border-border flex items-center justify-between gap-3 rounded-lg border p-2.5 text-sm"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Portrait name={c.fullName} gender={c.gender} id={c.id} className="h-8 w-8" />
+                    <span>
+                      {c.honorific ? `${c.honorific} ` : ""}
+                      {c.fullName}
+                    </span>
+                  </div>
                   {mappedIds.has(c.id) ? (
                     <Badge variant="secondary">Already mapped</Badge>
                   ) : (
                     <form action={mapCandidate.bind(null, position.id, c.id)}>
-                      <button type="submit" data-testid="map-candidate" className={buttonVariants({ variant: "outline", size: "sm" })}>
+                      <button
+                        type="submit"
+                        data-testid="map-candidate"
+                        className={buttonVariants({ variant: "outline", size: "sm", className: "rounded-full" })}
+                      >
                         Map to position
                       </button>
                     </form>

@@ -24,6 +24,9 @@ import {
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { InteractionForm } from "@/components/directory/InteractionForm";
+import { OrgMonogram } from "@/components/directory/OrgMonogram";
+import { Portrait } from "@/components/directory/Portrait";
+import { Globe, Mail } from "lucide-react";
 
 const TYPE_LABEL: Record<string, string> = {
   GOVERNMENT_BODY: "Government body",
@@ -65,16 +68,19 @@ export default async function OrganizationProfilePage({
   ]);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       {archived && (
         <div
           data-testid="archived-banner"
-          className="bg-muted text-muted-foreground flex items-center justify-between rounded-lg border p-3 text-sm"
+          className="bg-muted text-muted-foreground flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4 text-sm"
         >
           <span>Archived on {fmtDate(organization.deletedAt)}. History is preserved.</span>
           {canRemove && (
             <form action={restoreOrganization.bind(null, organization.id)}>
-              <button type="submit" className={buttonVariants({ variant: "outline", size: "sm" })}>
+              <button
+                type="submit"
+                className={buttonVariants({ variant: "outline", size: "sm", className: "rounded-full" })}
+              >
                 Restore
               </button>
             </form>
@@ -82,30 +88,46 @@ export default async function OrganizationProfilePage({
         </div>
       )}
 
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold" data-testid="org-name">
-            {organization.name}
-          </h1>
-          <p className="text-muted-foreground mt-1 flex flex-wrap items-center gap-2 text-sm">
-            <Badge variant="outline">{TYPE_LABEL[organization.type] ?? organization.type}</Badge>
-            <span>{organization.locationType === "LOCAL" ? "Local" : "International"}</span>
-            {organization.country && <span>· {organization.country}</span>}
-            {organization.region && <span>· {organization.region}</span>}
-            {organization.website && (
-              <a href={organization.website} className="text-primary underline">
-                Website
-              </a>
-            )}
-          </p>
+      {/* Header */}
+      <div className="xp-grid border-border relative -mx-6 -mt-6 flex flex-wrap items-start justify-between gap-5 border-b px-6 pt-10 pb-8">
+        <div className="flex items-start gap-5">
+          <OrgMonogram name={organization.name} className="h-20 w-20 rounded-xl text-lg" />
+          <div>
+            <h1
+              className="xp-serif text-3xl font-medium tracking-tight text-balance"
+              data-testid="org-name"
+            >
+              {organization.name}
+            </h1>
+            <p className="text-muted-foreground mt-2 flex flex-wrap items-center gap-2 text-sm">
+              <Badge variant="outline">{TYPE_LABEL[organization.type] ?? organization.type}</Badge>
+              <span>{organization.locationType === "LOCAL" ? "Local" : "International"}</span>
+              {organization.country && <span>· {organization.country}</span>}
+              {organization.region && <span>· {organization.region}</span>}
+              {organization.website && (
+                <a
+                  href={organization.website}
+                  className="text-coral inline-flex items-center gap-1 hover:underline"
+                >
+                  <Globe className="h-3.5 w-3.5" aria-hidden /> Website
+                </a>
+              )}
+            </p>
+          </div>
         </div>
         {canEdit && !archived && (
           <div className="flex gap-2">
-            <Link href={`/organizations/${organization.id}/edit`} className={buttonVariants({ variant: "outline" })}>
+            <Link
+              href={`/organizations/${organization.id}/edit`}
+              className={buttonVariants({ variant: "outline", className: "rounded-full" })}
+            >
               Edit
             </Link>
             <form action={softDeleteOrganization.bind(null, organization.id)}>
-              <button type="submit" className={buttonVariants({ variant: "destructive" })}>
+              <button
+                type="submit"
+                className={buttonVariants({ variant: "destructive", className: "rounded-full" })}
+              >
                 Archive
               </button>
             </form>
@@ -113,116 +135,161 @@ export default async function OrganizationProfilePage({
         )}
       </div>
 
-      {organization.description && (
-        <section className="bg-card rounded-lg border p-5 text-sm">
-          <h2 className="mb-2 text-xs font-semibold tracking-wide uppercase">Description</h2>
-          <p className="whitespace-pre-wrap">{organization.description}</p>
-        </section>
-      )}
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Left — institutional memory + QF touchpoints */}
+        <div className="flex flex-col gap-6 lg:col-span-2">
+          <section
+            data-testid="affiliated-people"
+            className="border-l-coral bg-card rounded-xl border border-l-4 p-6"
+          >
+            <h2 className="xp-serif text-xl font-medium">Affiliated people</h2>
+            <p className="text-muted-foreground mt-1 mb-5 text-xs">
+              Everyone ever affiliated — past and present. This is the institutional memory.
+            </p>
+            {affiliations.length === 0 ? (
+              <p className="text-muted-foreground text-sm">No affiliations recorded.</p>
+            ) : (
+              <ul className="flex flex-col">
+                {affiliations.map((a) => (
+                  <li
+                    key={a.id}
+                    className="border-border flex items-center justify-between gap-3 border-b py-3 first:pt-0 last:border-0 last:pb-0"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <Portrait
+                        name={a.person.fullName}
+                        gender={a.person.gender}
+                        id={a.person.id}
+                        className="h-9 w-9"
+                      />
+                      <div className="min-w-0 text-sm">
+                        <Link
+                          href={`/people/${a.personId}`}
+                          className="hover:text-coral font-medium transition-colors"
+                        >
+                          {a.person.fullName}
+                        </Link>
+                        <div className="text-muted-foreground truncate text-xs">
+                          {a.role} · {fmtDate(a.startDate)} to{" "}
+                          {a.endDate ? fmtDate(a.endDate) : "present"}
+                        </div>
+                      </div>
+                    </div>
+                    {a.isCurrent ? (
+                      <Badge className="bg-coral text-ink shrink-0">Current</Badge>
+                    ) : (
+                      <Badge variant="secondary" className="shrink-0">
+                        Past
+                      </Badge>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
-      <section className="bg-card rounded-lg border p-5 text-sm">
-        <h2 className="mb-1 text-xs font-semibold tracking-wide uppercase">Primary contact</h2>
-        <p>{organization.primaryContact ?? "—"}</p>
-      </section>
+          <section
+            data-testid="org-interaction-history"
+            className="border-l-turquoise bg-card rounded-xl border border-l-4 p-6"
+          >
+            <h2 className="xp-serif text-xl font-medium">QF interaction history</h2>
+            <p className="text-muted-foreground mt-1 mb-5 text-xs">
+              QF&apos;s own touchpoints with this organization.
+            </p>
+            {interactions.length === 0 ? (
+              <p className="text-muted-foreground text-sm">No interactions yet.</p>
+            ) : (
+              <ul className="flex flex-col">
+                {interactions.map((i) => (
+                  <li
+                    key={i.id}
+                    className="border-border flex items-center justify-between gap-3 border-b py-3 first:pt-0 last:border-0 last:pb-0"
+                  >
+                    <div className="text-sm">
+                      <Badge variant="outline" className="border-turquoise/40 text-turquoise">
+                        {i.type}
+                      </Badge>{" "}
+                      <span className="font-medium">{i.title}</span>
+                      <span className="text-muted-foreground"> · {fmtDate(i.startDate)}</span>
+                    </div>
+                    {canRemove && !archived && (
+                      <form action={softDeleteInteraction.bind(null, i.id)}>
+                        <button
+                          type="submit"
+                          className={buttonVariants({ variant: "outline", size: "sm", className: "rounded-full" })}
+                        >
+                          Remove
+                        </button>
+                      </form>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {canInteract && !archived && (
+              <div className="border-border mt-5 border-t pt-5">
+                <h3 className="mb-3 text-sm font-medium">Add interaction</h3>
+                <InteractionForm
+                  action={addInteraction}
+                  subjectType="ORGANIZATION"
+                  subjectId={organization.id}
+                  initiativeTags={initiativeTags}
+                />
+              </div>
+            )}
+          </section>
+        </div>
 
-      <section className="bg-card rounded-lg border p-5">
-        <h2 className="mb-3 text-xs font-semibold tracking-wide uppercase">Tags</h2>
-        <TagManager
-          subjectType="ORGANIZATION"
-          subjectId={organization.id}
-          assigned={tags}
-          options={tagOptions}
-          canManage={canTag && !archived}
-        />
-      </section>
+        {/* Right — sidebar */}
+        <aside className="flex flex-col gap-6">
+          {organization.description && (
+            <section className="bg-card rounded-xl border p-5 text-sm">
+              <h2 className="text-muted-foreground mb-2 text-xs font-semibold tracking-wider uppercase">
+                Description
+              </h2>
+              <p className="leading-relaxed whitespace-pre-wrap">{organization.description}</p>
+            </section>
+          )}
 
-      {canGrant && (
-        <section className="bg-card rounded-lg border p-5">
-          <h2 className="mb-3 text-xs font-semibold tracking-wide uppercase">Access</h2>
-          <AccessManager
-            resourceType="ORGANIZATION"
-            resourceId={organization.id}
-            ownerEntityId={organization.ownerEntityId}
-            grants={grants}
-            entities={entities}
-          />
-        </section>
-      )}
+          <section className="bg-card rounded-xl border p-5 text-sm">
+            <h2 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">
+              Primary contact
+            </h2>
+            <p className="flex items-center gap-2.5">
+              <Mail className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
+              <span className="truncate">{organization.primaryContact ?? "—"}</span>
+            </p>
+          </section>
 
-      {/* Affiliated people — everyone ever affiliated, past and present. */}
-      <section
-        data-testid="affiliated-people"
-        className="bg-card rounded-lg border p-5"
-      >
-        <h2 className="mb-3 text-lg font-semibold">Affiliated people</h2>
-        <p className="text-muted-foreground mb-4 text-xs">
-          Everyone ever affiliated — past and present. This is the institutional memory.
-        </p>
-        {affiliations.length === 0 ? (
-          <p className="text-muted-foreground text-sm">No affiliations recorded.</p>
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {affiliations.map((a) => (
-              <li key={a.id} className="flex items-center justify-between border-b pb-3 last:border-0">
-                <div className="text-sm">
-                  <Link href={`/people/${a.personId}`} className="font-medium hover:underline">
-                    {a.person.fullName}
-                  </Link>
-                  <span className="text-muted-foreground">
-                    {" "}
-                    — {a.role} · {fmtDate(a.startDate)} to {a.endDate ? fmtDate(a.endDate) : "present"}
-                  </span>
-                </div>
-                {a.isCurrent ? (
-                  <Badge className="bg-primary text-primary-foreground">Current</Badge>
-                ) : (
-                  <Badge variant="secondary">Past</Badge>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section
-        data-testid="org-interaction-history"
-        className="rounded-lg border border-l-4 border-l-gold bg-card p-5"
-      >
-        <h2 className="mb-3 text-lg font-semibold">QF interaction history</h2>
-        {interactions.length === 0 ? (
-          <p className="text-muted-foreground text-sm">No interactions yet.</p>
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {interactions.map((i) => (
-              <li key={i.id} className="flex items-center justify-between border-b pb-3 last:border-0">
-                <div className="text-sm">
-                  <Badge variant="outline">{i.type}</Badge>{" "}
-                  <span className="font-medium">{i.title}</span>
-                  <span className="text-muted-foreground"> · {fmtDate(i.startDate)}</span>
-                </div>
-                {canRemove && !archived && (
-                  <form action={softDeleteInteraction.bind(null, i.id)}>
-                    <button type="submit" className={buttonVariants({ variant: "outline", size: "sm" })}>
-                      Remove
-                    </button>
-                  </form>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-        {canInteract && !archived && (
-          <div className="mt-5 border-t pt-4">
-            <h3 className="mb-3 text-sm font-medium">Add interaction</h3>
-            <InteractionForm
-              action={addInteraction}
+          <section className="bg-card rounded-xl border p-5">
+            <h2 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">
+              Tags
+            </h2>
+            <TagManager
               subjectType="ORGANIZATION"
               subjectId={organization.id}
-              initiativeTags={initiativeTags}
+              assigned={tags}
+              options={tagOptions}
+              canManage={canTag && !archived}
             />
-          </div>
-        )}
-      </section>
+          </section>
+
+          {canGrant && (
+            <section className="bg-card rounded-xl border p-5">
+              <h2 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">
+                Access
+              </h2>
+              <AccessManager
+                resourceType="ORGANIZATION"
+                resourceId={organization.id}
+                ownerEntityId={organization.ownerEntityId}
+                grants={grants}
+                entities={entities}
+              />
+            </section>
+          )}
+        </aside>
+      </div>
     </div>
   );
 }

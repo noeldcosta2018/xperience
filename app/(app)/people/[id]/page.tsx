@@ -29,6 +29,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AffiliationForm } from "@/components/directory/AffiliationForm";
 import { InteractionForm } from "@/components/directory/InteractionForm";
+import { Mail, Phone } from "lucide-react";
 
 function fmtDate(d: Date | null): string {
   return d ? new Date(d).toISOString().slice(0, 10) : "";
@@ -65,16 +66,19 @@ export default async function PersonProfilePage({
   ]);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       {archived && (
         <div
           data-testid="archived-banner"
-          className="bg-muted text-muted-foreground flex items-center justify-between rounded-lg border p-3 text-sm"
+          className="bg-muted text-muted-foreground flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4 text-sm"
         >
           <span>Archived on {fmtDate(person.deletedAt)}. History is preserved.</span>
           {canRemove && (
             <form action={restorePerson.bind(null, person.id)}>
-              <button type="submit" className={buttonVariants({ variant: "outline", size: "sm" })}>
+              <button
+                type="submit"
+                className={buttonVariants({ variant: "outline", size: "sm", className: "rounded-full" })}
+              >
                 Restore
               </button>
             </form>
@@ -83,40 +87,52 @@ export default async function PersonProfilePage({
       )}
 
       {/* Header */}
-      <div className="flex items-start justify-between">
-        <div className="flex items-start gap-4">
+      <div className="xp-grid border-border relative -mx-6 -mt-6 flex flex-wrap items-start justify-between gap-5 border-b px-6 pt-10 pb-8">
+        <div className="flex items-start gap-5">
           <Portrait
             name={person.fullName}
             gender={person.gender}
             id={person.id}
-            className="h-16 w-16"
+            className="ring-border h-20 w-20 ring-1"
           />
           <div>
-          <h1 className="text-2xl font-semibold" data-testid="person-name">
-            {person.honorific ? `${person.honorific} ` : ""}
-            {person.fullName}
-          </h1>
-          <p className="text-muted-foreground mt-1 text-sm">
-            {person.locationType === "LOCAL" ? "Local" : "International"}
-            {person.country ? ` · ${person.country}` : ""}
-            {person.region ? ` · ${person.region}` : ""}
-          </p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {person.expertise.map((pe) => (
-              <Badge key={pe.id} variant="secondary">
-                {pe.expertise.name}
-              </Badge>
-            ))}
-          </div>
+            <h1
+              className="xp-serif text-3xl font-medium tracking-tight text-balance"
+              data-testid="person-name"
+            >
+              {person.honorific ? `${person.honorific} ` : ""}
+              {person.fullName}
+            </h1>
+            <p className="text-muted-foreground mt-1.5 text-sm">
+              {person.locationType === "LOCAL" ? "Local" : "International"}
+              {person.country ? ` · ${person.country}` : ""}
+              {person.region ? ` · ${person.region}` : ""}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {person.expertise.map((pe) => (
+                <span
+                  key={pe.id}
+                  className="border-border text-muted-foreground rounded-full border px-2.5 py-0.5 text-xs"
+                >
+                  {pe.expertise.name}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
         {canEdit && !archived && (
           <div className="flex gap-2">
-            <Link href={`/people/${person.id}/edit`} className={buttonVariants({ variant: "outline" })}>
+            <Link
+              href={`/people/${person.id}/edit`}
+              className={buttonVariants({ variant: "outline", className: "rounded-full" })}
+            >
               Edit
             </Link>
             <form action={softDeletePerson.bind(null, person.id)}>
-              <button type="submit" className={buttonVariants({ variant: "destructive" })}>
+              <button
+                type="submit"
+                className={buttonVariants({ variant: "destructive", className: "rounded-full" })}
+              >
                 Archive
               </button>
             </form>
@@ -124,132 +140,179 @@ export default async function PersonProfilePage({
         )}
       </div>
 
-      {/* Contact (sensitive, not gated in v1) */}
-      <section className="bg-card rounded-lg border p-5 text-sm">
-        <h2 className="mb-3 text-xs font-semibold tracking-wide uppercase">Contact</h2>
-        <p>Email: {person.primaryEmail ?? "—"}</p>
-        <p>Phone: {person.phone ?? "—"}</p>
-      </section>
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Left — the two separate timelines (never merged) */}
+        <div className="flex flex-col gap-6 lg:col-span-2">
+          <section
+            data-testid="affiliation-history"
+            className="border-l-coral bg-card rounded-xl border border-l-4 p-6"
+          >
+            <h2 className="xp-serif text-xl font-medium">Affiliation history</h2>
+            <p className="text-muted-foreground mt-1 mb-5 text-xs">Career roles over time.</p>
+            {affiliations.length === 0 ? (
+              <p className="text-muted-foreground text-sm">No affiliations yet.</p>
+            ) : (
+              <ul className="flex flex-col">
+                {affiliations.map((a) => (
+                  <li
+                    key={a.id}
+                    className="border-border flex items-center justify-between gap-3 border-b py-3 first:pt-0 last:border-0 last:pb-0"
+                  >
+                    <div className="text-sm">
+                      <Link
+                        href={`/organizations/${a.organizationId}`}
+                        className="hover:text-coral font-medium transition-colors"
+                      >
+                        {a.organization.name}
+                      </Link>
+                      <span className="text-muted-foreground">
+                        {" "}
+                        — {a.role} · {fmtDate(a.startDate)} to{" "}
+                        {a.endDate ? fmtDate(a.endDate) : "present"}
+                      </span>
+                    </div>
+                    {a.isCurrent ? (
+                      <div className="flex shrink-0 items-center gap-2">
+                        <Badge className="bg-coral text-ink">Current</Badge>
+                        {canEdit && !archived && (
+                          <form action={closeAffiliation.bind(null, a.id)}>
+                            <button
+                              type="submit"
+                              className={buttonVariants({ variant: "outline", size: "sm", className: "rounded-full" })}
+                            >
+                              Close
+                            </button>
+                          </form>
+                        )}
+                      </div>
+                    ) : (
+                      <Badge variant="secondary" className="shrink-0">
+                        Past
+                      </Badge>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {canEdit && !archived && (
+              <div className="border-border mt-5 border-t pt-5">
+                <h3 className="mb-3 text-sm font-medium">Add affiliation</h3>
+                <AffiliationForm
+                  action={addAffiliation.bind(null, person.id)}
+                  organizations={organizations}
+                />
+              </div>
+            )}
+          </section>
 
-      <section className="bg-card rounded-lg border p-5">
-        <h2 className="mb-3 text-xs font-semibold tracking-wide uppercase">Tags</h2>
-        <TagManager
-          subjectType="PERSON"
-          subjectId={person.id}
-          assigned={tags}
-          options={tagOptions}
-          canManage={canTag && !archived}
-        />
-      </section>
-
-      {canGrant && (
-        <section className="bg-card rounded-lg border p-5">
-          <h2 className="mb-3 text-xs font-semibold tracking-wide uppercase">Access</h2>
-          <AccessManager
-            resourceType="PERSON"
-            resourceId={person.id}
-            ownerEntityId={person.ownerEntityId}
-            grants={grants}
-            entities={entities}
-          />
-        </section>
-      )}
-
-      {person.bio && (
-        <section className="bg-card rounded-lg border p-5 text-sm">
-          <h2 className="mb-2 text-xs font-semibold tracking-wide uppercase">Bio</h2>
-          <p className="whitespace-pre-wrap">{person.bio}</p>
-        </section>
-      )}
-
-      {/* TWO SEPARATE TIMELINES — never merged. */}
-      <section
-        data-testid="affiliation-history"
-        className="rounded-lg border border-l-4 border-l-primary bg-card p-5"
-      >
-        <h2 className="mb-3 text-lg font-semibold">Affiliation history</h2>
-        <p className="text-muted-foreground mb-4 text-xs">Career roles over time.</p>
-        {affiliations.length === 0 ? (
-          <p className="text-muted-foreground text-sm">No affiliations yet.</p>
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {affiliations.map((a) => (
-              <li key={a.id} className="flex items-center justify-between border-b pb-3 last:border-0">
-                <div className="text-sm">
-                  <Link href={`/organizations/${a.organizationId}`} className="font-medium hover:underline">
-                    {a.organization.name}
-                  </Link>
-                  <span className="text-muted-foreground">
-                    {" "}
-                    — {a.role} · {fmtDate(a.startDate)} to {a.endDate ? fmtDate(a.endDate) : "present"}
-                  </span>
-                </div>
-                {a.isCurrent ? (
-                  <div className="flex items-center gap-2">
-                    <Badge className="bg-primary text-primary-foreground">Current</Badge>
-                    {canEdit && !archived && (
-                      <form action={closeAffiliation.bind(null, a.id)}>
-                        <button type="submit" className={buttonVariants({ variant: "outline", size: "sm" })}>
-                          Close
+          <section
+            data-testid="interaction-history"
+            className="border-l-turquoise bg-card rounded-xl border border-l-4 p-6"
+          >
+            <h2 className="xp-serif text-xl font-medium">QF interaction history</h2>
+            <p className="text-muted-foreground mt-1 mb-5 text-xs">
+              QF&apos;s own touchpoints — separate from career.
+            </p>
+            {interactions.length === 0 ? (
+              <p className="text-muted-foreground text-sm">No interactions yet.</p>
+            ) : (
+              <ul className="flex flex-col">
+                {interactions.map((i) => (
+                  <li
+                    key={i.id}
+                    className="border-border flex items-center justify-between gap-3 border-b py-3 first:pt-0 last:border-0 last:pb-0"
+                  >
+                    <div className="text-sm">
+                      <Badge variant="outline" className="border-turquoise/40 text-turquoise">
+                        {i.type}
+                      </Badge>{" "}
+                      <span className="font-medium">{i.title}</span>
+                      <span className="text-muted-foreground"> · {fmtDate(i.startDate)}</span>
+                    </div>
+                    {canRemove && !archived && (
+                      <form action={softDeleteInteraction.bind(null, i.id)}>
+                        <button
+                          type="submit"
+                          className={buttonVariants({ variant: "outline", size: "sm", className: "rounded-full" })}
+                        >
+                          Remove
                         </button>
                       </form>
                     )}
-                  </div>
-                ) : (
-                  <Badge variant="secondary">Past</Badge>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-        {canEdit && !archived && (
-          <div className="mt-5 border-t pt-4">
-            <h3 className="mb-3 text-sm font-medium">Add affiliation</h3>
-            <AffiliationForm action={addAffiliation.bind(null, person.id)} organizations={organizations} />
-          </div>
-        )}
-      </section>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {canInteract && !archived && (
+              <div className="border-border mt-5 border-t pt-5">
+                <h3 className="mb-3 text-sm font-medium">Add interaction</h3>
+                <InteractionForm
+                  action={addInteraction}
+                  subjectType="PERSON"
+                  subjectId={person.id}
+                  initiativeTags={initiativeTags}
+                />
+              </div>
+            )}
+          </section>
+        </div>
 
-      <section
-        data-testid="interaction-history"
-        className="rounded-lg border border-l-4 border-l-gold bg-card p-5"
-      >
-        <h2 className="mb-3 text-lg font-semibold">QF interaction history</h2>
-        <p className="text-muted-foreground mb-4 text-xs">QF&apos;s own touchpoints — separate from career.</p>
-        {interactions.length === 0 ? (
-          <p className="text-muted-foreground text-sm">No interactions yet.</p>
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {interactions.map((i) => (
-              <li key={i.id} className="flex items-center justify-between border-b pb-3 last:border-0">
-                <div className="text-sm">
-                  <Badge variant="outline">{i.type}</Badge>{" "}
-                  <span className="font-medium">{i.title}</span>
-                  <span className="text-muted-foreground"> · {fmtDate(i.startDate)}</span>
-                </div>
-                {canRemove && !archived && (
-                  <form action={softDeleteInteraction.bind(null, i.id)}>
-                    <button type="submit" className={buttonVariants({ variant: "outline", size: "sm" })}>
-                      Remove
-                    </button>
-                  </form>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-        {canInteract && !archived && (
-          <div className="mt-5 border-t pt-4">
-            <h3 className="mb-3 text-sm font-medium">Add interaction</h3>
-            <InteractionForm
-              action={addInteraction}
+        {/* Right — sidebar */}
+        <aside className="flex flex-col gap-6">
+          <section className="bg-card rounded-xl border p-5 text-sm">
+            <h2 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">
+              Contact
+            </h2>
+            <div className="flex flex-col gap-2.5">
+              <p className="flex items-center gap-2.5">
+                <Mail className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
+                <span className="truncate">{person.primaryEmail ?? "—"}</span>
+              </p>
+              <p className="flex items-center gap-2.5">
+                <Phone className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
+                {person.phone ?? "—"}
+              </p>
+            </div>
+          </section>
+
+          {person.bio && (
+            <section className="bg-card rounded-xl border p-5 text-sm">
+              <h2 className="text-muted-foreground mb-2 text-xs font-semibold tracking-wider uppercase">
+                Bio
+              </h2>
+              <p className="leading-relaxed whitespace-pre-wrap">{person.bio}</p>
+            </section>
+          )}
+
+          <section className="bg-card rounded-xl border p-5">
+            <h2 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">
+              Tags
+            </h2>
+            <TagManager
               subjectType="PERSON"
               subjectId={person.id}
-              initiativeTags={initiativeTags}
+              assigned={tags}
+              options={tagOptions}
+              canManage={canTag && !archived}
             />
-          </div>
-        )}
-      </section>
+          </section>
+
+          {canGrant && (
+            <section className="bg-card rounded-xl border p-5">
+              <h2 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">
+                Access
+              </h2>
+              <AccessManager
+                resourceType="PERSON"
+                resourceId={person.id}
+                ownerEntityId={person.ownerEntityId}
+                grants={grants}
+                entities={entities}
+              />
+            </section>
+          )}
+        </aside>
+      </div>
     </div>
   );
 }

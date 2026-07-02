@@ -336,6 +336,7 @@ export async function addInteraction(formData: FormData) {
       description: optStr(formData, "description"),
       startDate: reqDate(formData, "startDate"),
       endDate: optDate(formData, "endDate"),
+      relatedTagIds: idList(formData, "relatedTagIds"),
       recordedById: ctx.userId,
     },
   });

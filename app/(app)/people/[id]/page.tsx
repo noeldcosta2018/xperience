@@ -1,8 +1,19 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPerson, listOrganizationsForPicker } from "@/lib/directory/queries";
+import {
+  getPerson,
+  listOrganizationsForPicker,
+  listActiveTagsGrouped,
+  listInitiativeTags,
+} from "@/lib/directory/queries";
 import { getSessionContext } from "@/lib/auth/session";
-import { canAddInteractions, canDelete, canEditProfiles } from "@/lib/access/can";
+import {
+  canAddInteractions,
+  canAssignTags,
+  canDelete,
+  canEditProfiles,
+} from "@/lib/access/can";
+import { TagManager } from "@/components/directory/TagManager";
 import {
   addAffiliation,
   addInteraction,
@@ -28,14 +39,19 @@ export default async function PersonProfilePage({
   const { id } = await params;
   const data = await getPerson(id);
   if (!data) notFound();
-  const { person, affiliations, interactions } = data;
+  const { person, affiliations, interactions, tags } = data;
 
   const ctx = await getSessionContext();
   const canEdit = ctx ? canEditProfiles(ctx.roleName) : false;
   const canInteract = ctx ? canAddInteractions(ctx.roleName) : false;
   const canRemove = ctx ? canDelete(ctx.roleName) : false;
+  const canTag = ctx ? canAssignTags(ctx.roleName) : false;
   const archived = person.deletedAt !== null;
-  const organizations = canEdit && !archived ? await listOrganizationsForPicker() : [];
+  const [organizations, tagOptions, initiativeTags] = await Promise.all([
+    canEdit && !archived ? listOrganizationsForPicker() : Promise.resolve([]),
+    canTag && !archived ? listActiveTagsGrouped() : Promise.resolve([]),
+    canInteract && !archived ? listInitiativeTags() : Promise.resolve([]),
+  ]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -94,6 +110,17 @@ export default async function PersonProfilePage({
         <h2 className="mb-3 text-xs font-semibold tracking-wide uppercase">Contact</h2>
         <p>Email: {person.primaryEmail ?? "—"}</p>
         <p>Phone: {person.phone ?? "—"}</p>
+      </section>
+
+      <section className="bg-card rounded-lg border p-5">
+        <h2 className="mb-3 text-xs font-semibold tracking-wide uppercase">Tags</h2>
+        <TagManager
+          subjectType="PERSON"
+          subjectId={person.id}
+          assigned={tags}
+          options={tagOptions}
+          canManage={canTag && !archived}
+        />
       </section>
 
       {person.bio && (
@@ -182,7 +209,12 @@ export default async function PersonProfilePage({
         {canInteract && !archived && (
           <div className="mt-5 border-t pt-4">
             <h3 className="mb-3 text-sm font-medium">Add interaction</h3>
-            <InteractionForm action={addInteraction} subjectType="PERSON" subjectId={person.id} />
+            <InteractionForm
+              action={addInteraction}
+              subjectType="PERSON"
+              subjectId={person.id}
+              initiativeTags={initiativeTags}
+            />
           </div>
         )}
       </section>

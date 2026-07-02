@@ -1,8 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getOrganization } from "@/lib/directory/queries";
+import {
+  getOrganization,
+  listActiveTagsGrouped,
+  listInitiativeTags,
+} from "@/lib/directory/queries";
 import { getSessionContext } from "@/lib/auth/session";
-import { canAddInteractions, canDelete, canEditProfiles } from "@/lib/access/can";
+import {
+  canAddInteractions,
+  canAssignTags,
+  canDelete,
+  canEditProfiles,
+} from "@/lib/access/can";
+import { TagManager } from "@/components/directory/TagManager";
 import {
   addInteraction,
   restoreOrganization,
@@ -31,13 +41,18 @@ export default async function OrganizationProfilePage({
   const { id } = await params;
   const data = await getOrganization(id);
   if (!data) notFound();
-  const { organization, affiliations, interactions } = data;
+  const { organization, affiliations, interactions, tags } = data;
 
   const ctx = await getSessionContext();
   const canEdit = ctx ? canEditProfiles(ctx.roleName) : false;
   const canInteract = ctx ? canAddInteractions(ctx.roleName) : false;
   const canRemove = ctx ? canDelete(ctx.roleName) : false;
+  const canTag = ctx ? canAssignTags(ctx.roleName) : false;
   const archived = organization.deletedAt !== null;
+  const [tagOptions, initiativeTags] = await Promise.all([
+    canTag && !archived ? listActiveTagsGrouped() : Promise.resolve([]),
+    canInteract && !archived ? listInitiativeTags() : Promise.resolve([]),
+  ]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -98,6 +113,17 @@ export default async function OrganizationProfilePage({
       <section className="bg-card rounded-lg border p-5 text-sm">
         <h2 className="mb-1 text-xs font-semibold tracking-wide uppercase">Primary contact</h2>
         <p>{organization.primaryContact ?? "—"}</p>
+      </section>
+
+      <section className="bg-card rounded-lg border p-5">
+        <h2 className="mb-3 text-xs font-semibold tracking-wide uppercase">Tags</h2>
+        <TagManager
+          subjectType="ORGANIZATION"
+          subjectId={organization.id}
+          assigned={tags}
+          options={tagOptions}
+          canManage={canTag && !archived}
+        />
       </section>
 
       {/* Affiliated people — everyone ever affiliated, past and present. */}
@@ -165,7 +191,12 @@ export default async function OrganizationProfilePage({
         {canInteract && !archived && (
           <div className="mt-5 border-t pt-4">
             <h3 className="mb-3 text-sm font-medium">Add interaction</h3>
-            <InteractionForm action={addInteraction} subjectType="ORGANIZATION" subjectId={organization.id} />
+            <InteractionForm
+              action={addInteraction}
+              subjectType="ORGANIZATION"
+              subjectId={organization.id}
+              initiativeTags={initiativeTags}
+            />
           </div>
         )}
       </section>

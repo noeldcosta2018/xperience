@@ -44,11 +44,11 @@ Decisions in `loop/decisions.md` override `docs/`.
 - **Verify:** a climate-policy expert is findable by expertise + region + QF involvement in one place; filters compose correctly. ✅ (33 unit tests + 5 e2e incl. search.spec; verify + test:e2e green; reviewer PASS, SQL-injection safety confirmed)
 
 ## Phase 4 — Tags and strategic mapping
-- [ ] TagCategory and Tag CRUD in admin (no hardcoded lists).
-- [ ] Assign multiple tags to a profile.
-- [ ] Filter the directory by tag and by category.
-- [ ] Optional link from an interaction to an initiative tag.
-- **Verify:** one profile carries three tags across categories at once; the directory filters by each.
+- [x] TagCategory and Tag CRUD in admin (no hardcoded lists). (SUPER_ADMIN + ENTITY_ADMIN; archive over delete)
+- [x] Assign multiple tags to a profile. (TagManager on person & org; CONTRIBUTOR+)
+- [x] Filter the directory by tag and by category.
+- [x] Optional link from an interaction to an initiative tag. (built)
+- **Verify:** one profile carries three tags across categories at once; the directory filters by each. ✅ (36 unit tests + 6 e2e incl. tags.spec; verify + test:e2e green; reviewer PASS)
 
 ## Phase 5 — Access control *(supervise closely, Opus)*
 - [ ] Role baseline permissions enforced (SUPER_ADMIN, ENTITY_ADMIN, EDITOR, CONTRIBUTOR, VIEWER).

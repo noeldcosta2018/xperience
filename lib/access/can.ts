@@ -31,3 +31,18 @@ export function canAddInteractions(role: string): boolean {
 export function canDelete(role: string): boolean {
   return EDIT_ROLES.includes(role as RoleName);
 }
+
+// Manage the shared taxonomies (tag categories + tags) in the admin module.
+export function canManageTaxonomies(role: string): boolean {
+  return role === "SUPER_ADMIN" || role === "ENTITY_ADMIN";
+}
+
+// Assign/unassign tags on a profile — contributors and up ("add tags").
+export function canAssignTags(role: string): boolean {
+  return INTERACTION_ROLES.includes(role as RoleName);
+}
+
+// Access the admin module at all.
+export function canAccessAdmin(role: string): boolean {
+  return role === "SUPER_ADMIN" || role === "ENTITY_ADMIN";
+}

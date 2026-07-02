@@ -64,3 +64,17 @@ Append one short entry per iteration: what you did, what you learned, anything t
 - **trgm index opclass in schema:** `@@index([fullName(ops: raw("gin_trgm_ops"))], type: Gin, map: "...")` — no `postgresqlExtensions` preview flag needed; the extension is created in the migration SQL.
 - **Query tsvector via `$queryRaw`** with `Prisma.sql`/`Prisma.join` — the Prisma query builder can't filter `Unsupported` columns. Bind ILIKE wildcards into the *parameter* (`${"%"+region+"%"}`), enum casts as `${val}::"EnumName"`.
 - **E2E flakiness:** parallel specs against one `next dev` server timed out during cold route compilation. Set `fullyParallel:false, workers:1` in playwright.config → reliably green. (reuseExistingServer can leave a stale server; re-run if a cold run flakes.)
+
+## 2026-07-02 — Phase 4: Tags & strategic mapping ✅
+
+**Did:** First admin surface — `/admin/tags` CRUD for tag categories + tags (SUPER_ADMIN + ENTITY_ADMIN), archive-over-delete via new `archived` flags (migration). `TagManager` assigns/removes tags on person & org profiles (CONTRIBUTOR+). Directory gained a by-category filter (parameterized EXISTS join) alongside per-tag. Interaction→initiative-tag link (checkboxes → `relatedTagIds`). Admin link in TopNav for admins. `listActiveTagsGrouped` (pickers/filters, excludes archived) vs `listAdminTagCategories` (admin, includes archived). 36 unit tests + `e2e/tags.spec.ts`.
+
+**Verify:** `npm run verify` green (36 tests + build); `npm run test:e2e` green (6). Reviewer PASS — injection-safe, capability checks + audit on every mutation.
+
+**Learned / watch next time:**
+- **Generated-column drift bit us:** `prisma migrate dev` for the archived flags auto-emitted `ALTER COLUMN "searchVector" DROP DEFAULT` (fails: generated column). Fix each time: `--create-only`, delete the spurious searchVector ALTER lines, keep only the intended changes, then `migrate resolve --rolled-back <name>` (if it half-applied) + `migrate deploy`. Documented inline in the migration.
+- **Playwright `getByRole(name)` is substring/normalized by default** → "Climate" matched "Climate Policy". Use `{ exact: true }`.
+- **Server-action form assertions:** asserting on text that also exists in a `<select>` option passes prematurely. Wait on the actual result element (the rendered badge), not text that pre-exists in the form.
+- Passing bound server actions (`fn.bind(null, id, bool)`) from server components to client components works for archive/restore toggles.
+
+**Non-blocking (reviewer):** archive-toggle audit rows carry `after:{archived}` but no `before` (trivially inferable) — fine.

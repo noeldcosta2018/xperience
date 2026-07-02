@@ -1,5 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { canAddInteractions, canDelete, canEditProfiles } from "@/lib/access/can";
+import {
+  canAddInteractions,
+  canAccessAdmin,
+  canAssignTags,
+  canDelete,
+  canEditProfiles,
+  canManageTaxonomies,
+} from "@/lib/access/can";
 
 describe("role capabilities (interim, pre-Phase 5)", () => {
   it("editors and admins can edit profiles; contributors and viewers cannot", () => {
@@ -20,5 +27,19 @@ describe("role capabilities (interim, pre-Phase 5)", () => {
     expect(canDelete("EDITOR")).toBe(true);
     expect(canDelete("CONTRIBUTOR")).toBe(false);
     expect(canDelete("VIEWER")).toBe(false);
+  });
+
+  it("super and entity admins manage taxonomies + access admin; editors cannot", () => {
+    expect(canManageTaxonomies("SUPER_ADMIN")).toBe(true);
+    expect(canManageTaxonomies("ENTITY_ADMIN")).toBe(true);
+    expect(canManageTaxonomies("EDITOR")).toBe(false);
+    expect(canAccessAdmin("ENTITY_ADMIN")).toBe(true);
+    expect(canAccessAdmin("EDITOR")).toBe(false);
+  });
+
+  it("contributors and up can assign tags; viewers cannot", () => {
+    expect(canAssignTags("CONTRIBUTOR")).toBe(true);
+    expect(canAssignTags("EDITOR")).toBe(true);
+    expect(canAssignTags("VIEWER")).toBe(false);
   });
 });

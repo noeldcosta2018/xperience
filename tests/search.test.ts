@@ -59,6 +59,7 @@ describe("parseSearchParams", () => {
       locationType: "LOCAL",
       orgTypes: [],
       tagIds: ["t1", "t2"],
+      categoryIds: [],
       currentAffiliation: true,
       qfInvolvement: false,
     };
@@ -77,5 +78,12 @@ describe("parseSearchParams", () => {
 
   it("hasPeopleOnlyFilters is false without expertise/current-affiliation", () => {
     expect(hasPeopleOnlyFilters(parseSearchParams({ region: "MENA" }))).toBe(false);
+  });
+
+  it("parses category filter ids and counts them as active", () => {
+    const f = parseSearchParams({ category: ["c1", "c2"] });
+    expect(f.categoryIds).toEqual(["c1", "c2"]);
+    expect(hasActiveFilters(f)).toBe(true);
+    expect(toQueryString(f)).toContain("category=c1");
   });
 });

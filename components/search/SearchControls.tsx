@@ -111,7 +111,15 @@ export function SearchControls({
             .filter((c) => c.tags.length > 0)
             .map((c) => (
               <div key={c.id} className="flex flex-wrap items-center gap-3">
-                <span className="text-muted-foreground text-xs">{c.name}:</span>
+                <label className="flex items-center gap-1.5 text-xs font-medium">
+                  <input
+                    type="checkbox"
+                    name="category"
+                    value={c.id}
+                    defaultChecked={filters.categoryIds.includes(c.id)}
+                  />
+                  {c.name}:
+                </label>
                 {c.tags.map((t) => (
                   <label key={t.id} className="flex items-center gap-1.5 text-sm">
                     <input

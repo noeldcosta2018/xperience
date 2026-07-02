@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { signOutAction } from "@/lib/auth/actions";
+import { canAccessAdmin } from "@/lib/access/can";
 
 // Deep-burgundy top navigation (Block 0). Sets identity + access context display;
 // it does not scope the shared directory data.
@@ -29,6 +30,11 @@ export function TopNav({
             <Link href="/organizations" className="hover:opacity-100">
               Organizations
             </Link>
+            {canAccessAdmin(roleName) && (
+              <Link href="/admin/tags" className="hover:opacity-100">
+                Admin
+              </Link>
+            )}
           </nav>
         </div>
         <div className="flex items-center gap-4 text-xs">

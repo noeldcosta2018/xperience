@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { parseSearchParams, hasActiveFilters } from "@/lib/search/params";
 import { searchDirectory } from "@/lib/search/query";
-import { listExpertise, listTagCategoriesWithTags } from "@/lib/directory/queries";
+import { listExpertise, listActiveTagsGrouped } from "@/lib/directory/queries";
 import { SearchControls } from "@/components/search/SearchControls";
 import { Badge } from "@/components/ui/badge";
 
@@ -21,7 +21,7 @@ export default async function DirectoryPage({
 
   const [expertise, tagCategories, results] = await Promise.all([
     listExpertise(),
-    listTagCategoriesWithTags(),
+    listActiveTagsGrouped(),
     active ? searchDirectory(filters) : Promise.resolve(null),
   ]);
 

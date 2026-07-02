@@ -34,6 +34,11 @@ async function searchPeopleIds(f: SearchFilters): Promise<string[]> {
       Prisma.sql`EXISTS (SELECT 1 FROM "TagAssignment" ta WHERE ta."subjectType" = 'PERSON' AND ta."subjectId" = p.id AND ta."tagId" IN (${Prisma.join(f.tagIds)}))`,
     );
   }
+  if (f.categoryIds.length) {
+    conds.push(
+      Prisma.sql`EXISTS (SELECT 1 FROM "TagAssignment" ta JOIN "Tag" t ON t.id = ta."tagId" WHERE ta."subjectType" = 'PERSON' AND ta."subjectId" = p.id AND t."categoryId" IN (${Prisma.join(f.categoryIds)}))`,
+    );
+  }
   if (f.currentAffiliation) {
     conds.push(
       Prisma.sql`EXISTS (SELECT 1 FROM "Affiliation" a WHERE a."personId" = p.id AND a."isCurrent" = true)`,
@@ -83,6 +88,11 @@ async function searchOrgIds(f: SearchFilters): Promise<string[]> {
   if (f.tagIds.length) {
     conds.push(
       Prisma.sql`EXISTS (SELECT 1 FROM "TagAssignment" ta WHERE ta."subjectType" = 'ORGANIZATION' AND ta."subjectId" = o.id AND ta."tagId" IN (${Prisma.join(f.tagIds)}))`,
+    );
+  }
+  if (f.categoryIds.length) {
+    conds.push(
+      Prisma.sql`EXISTS (SELECT 1 FROM "TagAssignment" ta JOIN "Tag" t ON t.id = ta."tagId" WHERE ta."subjectType" = 'ORGANIZATION' AND ta."subjectId" = o.id AND t."categoryId" IN (${Prisma.join(f.categoryIds)}))`,
     );
   }
   if (f.qfInvolvement) {

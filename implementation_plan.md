@@ -1,50 +1,58 @@
-# Implementation Plan — Phase 3: Search
+# Implementation Plan — Phase 4: Tags & Strategic Mapping
 
-**Goal:** One combined directory search across people and organizations, with composable filters, backed by real Postgres full-text (`tsvector` + GIN) and `pg_trgm` fuzzy name matching, plus voice search on the directory bar.
+**Goal:** Admin-managed tag categories + tags (no hardcoded lists), assign multiple tags to a profile, filter the directory by tag and by category, and an optional interaction→initiative-tag link. This is the first **admin module** surface.
 
 **Mode:** Antigravity C. Halt for approval before execution.
 
-**Verify criterion (tasks.md):** a climate-policy expert is findable by expertise + region + QF involvement in one place; filters compose correctly.
+**Verify criterion (tasks.md):** one profile carries three tags across categories at once; the directory filters by each.
 
 ---
 
-## Decisions I've defaulted (override if you want)
-- **New `/directory` route** = the combined search (Stitch screen 4), primary entry. Keep the plain `/people` and `/organizations` list pages from Phase 2 for now.
-- **Real FTS** per the task: generated `tsvector` columns + GIN, `pg_trgm` for fuzzy names — not ILIKE-only.
-- Search **respects nothing extra for access** — v1 gating is off, all authenticated users see results (decision #2).
-- Results ranked by FTS rank when a text query is present, else newest-updated.
+## What's already done (Phase 3)
+The directory already renders tag checkboxes grouped by category and filters by `tagId`. Phase 4 adds the **admin CRUD**, **tag assignment UI on profiles**, a **by-category** filter, and the optional interaction link.
 
-## 1. Migration — FTS infrastructure
-Add via Prisma where possible, hand-edit the generated SQL for the generated columns.
-- `datasource` gains `extensions = [pgTrgm(map: "pg_trgm")]` + `previewFeatures = ["postgresqlExtensions"]` (if Prisma 7 still gates it); `CREATE EXTENSION IF NOT EXISTS pg_trgm`.
-- **Person**: add `searchVector Unsupported("tsvector")?` + `@@index([searchVector], type: Gin)`; hand-edit migration so the column is `GENERATED ALWAYS AS (to_tsvector('simple', coalesce(fullName,'') ...bio, region, country)) STORED`. Add a `gin_trgm_ops` index on `fullName`.
-- **Organization**: same, over `name, description, region, country`; trgm index on `name`.
-- Flow: `prisma migrate dev --create-only --name search` → edit `migration.sql` (extension, GENERATED columns, trgm index ops) → `prisma migrate dev` to apply → `prisma generate`.
-- Note: Prisma can't express `GENERATED` columns, so the generated-ness lives only in the migration SQL; schema keeps the `Unsupported("tsvector")?` field so no drift.
+## Access (from access-control.md roles table)
+- **Manage tag categories/tags (admin):** SUPER_ADMIN (see Q1).
+- **Assign tags to profiles:** CONTRIBUTOR and up ("Add interactions and tags"). New `canAssignTags(role)` and `canManageTaxonomies(role)` in `lib/access/can.ts` (unit-tested).
 
-## 2. Search query layer
-- `[NEW] lib/search/params.ts` — **pure**: `parseSearchParams(searchParams)` → normalized `SearchFilters` (q, scope All/People/Orgs, expertiseIds[], region, locationType, orgTypes[], tagIds[], currentAffiliation bool, qfInvolvement bool). Plus `hasActiveFilters()`, `toQueryString()`. Unit-tested.
-- `[NEW] lib/search/query.ts` — server: `searchDirectory(filters)` → `{ people, organizations, counts }`.
-  - Builds parameterized SQL with `Prisma.sql` fragments (no injection): people-id query joining `PersonExpertise`, `Affiliation` (current), `TagAssignment`, `Interaction` (QF involvement), with `searchVector @@ websearch_to_tsquery('simple', :q)` OR `fullName % :q` (trgm) when `q` present, ordered by `ts_rank`. Org-id query analogous (+ org type). Then hydrate the ids via Prisma `findMany` (with current affiliation + expertise for cards). Always applies `deletedAt IS NULL`.
-  - Scope: People tab runs only the people query; Organizations tab only orgs; All runs both.
+## 1. Migration — archive flags
+- Add `archived Boolean @default(false)` to `Tag` and `TagCategory` (Stitch shows archive, not delete; tags are metadata but assignments must not orphan). Normal Prisma migration (no raw SQL). Pickers/filters hide archived; assigned rows keep working.
 
-## 3. UI — /directory
-- `[NEW] app/(app)/directory/page.tsx` (server) — reads `searchParams`, calls `searchDirectory`, renders: search bar, segmented All/People/Orgs, result count, result cards (person vs org, distinct but consistent — name, type badge, location marker, expertise, current affiliation line).
-- `[NEW] components/search/SearchBar.tsx` (client) — text input bound to URL `?q=`, with the **VoiceInput** mic wired in (voice search); submits/updates query params.
-- `[NEW] components/search/FilterPanel.tsx` (client) — expertise (multi), region (text), Local/International, org type (multi), tags (grouped), "has current affiliation", "previous QF involvement". Updates URL params (removable filter chips). Server re-queries on navigation.
-- Add a "Directory" link to `TopNav`; point the home dashboard search at `/directory`.
+## 2. Admin module shell + tag admin
+- `[NEW] app/(app)/admin/layout.tsx` — admin nav (Tag categories now; Entities/Users/Roles/Grants/Audit as disabled placeholders for Phase 8). Redirects non-admins.
+- `[NEW] app/(app)/admin/tags/page.tsx` — categories with their tags; forms to add category, add tag (under a category), rename, archive/restore.
+- `[NEW] lib/admin/tags.ts` — server actions: `createTagCategory`, `renameTagCategory`, `archiveTagCategory`/restore, `createTag`, `renameTag`, `archiveTag`/restore. Each `canManageTaxonomies` + `writeAudit`.
 
-## 4. Tests — the Phase-3 gate
-- **Vitest units:** `parseSearchParams` (defaults, scope coercion, array params, booleans); `toQueryString` round-trip; `hasActiveFilters`; a pure `buildOrderClause`/`hasTextQuery` helper.
-- **Playwright e2e (seeded + created via UI):** create an org, a person with expertise **Climate Policy** + region set + a QF interaction; go to `/directory`, filter by expertise=Climate Policy + region + "previous QF involvement" → the person appears (found in one place). Then tighten a filter that excludes them (e.g. wrong region) → they disappear (filters compose). Also assert the VoiceInput mic is present on the search bar.
+## 3. Tag assignment on profiles
+- `[NEW] lib/directory/tags.ts` — `assignTag({subjectType, subjectId, tagId})`, `unassignTag(assignmentId)`. `canAssignTags` + `writeAudit` (action GRANT? no — CREATE/DELETE on TagAssignment). Revalidate the profile.
+- `[NEW] components/directory/TagManager.tsx` (client) — shows assigned tags (removable chips) + an add-picker of non-archived tags grouped by category. Wired into Person and Organization profile pages.
+- `[MODIFY] lib/directory/queries.ts` — `getPerson`/`getOrganization` also load assigned tags (TagAssignment→Tag→category) for the profile; add `listTagsGroupedActive()` for pickers (exclude archived).
+- Render an assigned-tags section on both profiles (replaces the current empty tag display).
+
+## 4. Directory: filter by category
+- `[MODIFY] lib/search/params.ts` — add `categoryIds: string[]` (param `category`), parse + serialize (unit-tested).
+- `[MODIFY] lib/search/query.ts` — category filter = EXISTS a TagAssignment whose tag's `categoryId` ∈ categoryIds (people & orgs).
+- `[MODIFY] components/search/SearchControls.tsx` — a "whole category" checkbox per category alongside the per-tag checkboxes.
+
+## 5. Optional — interaction → initiative tag (see Q2)
+- `[MODIFY] components/directory/InteractionForm.tsx` — multi-select of "Strategic Initiative" tags; store ids in `Interaction.relatedTagIds`.
+- `[MODIFY] lib/directory/actions.ts addInteraction` — persist `relatedTagIds`; show them on the interaction row.
+
+## 6. Tests — the Phase-4 gate
+- **Vitest units:** `canManageTaxonomies`/`canAssignTags`; extended `parseSearchParams` with `categoryIds`; a pure `groupTagsByCategory` helper if added.
+- **Playwright e2e (as super):** in `/admin/tags` create a new category + a tag (proves admin CRUD, no hardcoded list). Create a person; assign **three tags across different categories**; the profile shows all three. In `/directory`, filter by each of the three tags (and by a category) → the person is found; filter by an unrelated tag → excluded. (Proves the verify criterion.)
 
 ## Files summary
-`[MODIFY]` prisma/schema.prisma (+ Unsupported tsvector fields, Gin indexes, extension), a new migration, components/app/TopNav.tsx, app/page.tsx (search → /directory), prisma/seed.ts (ensure a Climate Policy expert exists for a deterministic demo, optional).
-`[NEW]` lib/search/{params,query}.ts, app/(app)/directory/page.tsx, components/search/{SearchBar,FilterPanel}.tsx, tests/search.test.ts, e2e/search.spec.ts.
+`[NEW]` migration, app/(app)/admin/{layout,tags/page}.tsx, lib/admin/tags.ts, lib/directory/tags.ts, components/directory/TagManager.tsx, tests updates, e2e/tags.spec.ts.
+`[MODIFY]` prisma/schema.prisma, lib/access/can.ts, lib/directory/queries.ts, lib/search/{params,query}.ts, components/search/SearchControls.tsx, app/(app)/people/[id]/page.tsx, app/(app)/organizations/[id]/page.tsx, components/app/TopNav.tsx (Admin link for admins), components/directory/InteractionForm.tsx + actions (if Q2 = now).
 
 ## Execution order → task.md
-1. Schema + create-only migration → hand-edit SQL (extension, generated tsvector, trgm ops) → apply + generate → 2. `lib/search/params.ts` + unit tests → 3. `lib/search/query.ts` (raw FTS + hydrate) → 4. `/directory` page → 5. SearchBar (+voice) + FilterPanel → 6. TopNav/home wiring → 7. e2e → 8. GATE verify + test:e2e → 9. reviewer → 10. bookkeeping → `PHASE-COMPLETE: Phase 3`.
+1. Migration (archive flags) → apply + generate → 2. can.ts helpers + units → 3. tag admin actions + admin shell + /admin/tags → 4. tag assignment actions + TagManager + profile wiring → 5. category filter (params/query/UI) + units → 6. (optional) interaction→tag → 7. e2e → 8. GATE verify + test:e2e → 9. reviewer → 10. bookkeeping → `PHASE-COMPLETE: Phase 4`.
 
-## Risk notes
-- The generated-`tsvector` + Prisma `Unsupported` interplay is the fiddly part; if drift appears on the next `migrate`, the fix is to keep the column in schema as `Unsupported("tsvector")?` and never let Prisma rewrite it. I'll verify `prisma migrate status` is clean after applying.
-- Raw SQL uses `Prisma.sql`/parameter binding only — no string interpolation of user input.
+---
+
+## Questions to confirm before I build
+
+**Q1 — Who manages tag categories/tags?** The roles table assigns tag-category management to SUPER_ADMIN. Recommend **SUPER_ADMIN only** for now (ENTITY_ADMIN gets the broader admin surface in Phase 8). OK, or should ENTITY_ADMIN also manage tags?
+
+**Q2 — Build the optional interaction→initiative-tag link now, or defer?** It's marked optional in the roadmap. Recommend **building it now** (schema already has `relatedTagIds`, small addition). Or defer to keep this phase tight.

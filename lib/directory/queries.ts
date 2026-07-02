@@ -21,12 +21,17 @@ export async function getPerson(id: string) {
     orderBy: { startDate: "desc" },
   });
 
+  const tags = await prisma.tagAssignment.findMany({
+    where: { subjectType: "PERSON", subjectId: id },
+    include: { tag: { include: { category: true } } },
+  });
+
   // Build the two parallel histories as separate lists (never merged).
   const timelines = buildPersonTimelines(
     sortAffiliationsNewestFirst(person.affiliations),
     interactions,
   );
-  return { person, ...timelines };
+  return { person, ...timelines, tags };
 }
 
 // An organization profile: the record + EVERYONE ever affiliated (past and
@@ -45,7 +50,12 @@ export async function getOrganization(id: string) {
     orderBy: { startDate: "desc" },
   });
 
-  return { organization, affiliations: organization.affiliations, interactions };
+  const tags = await prisma.tagAssignment.findMany({
+    where: { subjectType: "ORGANIZATION", subjectId: id },
+    include: { tag: { include: { category: true } } },
+  });
+
+  return { organization, affiliations: organization.affiliations, interactions, tags };
 }
 
 export async function listPeople() {
@@ -75,10 +85,28 @@ export async function listExpertise() {
   return prisma.expertise.findMany({ orderBy: { name: "asc" } });
 }
 
-export async function listTagCategoriesWithTags() {
+// All categories + tags, including archived — for the admin module.
+export async function listAdminTagCategories() {
   return prisma.tagCategory.findMany({
     orderBy: { name: "asc" },
     include: { tags: { orderBy: { name: "asc" } } },
+  });
+}
+
+// Only non-archived categories/tags — for filter panels and assignment pickers.
+export async function listActiveTagsGrouped() {
+  return prisma.tagCategory.findMany({
+    where: { archived: false },
+    orderBy: { name: "asc" },
+    include: { tags: { where: { archived: false }, orderBy: { name: "asc" } } },
+  });
+}
+
+// Non-archived Strategic Initiative tags — for linking interactions.
+export async function listInitiativeTags() {
+  return prisma.tag.findMany({
+    where: { archived: false, category: { name: "Strategic Initiative" } },
+    orderBy: { name: "asc" },
   });
 }
 

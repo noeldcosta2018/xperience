@@ -22,10 +22,12 @@ export function InteractionForm({
   action,
   subjectType,
   subjectId,
+  initiativeTags = [],
 }: {
   action: (formData: FormData) => void | Promise<void>;
   subjectType: "PERSON" | "ORGANIZATION";
   subjectId: string;
+  initiativeTags?: { id: string; name: string }[];
 }) {
   return (
     <form action={action} className="grid gap-3 sm:grid-cols-2">
@@ -64,6 +66,19 @@ export function InteractionForm({
         </div>
         <Textarea id="interaction-description" name="description" rows={3} />
       </div>
+      {initiativeTags.length > 0 && (
+        <fieldset className="sm:col-span-2">
+          <legend className="mb-1 text-sm font-medium">Link to initiatives</legend>
+          <div className="flex flex-wrap gap-3">
+            {initiativeTags.map((t) => (
+              <label key={t.id} className="flex items-center gap-1.5 text-sm">
+                <input type="checkbox" name="relatedTagIds" value={t.id} />
+                {t.name}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
       <div className="sm:col-span-2">
         <Button type="submit" data-testid="add-interaction">
           Add interaction

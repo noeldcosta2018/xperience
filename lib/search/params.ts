@@ -11,6 +11,7 @@ export type SearchFilters = {
   locationType: "LOCAL" | "INTERNATIONAL" | null;
   orgTypes: string[]; // GOVERNMENT_BODY | UNIVERSITY | NGO
   tagIds: string[];
+  categoryIds: string[];
   currentAffiliation: boolean;
   qfInvolvement: boolean;
 };
@@ -42,6 +43,7 @@ export function parseSearchParams(sp: RawSearchParams): SearchFilters {
     locationType,
     orgTypes: many(sp.orgType),
     tagIds: many(sp.tag),
+    categoryIds: many(sp.category),
     currentAffiliation: one(sp.current) === "1",
     qfInvolvement: one(sp.qf) === "1",
   };
@@ -59,6 +61,7 @@ export function hasActiveFilters(f: SearchFilters): boolean {
       f.locationType ||
       f.orgTypes.length ||
       f.tagIds.length ||
+      f.categoryIds.length ||
       f.currentAffiliation ||
       f.qfInvolvement,
   );
@@ -79,6 +82,7 @@ export function toQueryString(f: SearchFilters): string {
   if (f.locationType) p.set("locationType", f.locationType);
   for (const t of f.orgTypes) p.append("orgType", t);
   for (const t of f.tagIds) p.append("tag", t);
+  for (const c of f.categoryIds) p.append("category", c);
   if (f.currentAffiliation) p.set("current", "1");
   if (f.qfInvolvement) p.set("qf", "1");
   return p.toString();

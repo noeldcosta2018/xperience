@@ -196,6 +196,7 @@ model TagCategory {
   id          String  @id @default(uuid())
   name        String  @unique
   description String?
+  archived    Boolean @default(false)
   tags        Tag[]
 }
 
@@ -205,6 +206,7 @@ model Tag {
   categoryId  String
   category    TagCategory     @relation(fields: [categoryId], references: [id])
   description String?
+  archived    Boolean         @default(false)
   assignments TagAssignment[]
   createdAt   DateTime        @default(now())
 

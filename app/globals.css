@@ -8,8 +8,9 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-serif);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -46,85 +47,68 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  /* QF brand extras */
+  /* Xperience brand tokens */
   --color-nav: var(--nav);
   --color-nav-foreground: var(--nav-foreground);
+  --color-coral: var(--coral);
+  --color-turquoise: var(--turquoise);
+  --color-ink: var(--ink);
+  --color-ink-elevated: var(--ink-elevated);
   --color-gold: var(--gold);
 }
 
-/* QF Talent Directory brand — Oryx burgundy, champagne gold, warm off-white.
-   Reference aesthetic: Qatar Airways (premium, calm, spacious). */
+/* Xperience — Qatar Foundation Relationship Intelligence Platform.
+   Dark warm-charcoal institutional surfaces, editorial serif display,
+   coral + turquoise accents. References: Qatar Foundation + DXC (not copied). */
 :root {
-  --background: #f7f5f3; /* warm off-white canvas */
-  --foreground: #1a1a1a;
-  --card: #ffffff;
-  --card-foreground: #1a1a1a;
-  --popover: #ffffff;
-  --popover-foreground: #1a1a1a;
-  --primary: #660033; /* Oryx burgundy */
-  --primary-foreground: #ffffff;
-  --secondary: #f0ece7;
-  --secondary-foreground: #4a0024;
-  --muted: #f0ece7;
-  --muted-foreground: #666666;
-  --accent: #b79a5b; /* champagne gold */
-  --accent-foreground: #1a1a1a;
-  --destructive: #9b1c1c;
-  --border: #e5e1dc;
-  --input: #e5e1dc;
-  --ring: #660033;
-  --chart-1: #660033;
-  --chart-2: #b79a5b;
-  --chart-3: #4a0024;
-  --chart-4: #8a4b6b;
-  --chart-5: #cbb98a;
-  --radius: 0.6rem;
-  /* Brand extras */
-  --nav: #4a0024; /* deep burgundy nav */
-  --nav-foreground: #ffffff;
-  --gold: #b79a5b;
-  --sidebar: #4a0024;
-  --sidebar-foreground: #ffffff;
-  --sidebar-primary: #b79a5b;
-  --sidebar-primary-foreground: #4a0024;
-  --sidebar-accent: #660033;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #e5e1dc;
-  --sidebar-ring: #b79a5b;
-}
+  --ink: #131315; /* deepest institutional charcoal (canvas) */
+  --ink-elevated: #1c1c20; /* elevated surface */
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #131315;
+  --foreground: #f2f0ec; /* warm off-white */
+  --card: #1c1c20;
+  --card-foreground: #f2f0ec;
+  --popover: #1c1c20;
+  --popover-foreground: #f2f0ec;
+
+  --primary: #ff5a36; /* coral */
+  --primary-foreground: #131315; /* dark ink on coral (AA) */
+  --secondary: #26262b;
+  --secondary-foreground: #f2f0ec;
+  --muted: #232327;
+  --muted-foreground: #aeaba6; /* secondary text, ≥4.5:1 on ink */
+  --accent: #4fe3c1; /* turquoise */
+  --accent-foreground: #10201c; /* dark on turquoise */
+  --destructive: #f2685f;
+
+  --border: #2f2f34;
+  --input: #34343a;
+  --ring: #ff5a36; /* coral focus ring */
+
+  --coral: #ff5a36;
+  --turquoise: #4fe3c1;
+
+  --chart-1: #ff5a36;
+  --chart-2: #4fe3c1;
+  --chart-3: #e8b04b;
+  --chart-4: #8a8f98;
+  --chart-5: #c96f52;
+
+  --radius: 0.5rem;
+
+  /* Nav — near-black institutional bar */
+  --nav: #0d0d0f;
+  --nav-foreground: #f2f0ec;
+  --gold: #4fe3c1; /* legacy "gold" token remapped to turquoise accent */
+
+  --sidebar: #0d0d0f;
+  --sidebar-foreground: #f2f0ec;
+  --sidebar-primary: #ff5a36;
+  --sidebar-primary-foreground: #131315;
+  --sidebar-accent: #1c1c20;
+  --sidebar-accent-foreground: #f2f0ec;
+  --sidebar-border: #2f2f34;
+  --sidebar-ring: #ff5a36;
 }
 
 @layer base {
@@ -136,5 +120,27 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+@layer utilities {
+  /* QF square/dot grid motif — subtle, decorative, non-interactive */
+  .xp-grid {
+    background-image: radial-gradient(
+      color-mix(in oklab, var(--foreground) 9%, transparent) 1px,
+      transparent 1.6px
+    );
+    background-size: 22px 22px;
+    background-position: -1px -1px;
+  }
+  .xp-serif {
+    font-family: var(--font-serif), Georgia, "Times New Roman", serif;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }

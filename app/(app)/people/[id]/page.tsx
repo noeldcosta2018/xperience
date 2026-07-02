@@ -16,6 +16,7 @@ import {
 } from "@/lib/access/policy";
 import { TagManager } from "@/components/directory/TagManager";
 import { AccessManager } from "@/components/access/AccessManager";
+import { Portrait } from "@/components/directory/Portrait";
 import {
   addAffiliation,
   addInteraction,
@@ -83,7 +84,14 @@ export default async function PersonProfilePage({
 
       {/* Header */}
       <div className="flex items-start justify-between">
-        <div>
+        <div className="flex items-start gap-4">
+          <Portrait
+            name={person.fullName}
+            gender={person.gender}
+            id={person.id}
+            className="h-16 w-16"
+          />
+          <div>
           <h1 className="text-2xl font-semibold" data-testid="person-name">
             {person.honorific ? `${person.honorific} ` : ""}
             {person.fullName}
@@ -99,6 +107,7 @@ export default async function PersonProfilePage({
                 {pe.expertise.name}
               </Badge>
             ))}
+          </div>
           </div>
         </div>
         {canEdit && !archived && (

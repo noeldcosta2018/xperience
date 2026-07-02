@@ -1,17 +1,25 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Plus_Jakarta_Sans, Newsreader } from "next/font/google";
 import "./globals.css";
 
-// Brand typeface (Stitch pack): Plus Jakarta Sans, mapped to --font-sans.
+// Xperience type system: Plus Jakarta Sans for UI/body (--font-sans),
+// Newsreader as the editorial serif for display headings (--font-serif).
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-sans",
   subsets: ["latin"],
 });
 
+const newsreader = Newsreader({
+  variable: "--font-serif",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  weight: ["400", "500", "600"],
+});
+
 export const metadata: Metadata = {
-  title: "QF Talent Directory",
+  title: "Xperience — QF Relationship Intelligence",
   description:
-    "One directory for the people and organizations Qatar Foundation works with.",
+    "Qatar Foundation's relationship intelligence platform: the people and organizations QF knows.",
 };
 
 export default function RootLayout({
@@ -20,7 +28,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${jakarta.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      className={`${jakarta.variable} ${newsreader.variable} h-full antialiased`}
+    >
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

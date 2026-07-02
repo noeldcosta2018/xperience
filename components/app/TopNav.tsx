@@ -2,8 +2,8 @@ import Link from "next/link";
 import { signOutAction } from "@/lib/auth/actions";
 import { canAccessAdmin } from "@/lib/access/can";
 
-// Deep-burgundy top navigation (Block 0). Sets identity + access context display;
-// it does not scope the shared directory data.
+// Xperience top navigation — DXC-style centred wordmark on a near-black
+// institutional bar. Presentation only: routes, links and behaviour unchanged.
 export function TopNav({
   entityName,
   email,
@@ -13,46 +13,59 @@ export function TopNav({
   email: string;
   roleName: string;
 }) {
+  const linkClass =
+    "whitespace-nowrap text-nav-foreground/60 transition-colors duration-200 hover:text-nav-foreground";
+
   return (
-    <header className="bg-nav text-nav-foreground">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3">
-        <div className="flex items-center gap-6">
-          <Link href="/" className="font-semibold tracking-wide">
-            QF Talent Directory
+    <header className="bg-nav text-nav-foreground sticky top-0 z-40 border-b border-white/10">
+      <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-6 py-4">
+        {/* Left — primary navigation */}
+        <nav className="no-scrollbar flex items-center gap-6 overflow-x-auto text-[13px]">
+          <Link href="/directory" className={linkClass}>
+            Directory
           </Link>
-          <nav className="flex items-center gap-4 text-sm opacity-90">
-            <Link href="/directory" className="hover:opacity-100">
-              Directory
-            </Link>
-            <Link href="/people" className="hover:opacity-100">
-              People
-            </Link>
-            <Link href="/organizations" className="hover:opacity-100">
-              Organizations
-            </Link>
-            <Link href="/positions" className="hover:opacity-100">
-              Positions
-            </Link>
-            {canAccessAdmin(roleName) && (
-              <>
-                <Link href="/import" className="hover:opacity-100">
-                  Import
-                </Link>
-                <Link href="/admin/tags" className="hover:opacity-100">
-                  Admin
-                </Link>
-              </>
-            )}
-          </nav>
-        </div>
-        <div className="flex items-center gap-4 text-xs">
-          <span className="text-gold">{entityName}</span>
-          <span className="opacity-80">{email}</span>
-          <span className="rounded-full border border-white/25 px-2 py-0.5">
+          <Link href="/people" className={linkClass}>
+            People
+          </Link>
+          <Link href="/organizations" className={linkClass}>
+            Organizations
+          </Link>
+          <Link href="/positions" className={linkClass}>
+            Positions
+          </Link>
+          {canAccessAdmin(roleName) && (
+            <>
+              <Link href="/import" className={linkClass}>
+                Import
+              </Link>
+              <Link href="/admin/tags" className={linkClass}>
+                Admin
+              </Link>
+            </>
+          )}
+        </nav>
+
+        {/* Centre — wordmark */}
+        <Link href="/" className="justify-self-center leading-none">
+          <span className="xp-serif text-xl tracking-tight">
+            <span className="text-coral">X</span>perience
+          </span>
+        </Link>
+
+        {/* Right — identity + session */}
+        <div className="flex items-center justify-end gap-3 text-xs">
+          <span className="text-turquoise hidden tracking-[0.12em] uppercase sm:inline">
+            {entityName}
+          </span>
+          <span className="text-nav-foreground/45 hidden md:inline">{email}</span>
+          <span className="rounded-full border border-white/20 px-2.5 py-0.5 text-nav-foreground/80">
             {roleName}
           </span>
           <form action={signOutAction}>
-            <button type="submit" className="underline-offset-2 hover:underline">
+            <button
+              type="submit"
+              className="text-nav-foreground/60 transition-colors hover:text-nav-foreground"
+            >
               Sign out
             </button>
           </form>

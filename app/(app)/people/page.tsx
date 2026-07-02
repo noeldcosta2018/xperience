@@ -4,6 +4,7 @@ import { getSessionContext } from "@/lib/auth/session";
 import { canEditProfiles } from "@/lib/access/can";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Portrait } from "@/components/directory/Portrait";
 
 export default async function PeoplePage() {
   const [people, ctx] = await Promise.all([listPeople(), getSessionContext()]);
@@ -32,16 +33,19 @@ export default async function PeoplePage() {
                   href={`/people/${p.id}`}
                   className="bg-card hover:border-primary/40 flex items-center justify-between rounded-lg border p-4"
                 >
-                  <div>
-                    <span className="font-medium">
-                      {p.honorific ? `${p.honorific} ` : ""}
-                      {p.fullName}
-                    </span>
-                    {current && (
-                      <span className="text-muted-foreground ml-2 text-sm">
-                        {current.role} · {current.organization.name}
+                  <div className="flex items-center gap-3">
+                    <Portrait name={p.fullName} gender={p.gender} id={p.id} className="h-10 w-10" />
+                    <div>
+                      <span className="font-medium">
+                        {p.honorific ? `${p.honorific} ` : ""}
+                        {p.fullName}
                       </span>
-                    )}
+                      {current && (
+                        <span className="text-muted-foreground ml-2 text-sm">
+                          {current.role} · {current.organization.name}
+                        </span>
+                      )}
+                    </div>
                   </div>
                   <Badge variant="secondary">
                     {p.locationType === "LOCAL" ? "Local" : "International"}

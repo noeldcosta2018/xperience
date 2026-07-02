@@ -1,23 +1,494 @@
 // Prisma schema — single source of schema truth.
-// Phase 0: datasource + generator only. The full domain model
-// (Person, Organization, Affiliation, ...) lands in Phase 1 with the
-// first checked-in migration. `AppConfig` is a real, kept model that
-// also lets `prisma generate` succeed before the domain model exists.
+// Phase 1: full domain model. Decisions in loop/decisions.md override docs/.
+//
+// Core principle: DATA IS SHARED, ACCESS IS SEGMENTED. None of the directory
+// tables are tenant-scoped. Segmentation lives in the access layer.
+//
+// Design note (actor references): structural relationships (Person↔Affiliation
+// ↔Organization, Position↔Mapping↔Person, Tag↔Category, QFEntity ownership) are
+// real FK relations. "Actor" pointers (createdById, recordedById, assignedById,
+// mappedById, grantedById, uploadedById, AuditLog.userId) are stored as scalar
+// String references to User.id (not enforced FKs) to avoid a large web of
+// back-relations on User. Can be tightened in the Phase 8 hardening pass.
+//
+// Polymorphic subjects (Interaction, TagAssignment, AccessGrant) use
+// (subjectType/resourceType enum + subjectId/resourceId String) — not relations.
+//
+// Sensitive fields are marked with `/// @sensitive`. Field-level READ gating is
+// OFF in v1 (see decisions.md #2); markers are kept so gating can be switched on
+// later without a migration.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  // Prisma 7: connection URLs live in prisma.config.ts (Migrate) and are
-  // passed to PrismaClient via a driver adapter at runtime (wired in Phase 1).
+  // Prisma 7: connection URLs live in prisma.config.ts (Migrate) and are passed
+  // to PrismaClient via the pg driver adapter at runtime (lib/db/prisma.ts).
   provider = "postgresql"
 }
 
-// Key/value application config. Home of future admin flags such as
-// `fieldGatingEnabled` (see loop/decisions.md). Migrated in Phase 1.
+// ---------------------------------------------------------------------------
+// Application config (key/value). Home of future admin flags, e.g.
+// fieldGatingEnabled (default off). See decisions.md #2.
+// ---------------------------------------------------------------------------
 model AppConfig {
   key       String   @id
   value     String
   updatedAt DateTime @updatedAt
+}
+
+// ===========================================================================
+// DIRECTORY (shared, NOT tenant-scoped)
+// ===========================================================================
+
+model Person {
+  id           String       @id @default(uuid())
+  fullName     String
+  honorific    String?
+  gender       Gender?
+  /// @sensitive
+  primaryEmail String?
+  /// @sensitive
+  phone        String?
+  locationType LocationType
+  country      String?
+  region       String?
+  bio          String?
+  /// @sensitive
+  notes        String?
+  status       RecordStatus @default(ACTIVE)
+  createdById  String
+
+  affiliations Affiliation[]
+  expertise    PersonExpertise[]
+  mappings     PositionMapping[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime? // Soft-delete only. Never hard-delete.
+
+  @@index([locationType])
+  @@index([region])
+  @@index([status])
+  @@index([deletedAt])
+}
+
+model Organization {
+  id             String       @id @default(uuid())
+  name           String
+  type           OrgType
+  locationType   LocationType
+  country        String?
+  region         String?
+  description    String?
+  website        String?
+  /// @sensitive
+  primaryContact String?
+  /// @sensitive
+  notes          String?
+  metadata       Json? // type-specific fields (faculties, mandates) until promoted
+  status         RecordStatus @default(ACTIVE)
+  createdById    String
+
+  affiliations Affiliation[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime? // Soft-delete only.
+
+  @@index([type])
+  @@index([locationType])
+  @@index([region])
+  @@index([status])
+  @@index([deletedAt])
+}
+
+// Career history. Time-boxed. Past entries kept, never deleted.
+// Closing an affiliation = set endDate + isCurrent=false (no deletedAt here).
+model Affiliation {
+  id             String       @id @default(uuid())
+  personId       String
+  organizationId String
+  role           String
+  startDate      DateTime     @db.Date
+  endDate        DateTime?    @db.Date // null = current
+  isCurrent      Boolean      @default(true)
+  notes          String?
+  person         Person       @relation(fields: [personId], references: [id])
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([personId])
+  @@index([organizationId])
+  @@index([isCurrent])
+}
+
+// QF's own touchpoints with a Person or Organization. Separate from Affiliation.
+// Polymorphic subject.
+model Interaction {
+  id            String                 @id @default(uuid())
+  subjectType   InteractionSubjectType
+  subjectId     String
+  qfEntityId    String
+  qfEntity      QFEntity               @relation(fields: [qfEntityId], references: [id])
+  type          InteractionType
+  title         String
+  description   String?
+  startDate     DateTime               @db.Date
+  endDate       DateTime?              @db.Date
+  relatedTagIds String[] // optional link to initiative/theme Tag ids
+  recordedById  String
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime? // Soft-delete only.
+
+  @@index([subjectType, subjectId])
+  @@index([qfEntityId])
+  @@index([type])
+  @@index([deletedAt])
+}
+
+// ===========================================================================
+// EXPERTISE (controlled taxonomy — decisions.md #4)
+// ===========================================================================
+
+model Expertise {
+  id          String            @id @default(uuid())
+  name        String            @unique
+  description String?
+  people      PersonExpertise[]
+  createdAt   DateTime          @default(now())
+}
+
+model PersonExpertise {
+  id          String    @id @default(uuid())
+  personId    String
+  expertiseId String
+  person      Person    @relation(fields: [personId], references: [id])
+  expertise   Expertise @relation(fields: [expertiseId], references: [id])
+
+  @@unique([personId, expertiseId])
+  @@index([expertiseId])
+}
+
+// ===========================================================================
+// TAGS (typed, admin-extensible — not hardcoded enums)
+// ===========================================================================
+
+model TagCategory {
+  id          String  @id @default(uuid())
+  name        String  @unique
+  description String?
+  tags        Tag[]
+}
+
+model Tag {
+  id          String          @id @default(uuid())
+  name        String
+  categoryId  String
+  category    TagCategory     @relation(fields: [categoryId], references: [id])
+  description String?
+  assignments TagAssignment[]
+  createdAt   DateTime        @default(now())
+
+  @@unique([categoryId, name])
+}
+
+// Many-to-many, polymorphic across Person and Organization.
+model TagAssignment {
+  id           String         @id @default(uuid())
+  tagId        String
+  tag          Tag            @relation(fields: [tagId], references: [id])
+  subjectType  TagSubjectType
+  subjectId    String
+  assignedById String
+  assignedAt   DateTime       @default(now())
+
+  @@index([tagId])
+  @@index([subjectType, subjectId])
+}
+
+// ===========================================================================
+// SUCCESSION
+// ===========================================================================
+
+// Positions are shared/visible across entities (decisions.md #3), owned by the
+// registering entity.
+model Position {
+  id          String            @id @default(uuid())
+  qfEntityId  String
+  qfEntity    QFEntity          @relation(fields: [qfEntityId], references: [id])
+  title       String
+  type        PositionType
+  description String?
+  criteria    String?
+  status      PositionStatus    @default(OPEN)
+  createdById String
+  mappings    PositionMapping[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([qfEntityId])
+  @@index([status])
+}
+
+// Links a Position to a candidate Person. Several per position. Status here.
+model PositionMapping {
+  id              String        @id @default(uuid())
+  positionId      String
+  personId        String
+  statusId        String
+  position        Position      @relation(fields: [positionId], references: [id])
+  person          Person        @relation(fields: [personId], references: [id])
+  status          MappingStatus @relation(fields: [statusId], references: [id])
+  notes           String?
+  mappedById      String
+  mappedAt        DateTime      @default(now())
+  statusUpdatedAt DateTime      @updatedAt
+
+  @@index([positionId])
+  @@index([personId])
+  @@index([statusId])
+}
+
+// Succession status stages — admin-managed lookup, not an enum (decisions.md #1).
+model MappingStatus {
+  id         String            @id @default(uuid())
+  name       String            @unique
+  order      Int
+  isTerminal Boolean           @default(false) // e.g. Declined / Not Selected
+  isActive   Boolean           @default(true)
+  mappings   PositionMapping[]
+  createdAt  DateTime          @default(now())
+
+  @@index([order])
+}
+
+// ===========================================================================
+// TENANT + ACCESS
+// ===========================================================================
+
+// Internal QF entity (the tenant). Scopes users, access, branding, position
+// ownership — NOT directory data.
+model QFEntity {
+  id           String         @id @default(uuid())
+  name         String
+  slug         String         @unique
+  logoUrl      String?
+  primaryColor String?
+  status       QFEntityStatus @default(ACTIVE)
+  users        User[]
+  positions    Position[]
+  interactions Interaction[]
+  createdAt    DateTime       @default(now())
+}
+
+model User {
+  id           String     @id @default(uuid())
+  qfEntityId   String
+  qfEntity     QFEntity   @relation(fields: [qfEntityId], references: [id])
+  name         String
+  email        String     @unique
+  passwordHash String? // email/password via Auth.js Credentials; null for future SSO users
+  roleId       String
+  role         Role       @relation(fields: [roleId], references: [id])
+  status       UserStatus @default(ACTIVE)
+  lastLoginAt  DateTime?
+  createdAt    DateTime   @default(now())
+
+  @@index([qfEntityId])
+  @@index([roleId])
+}
+
+model Role {
+  id          String @id @default(uuid())
+  name        String @unique
+  permissions Json // baseline permission set
+  users       User[]
+}
+
+// Per-profile override. How one entity gets full edit while another is view-only
+// on the same profile. In v1 this governs EDIT/FULL only (read is open).
+model AccessGrant {
+  id           String             @id @default(uuid())
+  subjectType  AccessSubjectType
+  subjectId    String
+  resourceType AccessResourceType
+  resourceId   String
+  level        AccessLevel
+  grantedById  String
+  createdAt    DateTime           @default(now())
+
+  @@index([subjectType, subjectId])
+  @@index([resourceType, resourceId])
+}
+
+// ===========================================================================
+// IMPORT STAGING
+// ===========================================================================
+
+model ImportBatch {
+  id             String            @id @default(uuid())
+  fileName       String
+  source         String?
+  status         ImportBatchStatus @default(UPLOADED)
+  rowCount       Int               @default(0)
+  matchedCount   Int               @default(0)
+  newCount       Int               @default(0)
+  duplicateCount Int               @default(0)
+  uploadedById   String
+  rows           ImportRow[]
+  createdAt      DateTime          @default(now())
+}
+
+model ImportRow {
+  id               String           @id @default(uuid())
+  batchId          String
+  batch            ImportBatch      @relation(fields: [batchId], references: [id])
+  rawData          Json // original row, preserved
+  mappedData       Json? // after column mapping
+  matchCandidateId String? // likely existing profile
+  matchConfidence  Float?
+  resolution       ImportResolution @default(PENDING)
+  createdAt        DateTime         @default(now())
+
+  @@index([batchId])
+}
+
+// ===========================================================================
+// AUDIT
+// ===========================================================================
+
+model AuditLog {
+  id           String      @id @default(uuid())
+  userId       String
+  qfEntityId   String
+  action       AuditAction
+  resourceType String
+  resourceId   String
+  before       Json?
+  after        Json?
+  createdAt    DateTime    @default(now())
+
+  @@index([resourceType, resourceId])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+// ===========================================================================
+// ENUMS
+// ===========================================================================
+
+enum LocationType {
+  LOCAL
+  INTERNATIONAL
+}
+
+enum OrgType {
+  GOVERNMENT_BODY
+  UNIVERSITY
+  NGO
+}
+
+enum RecordStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+  PREFER_NOT_TO_SAY
+}
+
+enum InteractionSubjectType {
+  PERSON
+  ORGANIZATION
+}
+
+enum InteractionType {
+  SPEAKER
+  CONSULTANT
+  PANELIST
+  ADVISOR
+  GRANTEE
+  PARTNER
+  OTHER
+}
+
+enum TagSubjectType {
+  PERSON
+  ORGANIZATION
+}
+
+enum PositionType {
+  BOARD_SEAT
+  LEADERSHIP
+  ADVISORY
+  OTHER
+}
+
+enum PositionStatus {
+  OPEN
+  WATCHING
+  FILLED
+  CLOSED
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum QFEntityStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum AccessSubjectType {
+  ENTITY
+  USER
+}
+
+enum AccessResourceType {
+  PERSON
+  ORGANIZATION
+}
+
+enum AccessLevel {
+  VIEW
+  EDIT
+  FULL
+}
+
+enum ImportBatchStatus {
+  UPLOADED
+  MAPPING
+  VALIDATING
+  READY
+  COMMITTED
+  FAILED
+}
+
+enum ImportResolution {
+  PENDING
+  LINK
+  CREATE_NEW
+  SKIP
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  GRANT
+  IMPORT
+  MAP
+  STATUS_CHANGE
 }

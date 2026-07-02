@@ -1,80 +1,91 @@
-# Implementation Plan — Phase 0: Repo & Loop Baseline
+# Implementation Plan — Phase 1: Foundation (model + auth + tenant)
 
-**Goal:** A clean, empty app that passes `npm run verify` (typecheck + lint + test + build) on a fresh checkout, with the toolchain the later phases need already wired.
+**Goal:** The full domain schema migrated into Supabase, Auth.js email/password login that puts `userId`/`qfEntityId`/`roleId` in the session, subdomain→entity resolution with a dev override, and an AuditLog write helper every future mutation calls. Seeded with real starter data.
 
-**Mode:** Antigravity C (large task). Halt for approval before execution.
+**Mode:** Antigravity C. Halt for approval before execution.
 
-**Environment:** Node v24.15.0, npm 11.12.1, Windows. No git, no `package.json` yet. Scaffolding in place into the existing dir (which already holds `CLAUDE.md`, `docs/`, `loop/`, `README.md`).
-
----
-
-## Decisions baked in (from `loop/decisions.md`)
-
-- Stack: Next.js App Router + TypeScript, Tailwind + shadcn/ui, Prisma → Supabase Postgres, Auth.js (Credentials).
-- Phase 0 is scaffold only. **No Prisma migration** here (that is Phase 1). `prisma generate` only needs a valid schema + a `DATABASE_URL` string — it does **not** require a live DB.
-- `npm run verify` = `typecheck` + `lint` + `test` + `build`. Playwright e2e/screenshots run under a separate `test:e2e` script (Phase 0 has no real UI to screenshot).
+**Depends on decisions:** `loop/decisions.md` (statuses = lookup table, field gating OFF, positions shared, expertise taxonomy, Credentials auth behind an abstraction, Prisma+Auth.js on Supabase). These override `docs/`.
 
 ---
 
-## Files to create / touch
+## 1. Prisma schema — all domain models
 
-### Scaffold (via `create-next-app`)
-- `[NEW] package.json`, `tsconfig.json`, `next.config.ts`, `.gitignore`, `eslint.config.mjs`, `postcss.config.mjs`
-- `[NEW] app/` — default App Router pages (`layout.tsx`, `page.tsx`, `globals.css`)
-- Tailwind v4 wired by create-next-app.
+One migration creates everything. Models (+ keep existing `AppConfig`):
 
-### shadcn/ui
-- `[NEW] components.json`, `lib/utils.ts`, `components/ui/` (init only; no components pulled yet)
+**Directory (shared, NOT tenant-scoped):**
+- `Person` — + `gender Gender?`, `expertise PersonExpertise[]`, sensitive-field markers kept (gating off in v1). Soft-delete via `deletedAt`.
+- `Organization` — + `metadata Json?`. Soft-delete.
+- `Affiliation` — time-boxed; `endDate` null = current; `isCurrent` stored; never deleted (no `deletedAt`, we keep rows; closing = set endDate).
+- `Interaction` — polymorphic (`subjectType`/`subjectId`), `qfEntityId`, soft-delete.
+- `Expertise` (taxonomy) + `PersonExpertise` (join).
+- `Tag`, `TagCategory`, `TagAssignment` (polymorphic).
 
-### Prisma
-- `[NEW] prisma/schema.prisma` — datasource (postgresql) + generator only, **no models yet** (models land in Phase 1).
-- `[NEW] prisma/seed.ts` — empty but runnable (`main()` that logs "seed: nothing yet" and exits 0).
-- `[MODIFY] package.json` — add `prisma.seed` key.
+**Succession:**
+- `Position` (owned by `qfEntityId`, shared visibility), `PositionMapping` (`statusId` → lookup), `MappingStatus` (lookup: `name`, `order`, `isTerminal`, `isActive`).
 
-### Test stack
-- `[NEW] vitest.config.ts` — unit/integration, `jsdom` env.
-- `[NEW] tests/smoke.test.ts` — one trivial passing test so `test` is meaningful, not empty.
-- `[NEW] playwright.config.ts` + `[NEW] e2e/home.spec.ts` — loads `/`, asserts it renders (separate `test:e2e` script).
+**Access + tenant:**
+- `QFEntity`, `User` (+ **`passwordHash String?`** — see note), `Role` (`permissions Json`), `AccessGrant`.
 
-### Env & scripts
-- `[NEW] .env` — placeholder `DATABASE_URL` + `DIRECT_URL` (Supabase pooled/direct pattern), `NEXTAUTH_SECRET` placeholder.
-- `[NEW] .env.example` — same keys, no secrets, committed.
-- `[MODIFY] package.json` scripts:
-  - `typecheck`: `tsc --noEmit`
-  - `lint`: `next lint`
-  - `test`: `vitest run`
-  - `test:e2e`: `playwright test`
-  - `build`: `next build`
-  - `verify`: `npm run typecheck && npm run lint && npm run test && npm run build`
-  - `db:seed`: `prisma db seed`
+**Import + audit:**
+- `ImportBatch`, `ImportRow`, `AuditLog`.
 
-### Git
-- `[NEW]` `git init`, ensure `.gitignore` covers `.env`, `node_modules`, `.next`, `test-results`, `playwright-report`.
-- Initial commit only if you ask — per instructions I will not commit unless told.
+**Enums:** `LocationType, OrgType, RecordStatus, Gender, InteractionSubjectType, InteractionType, TagSubjectType, PositionType, PositionStatus, UserStatus, QFEntityStatus, AccessSubjectType, AccessResourceType, AccessLevel, ImportBatchStatus, ImportResolution, AuditAction`.
+
+**Indexes:** FKs, `Affiliation(personId/organizationId/isCurrent)`, `Interaction(subjectType,subjectId)`, `TagAssignment(subjectType,subjectId)`, `AccessGrant(resourceType,resourceId)`, `User.email @unique`, `QFEntity.slug @unique`. (Full-text/pg_trgm deferred to Phase 3.)
+
+> **Schema addition to flag:** `User.passwordHash` is not in `data-model.md`, but `decisions.md` mandates email/password via Auth.js Credentials, which needs a stored hash. Nullable so future SSO users need no password. Hashing: **bcryptjs** (pure-JS, no native build on Windows).
+
+## 2. Prisma runtime + migration (Prisma 7)
+- `[NEW] lib/db/prisma.ts` — singleton `PrismaClient` using the **driver adapter** `@prisma/adapter-pg` + `pg`, connection = pooled `DATABASE_URL`. (Prisma 7 requires an adapter for runtime.)
+- `prisma.config.ts` already points Migrate at `DIRECT_URL`.
+- Run `prisma migrate dev --name init` → **writes tables to the live Supabase dev DB** (see Q1). Migration checked in under `prisma/migrations/`.
+- **Installs:** `@prisma/adapter-pg`, `pg`, `@types/pg`, `bcryptjs`, `@types/bcryptjs`, `next-auth@beta` (Auth.js v5, App-Router/React-19 compatible).
+
+## 3. Auth.js (v5) — email/password behind an abstraction
+- `[NEW] lib/auth/config.ts` — Auth.js config, **Credentials provider** with an `authorize()` that: looks up `User` by email, verifies bcrypt hash, checks `status=ACTIVE`, returns `{id, email, name, qfEntityId, roleId}`. JWT session strategy.
+- `[NEW] lib/auth/index.ts` — exports `auth`, `signIn`, `signOut`, `handlers`. Provider list is a thin array so **Entra ID SSO** slots in later without reworking sessions/callbacks.
+- `jwt`/`session` callbacks copy `userId`, `qfEntityId`, `roleId` onto the token/session. `[NEW] types/next-auth.d.ts` augments Session/JWT types.
+- `[NEW] app/api/auth/[...nextauth]/route.ts` — mounts handlers.
+- `[NEW] app/(auth)/login/page.tsx` — minimal branded login form (entity from tenant context). Server action → `signIn`.
+
+## 4. Subdomain → entity resolution (with dev override)
+- `[NEW] middleware.ts` — read host subdomain slug; set `x-qf-entity-slug`. **Dev override:** if `NEXT_PUBLIC_DEV_ENTITY_SLUG` env or `?entity=` present (dev only), use it — so localhost works without real subdomains.
+- `[NEW] lib/auth/tenant.ts` — `resolveEntityBySlug(slug)` → cached `QFEntity` lookup; helper to read current entity in server components.
+
+## 5. AuditLog write helper
+- `[NEW] lib/audit.ts` — `writeAudit({ userId, qfEntityId, action, resourceType, resourceId, before?, after? })` → `prisma.auditLog.create`. Every mutation from Phase 2 on calls this. Add a thin `withAudit()` wrapper pattern for mutations.
+
+## 6. Seed (`prisma/seed.ts`, replace the empty stub)
+- QFEntities: **WISE** (`wise`), **QF R&D** (`rnd`).
+- 5 Roles with baseline `permissions` JSON: `SUPER_ADMIN, ENTITY_ADMIN, EDITOR, CONTRIBUTOR, VIEWER`.
+- Test users (bcrypt-hashed password, e.g. `Passw0rd!`): one SUPER_ADMIN, one ENTITY_ADMIN@WISE, one EDITOR@rnd, one VIEWER.
+- Default `MappingStatus` set (Shortlisted, Nominated, Under Review, Confirmed; Declined + Not Selected as terminal exits) with `order`.
+- TagCategories: Strategic Initiative, Theme, Demographic. A few Expertise rows.
+- Idempotent (`upsert`), re-runnable.
+
+## 7. Tests — the Phase-1 gate
+Verify criteria: *login sets right entity+role in session; middleware resolves a slug to an entity; a sample mutation writes an AuditLog row.* Proposed split (see Q2):
+- **Vitest unit (in `npm run verify`, no live DB — Prisma mocked):**
+  - `authorize()` returns the user with correct `qfEntityId`/`roleId` for valid creds; rejects bad password / suspended user.
+  - `jwt`/`session` callbacks attach `userId`/`qfEntityId`/`roleId`.
+  - middleware slug parsing + dev override.
+  - `writeAudit()` calls `auditLog.create` with the exact expected payload (mocked Prisma).
+  - bcrypt hash/verify round-trip.
+- **Playwright e2e (`test:e2e`, against seeded dev DB):** log in as the WISE ENTITY_ADMIN via the login form → session reflects WISE + role; one seeded mutation writes a visible AuditLog row.
+
+## Files summary
+`[MODIFY]` prisma/schema.prisma, prisma/seed.ts, package.json (deps), .env(.example) (add `NEXT_PUBLIC_DEV_ENTITY_SLUG`).
+`[NEW]` prisma/migrations/**, lib/db/prisma.ts, lib/auth/{config,index,tenant}.ts, types/next-auth.d.ts, middleware.ts, lib/audit.ts, app/api/auth/[...nextauth]/route.ts, app/(auth)/login/page.tsx, tests/*.test.ts, e2e/login.spec.ts.
+
+## Execution order → `task.md`
+1. Install deps → 2. Write schema → 3. `lib/db/prisma.ts` adapter → 4. `migrate dev --name init` (live Supabase) → 5. Auth config + route + types → 6. middleware + tenant → 7. audit helper → 8. login page → 9. seed + run seed → 10. tests (unit + e2e) → 11. **GATE** `npm run verify` + `npm run test:e2e` green → 12. reviewer subagent → 13. progress/tasks bookkeeping → `PHASE-COMPLETE: Phase 1`.
 
 ---
 
-## Execution order (checklist → `task.md`)
+## Questions to confirm before I build
 
-1. Temporarily move `README.md` aside (create-next-app refuses a dir with a conflicting README), scaffold, restore ours.
-2. `create-next-app` in place (TS, Tailwind, App Router, eslint, non-interactive).
-3. `shadcn init` (non-interactive, neutral base).
-4. Install Prisma + `@prisma/client`, `tsx`, Vitest + jsdom, Playwright.
-5. Write `schema.prisma`, `seed.ts`, `.env`/`.env.example`, test configs + smoke tests.
-6. Wire `package.json` scripts.
-7. `prisma generate` — confirm it runs.
-8. `git init` + `.gitignore` hygiene.
-9. **Gate:** run `npm run verify` — must be green. Then `npm run test:e2e` against the dev/preview server.
-10. Append to `loop/progress.md`; check off Phase 0 in `loop/tasks.md`; emit `PHASE-COMPLETE: Phase 0`.
+**Q1 — Migrate against the live Supabase DB now?** Phase 1's first migration writes ~19 tables into your Supabase project (`gbqchkxkxrjvjgteckbk`). It's a dev DB and this is expected, but it's a real write to your cloud DB. OK to proceed? (Alternative: I stand up a local Postgres via Docker for dev/tests and keep Supabase for later — more moving parts.)
 
----
+**Q2 — Test strategy for DB-touching code.** Recommend: Prisma **mocked** in Vitest units (fast, deterministic, in `verify`) + one **Playwright e2e** login against the seeded Supabase dev DB. Alternative: full integration tests against a real test database (needs a separate test DB/schema so `verify` stays isolated and repeatable).
 
-## Two things I need you to confirm before I build
-
-1. **Supabase credentials.** I do not have a real Supabase connection string. Phase 0 does not need a live DB (`prisma generate` works off a placeholder). Plan: put placeholder `DATABASE_URL`/`DIRECT_URL` in `.env` now, and you drop in the real Supabase strings at the start of Phase 1 (before the first migration). OK?
-
-2. **Package/app name.** CLAUDE.md says rename freely. I'll use `qf-talent-directory` as the package name unless you want something else.
-
-## Risks / notes
-- Tailwind v4 is the current create-next-app default; shadcn/ui supports it. If you'd rather pin Tailwind v3, say so now — it changes the init flags.
-- `next lint` is deprecated-ish in newer Next; if the scaffolded version routes lint through ESLint flat config, `lint` will call the ESLint CLI instead. Either way `verify` stays green.
+**Note (no action needed):** I'm adding `User.passwordHash` (nullable) — required by the Credentials decision, absent from `data-model.md`. Flag if you'd rather store credentials elsewhere.

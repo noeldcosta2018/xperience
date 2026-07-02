@@ -18,13 +18,13 @@ Decisions in `loop/decisions.md` override `docs/`.
 - **Verify:** `npm run verify` passes on a clean checkout. ✅ (typecheck + lint + 2 tests + build all green; Playwright e2e passes)
 
 ## Phase 1 — Foundation (model + auth + tenant)
-- [ ] Prisma schema for all entities: Person, Organization, Affiliation, Interaction, Tag, TagCategory, TagAssignment, Expertise, PersonExpertise, Position, PositionMapping, MappingStatus (lookup), QFEntity, User, Role, AccessGrant, ImportBatch, ImportRow, AuditLog. Enums and indexes per data-model.md.
-- [ ] Migration checked in.
-- [ ] Auth.js email/password (Credentials). Session carries userId, qfEntityId, roleId. Provider behind a thin abstraction for later SSO.
-- [ ] Subdomain middleware: read slug, resolve QFEntity, attach to context. Provide a local dev override for testing without real subdomains.
-- [ ] AuditLog write helper. Every mutation from here on calls it.
-- [ ] Seed: QF entities (WISE, R&D), the five roles, test users, default MappingStatus set, a few TagCategories.
-- **Verify (tests):** login through an entity sets the right entity + role in the session; middleware resolves a slug to an entity; a sample mutation writes an AuditLog row.
+- [x] Prisma schema for all entities: Person, Organization, Affiliation, Interaction, Tag, TagCategory, TagAssignment, Expertise, PersonExpertise, Position, PositionMapping, MappingStatus (lookup), QFEntity, User, Role, AccessGrant, ImportBatch, ImportRow, AuditLog. Enums and indexes per data-model.md.
+- [x] Migration checked in. (`prisma/migrations/20260702105408_init`, applied to Supabase)
+- [x] Auth.js email/password (Credentials). Session carries userId, qfEntityId, roleId. Provider behind a thin abstraction for later SSO.
+- [x] Subdomain middleware: read slug, resolve QFEntity, attach to context. Local dev override. (Next 16 `proxy.ts`)
+- [x] AuditLog write helper. Every mutation from here on calls it.
+- [x] Seed: QF entities (WISE, R&D), the five roles, test users, default MappingStatus set, a few TagCategories.
+- **Verify (tests):** login through an entity sets the right entity + role in the session; middleware resolves a slug to an entity; a sample mutation writes an AuditLog row. ✅ (20 unit tests + 3 e2e; `npm run verify` + `test:e2e` green; reviewer PASS)
 
 ## Phase 2 — Profiles
 - [ ] Person profile: details, two **separate** timelines (affiliation history, QF interaction history), tags, expertise.

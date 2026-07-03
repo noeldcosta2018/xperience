@@ -52,7 +52,7 @@ const PERSONAS: Persona[] = [
   {
     first: "Layla", last: "Al-Kuwari", honorific: "Dr.", gender: "FEMALE", intl: false,
     region: "Education City", country: "Qatar",
-    role: "Principal Scientist — Arabic NLP", org: "Qatar Computing Research Institute",
+    role: "Principal Scientist, Arabic NLP", org: "Qatar Computing Research Institute",
     orgType: "UNIVERSITY",
     skills: ["Arabic NLP", "Large Language Models", "Speech Recognition", "Arabic Language AI", "Conversational AI"],
     inferred: [["Sovereign LLM evaluation", 91], ["Government chatbot design", 86], ["Low-resource language modelling", 79], ["Arabic NLP", 95], ["Conversational AI", 88]],
@@ -67,7 +67,7 @@ const PERSONAS: Persona[] = [
   {
     first: "Reem", last: "Darwish", honorific: "Dr.", gender: "FEMALE", intl: false,
     region: "Education City", country: "Qatar",
-    role: "Scientist — Responsible AI", org: "Qatar Computing Research Institute",
+    role: "Scientist, Responsible AI", org: "Qatar Computing Research Institute",
     orgType: "UNIVERSITY",
     skills: ["Responsible AI", "Arabic NLP", "LLM Red-Teaming", "Model Risk Assessment", "Artificial Intelligence Ethics"],
     inferred: [["LLM red-teaming", 89], ["AI risk assessment", 84], ["Responsible AI", 92], ["Arabic NLP", 80]],
@@ -81,7 +81,7 @@ const PERSONAS: Persona[] = [
   {
     first: "Omar", last: "Al-Ansari", honorific: "Dr.", gender: "MALE", intl: false,
     region: "Education City", country: "Qatar",
-    role: "Senior Scientist — Knowledge Graphs", org: "Qatar Computing Research Institute",
+    role: "Senior Scientist, Knowledge Graphs", org: "Qatar Computing Research Institute",
     orgType: "UNIVERSITY",
     skills: ["Knowledge Graphs", "Entity Resolution", "Graph Machine Learning", "Data Integration", "Semantic Web"],
     inferred: [["Cross-entity entity resolution", 90], ["Knowledge graph construction", 93], ["Graph ML", 82], ["Data integration", 85]],
@@ -95,7 +95,7 @@ const PERSONAS: Persona[] = [
   {
     first: "Priya", last: "Sharma", honorific: "Dr.", gender: "FEMALE", intl: true,
     region: "South Asia", country: "India",
-    role: "Principal Scientist — Clinical Data Science", org: "Sidra Medicine",
+    role: "Principal Scientist, Clinical Data Science", org: "Sidra Medicine",
     orgType: "NGO",
     skills: ["Clinical Data Science", "Health Informatics", "EHR Analytics", "Machine Learning", "Genomics"],
     inferred: [["EHR / clinical records analytics", 94], ["Predictive clinical modelling", 87], ["Health informatics", 90], ["Machine learning", 83]],
@@ -109,7 +109,7 @@ const PERSONAS: Persona[] = [
   {
     first: "Hessa", last: "Al-Mannai", honorific: "Dr.", gender: "FEMALE", intl: false,
     region: "Doha", country: "Qatar",
-    role: "Data Scientist — Health Informatics", org: "Hamad Medical Corporation",
+    role: "Data Scientist, Health Informatics", org: "Hamad Medical Corporation",
     orgType: "GOVERNMENT_BODY",
     skills: ["Health Informatics", "Clinical Data Science", "Predictive Modelling", "EHR Analytics", "Public Health"],
     inferred: [["EHR / clinical records analytics", 88], ["Predictive modelling", 85], ["Health informatics", 89]],
@@ -122,7 +122,7 @@ const PERSONAS: Persona[] = [
   {
     first: "Ahmed", last: "Al-Sada", honorific: "Mr.", gender: "MALE", intl: false,
     region: "Education City", country: "Qatar",
-    role: "Director — AI Strategy", org: "Qatar Computing Research Institute",
+    role: "Director, AI Strategy", org: "Qatar Computing Research Institute",
     orgType: "UNIVERSITY",
     skills: ["AI Strategy", "Executive Communication", "Applied AI", "Digital Transformation", "AI & Data Science"],
     inferred: [["Executive AI briefings", 92], ["AI use-case framing", 88], ["Stakeholder communication", 90], ["Applied AI", 80]],
@@ -135,7 +135,7 @@ const PERSONAS: Persona[] = [
   {
     first: "Wei", last: "Chen", honorific: "Dr.", gender: "MALE", intl: true,
     region: "East Asia", country: "Singapore",
-    role: "Research Scientist — Speech & Dialogue", org: "Qatar Computing Research Institute",
+    role: "Research Scientist, Speech & Dialogue", org: "Qatar Computing Research Institute",
     orgType: "UNIVERSITY",
     skills: ["Speech Recognition", "Dialogue Systems", "Large Language Models", "Conversational AI", "Machine Learning"],
     inferred: [["Conversational AI", 90], ["Speech recognition", 91], ["Dialogue systems", 87]],
@@ -149,7 +149,7 @@ const PERSONAS: Persona[] = [
   {
     first: "Nadia", last: "Haddad", honorific: "Dr.", gender: "FEMALE", intl: true,
     region: "MENA", country: "Lebanon",
-    role: "Scientist — Natural Language Processing", org: "Qatar Computing Research Institute",
+    role: "Scientist, Natural Language Processing", org: "Qatar Computing Research Institute",
     orgType: "UNIVERSITY",
     skills: ["Arabic NLP", "Machine Translation", "Large Language Models", "Information Retrieval", "Arabic Language AI"],
     inferred: [["Arabic NLP", 92], ["Machine translation", 86], ["Information retrieval", 81]],
@@ -162,7 +162,7 @@ const PERSONAS: Persona[] = [
   {
     first: "Rashid", last: "Al-Dosari", honorific: "Mr.", gender: "MALE", intl: false,
     region: "Doha", country: "Qatar",
-    role: "Lead Engineer — Data Platforms", org: "Qatar Computing Research Institute",
+    role: "Lead Engineer, Data Platforms", org: "Qatar Computing Research Institute",
     orgType: "UNIVERSITY",
     skills: ["Data Engineering", "MLOps", "Knowledge Graphs", "Cloud Platforms", "Data Integration"],
     inferred: [["Knowledge graph engineering", 88], ["Data pipelines", 90], ["MLOps", 84]],
@@ -173,7 +173,7 @@ const PERSONAS: Persona[] = [
   {
     first: "Sofia", last: "Rossi", honorific: "Dr.", gender: "FEMALE", intl: true,
     region: "Europe", country: "Italy",
-    role: "Principal Investigator — Genomic Medicine", org: "Sidra Medicine",
+    role: "Principal Investigator, Genomic Medicine", org: "Sidra Medicine",
     orgType: "NGO",
     skills: ["Genomics", "Clinical Data Science", "Bioinformatics", "Machine Learning", "Biomedical Research"],
     inferred: [["Genomic data science", 93], ["Clinical bioinformatics", 88], ["EHR-linked genomics", 82]],
@@ -266,7 +266,7 @@ async function main() {
     const email = `${persona.first}.${persona.last}`.toLowerCase().replace(/[^a-z.]/g, "") + "@qcri-demo.qa";
     const existing = await prisma.person.findFirst({ where: { primaryEmail: email } });
     if (existing) {
-      // keep re-runs idempotent — refresh the signal fields only
+      // keep re-runs idempotent,refresh the signal fields only
       await prisma.person.update({
         where: { id: existing.id },
         data: {
@@ -293,7 +293,7 @@ async function main() {
         country: persona.country,
         region: persona.region,
         bio: persona.bio,
-        resume: `${persona.honorific} ${fullName} — ${persona.role}, ${persona.org}. ${persona.bio}`,
+        resume: `${persona.honorific} ${fullName}, ${persona.role}, ${persona.org}. ${persona.bio}`,
         publicationCount: persona.publicationCount,
         engagementCount: persona.engagementCount,
         openToEngage: persona.openToEngage,

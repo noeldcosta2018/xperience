@@ -1,7 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Search, ArrowRight, Sparkles, X, BookOpen, Handshake, Building2 } from "lucide-react";
+import {
+  Search,
+  ArrowRight,
+  Sparkles,
+  X,
+  BookOpen,
+  Handshake,
+  Building2,
+  Loader2,
+  Database,
+  Check,
+} from "lucide-react";
 import { Portrait } from "@/components/directory/Portrait";
 import { XperienceButton } from "@/components/ui/xperience-button";
 
@@ -203,12 +214,33 @@ function SearchBar({
 function LoadingState({ query }: { query: string }) {
   return (
     <div className="border-border bg-card/40 flex items-center gap-3 rounded-xl border px-5 py-6">
-      <Sparkles className="text-coral-ink h-5 w-5 animate-pulse" aria-hidden />
+      <span className="relative inline-flex h-5 w-5 items-center justify-center" aria-hidden>
+        <Loader2 className="text-coral-ink h-5 w-5 animate-spin" />
+        <Sparkles className="text-coral-ink absolute h-2.5 w-2.5" />
+      </span>
       <p className="text-muted-foreground text-sm">
         Reasoning over the directory for{" "}
-        <span className="text-foreground font-medium">“{query}”</span>…
+        <span className="text-foreground font-medium">“{query}”</span>
+        <ThinkingDots />
       </p>
     </div>
+  );
+}
+
+// Animated "thinking" dots.
+function ThinkingDots() {
+  return (
+    <span className="ml-0.5 inline-flex" aria-hidden>
+      {[0, 1, 2].map((i) => (
+        <span
+          key={i}
+          className="xp-think-dot text-coral-ink"
+          style={{ animationDelay: `${i * 160}ms` }}
+        >
+          .
+        </span>
+      ))}
+    </span>
   );
 }
 
@@ -339,8 +371,8 @@ function BriefingPanel({
 
   return (
     <div className="border-border bg-card overflow-hidden rounded-2xl border shadow-lg">
-      {/* Header — fixed deep-burgundy panel (theme-independent, executive look) */}
-      <div className="relative bg-[#1f1116] p-5 text-white">
+      {/* Header — burgundy panel (theme-independent, executive look) */}
+      <div className="relative bg-gradient-to-br from-[#6f1231] to-[#48091f] p-5 text-white">
         <button
           type="button"
           onClick={onClose}
@@ -373,11 +405,14 @@ function BriefingPanel({
             <Stat label="Engagements" value={String(person.engagementCount)} />
           </div>
         </div>
-        {person.openToEngage && (
-          <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-turquoise px-3 py-1 text-xs font-semibold text-[#0c1f1a]">
-            <Handshake className="h-3.5 w-3.5" aria-hidden /> Open to engage
-          </span>
-        )}
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          {person.openToEngage && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-turquoise px-3 py-1 text-xs font-semibold text-[#0c1f1a]">
+              <Handshake className="h-3.5 w-3.5" aria-hidden /> Open to engage
+            </span>
+          )}
+          <AddToDatabaseButton personId={person.id} />
+        </div>
       </div>
 
       {/* Executive briefing */}
@@ -385,14 +420,28 @@ function BriefingPanel({
         <h3 className="text-muted-foreground mb-2.5 text-[11px] font-semibold tracking-wider uppercase">
           Executive briefing
         </h3>
-        <div className="border-l-2 border-coral/60 pl-3">
+        <div>
           {drafting && !briefing ? (
-            <p className="text-muted-foreground text-sm italic">Claude is drafting the briefing…</p>
-          ) : (
-            <p className="text-foreground/90 text-sm leading-relaxed">
-              {briefing}
-              {drafting && <span className="xp-caret" aria-hidden />}
+            <p className="text-muted-foreground flex items-center text-sm italic">
+              Drafting the briefing
+              <ThinkingDots />
             </p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {briefing
+                .split("\n")
+                .map((l) => l.replace(/^\s*[-•*]\s*/, "").trim())
+                .filter(Boolean)
+                .map((b, i, arr) => (
+                  <li key={i} className="text-foreground/90 flex gap-2.5 text-sm leading-relaxed">
+                    <span className="bg-coral mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full" aria-hidden />
+                    <span>
+                      {b}
+                      {drafting && i === arr.length - 1 && <span className="xp-caret" aria-hidden />}
+                    </span>
+                  </li>
+                ))}
+            </ul>
           )}
         </div>
 
@@ -443,5 +492,48 @@ function Stat({
       </p>
       <p className="text-[11px] tracking-wide text-white/55 uppercase">{label}</p>
     </div>
+  );
+}
+
+// Records this expert to the working set (audited). Confirms in place.
+function AddToDatabaseButton({ personId }: { personId: string }) {
+  const [state, setState] = useState<"idle" | "saving" | "done">("idle");
+
+  async function add() {
+    if (state !== "idle") return;
+    setState("saving");
+    try {
+      const res = await fetch("/api/intelligence/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ personId }),
+      });
+      setState(res.ok ? "done" : "idle");
+    } catch {
+      setState("idle");
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={add}
+      disabled={state !== "idle"}
+      className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-white/10 disabled:cursor-default"
+    >
+      {state === "done" ? (
+        <>
+          <Check className="h-3.5 w-3.5" aria-hidden /> Added to database
+        </>
+      ) : state === "saving" ? (
+        <>
+          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> Adding…
+        </>
+      ) : (
+        <>
+          <Database className="h-3.5 w-3.5" aria-hidden /> Add to database
+        </>
+      )}
+    </button>
   );
 }

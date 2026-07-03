@@ -15,10 +15,10 @@ export function TypingText({ text }: { text: string }) {
   const [count, setCount] = useState(text.length);
 
   useEffect(() => {
-    // Honor an OS reduced-motion preference by holding the full phrase (the
-    // initial state already shows it), skipping the loop entirely.
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
+    // The looping hero type-in is an explicitly requested effect, so it runs
+    // regardless of the OS reduced-motion setting (which was hiding it on
+    // desktops that have "reduce motion" enabled). The initial state already
+    // shows the full phrase for SSR / no-JS.
     let n = text.length;
     let dir = -1; // start by deleting the pre-rendered full phrase, then retype
     let timer = 0;

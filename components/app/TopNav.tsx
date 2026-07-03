@@ -38,25 +38,12 @@ export function TopNav({
 
   return (
     <header className="xp-header bg-nav text-nav-foreground sticky top-0 z-40 border-b border-white/10">
-      <div className="mx-auto flex max-w-6xl items-center gap-4 px-5 py-3.5 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:py-4">
+      <div className="mx-auto flex max-w-6xl items-center gap-3 px-5 py-3.5 sm:px-6 lg:gap-7 lg:py-4">
         {/* Mobile: hamburger */}
         <MobileNav links={links} entityName={entityName} email={email} roleName={roleName} />
 
-        {/* Desktop: primary navigation */}
-        <nav className="no-scrollbar hidden items-center gap-6 overflow-x-auto text-[13px] lg:flex">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} className={linkClass}>
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-
-        {/* Centre: wordmark */}
-        <Link
-          href="/"
-          aria-label="Xperience home"
-          className="mx-auto leading-none lg:mx-0 lg:justify-self-center"
-        >
+        {/* Wordmark — left aligned */}
+        <Link href="/" aria-label="Xperience home" className="shrink-0 leading-none">
           <Image
             src={wordmark}
             alt="Xperience"
@@ -73,8 +60,17 @@ export function TopNav({
           />
         </Link>
 
+        {/* Desktop: primary navigation */}
+        <nav className="no-scrollbar hidden items-center gap-6 overflow-x-auto text-[13px] lg:flex">
+          {links.map((l) => (
+            <Link key={l.href} href={l.href} className={linkClass}>
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+
         {/* Desktop: identity + session */}
-        <div className="hidden items-center justify-end gap-3 text-xs lg:flex">
+        <div className="ml-auto hidden items-center gap-3 text-xs lg:flex">
           <span className="text-turquoise-ink hidden tracking-[0.12em] uppercase xl:inline">
             {entityName}
           </span>
@@ -92,9 +88,6 @@ export function TopNav({
             </button>
           </form>
         </div>
-
-        {/* Mobile: right spacer to keep the wordmark centred */}
-        <span className="w-9 lg:hidden" aria-hidden />
       </div>
     </header>
   );

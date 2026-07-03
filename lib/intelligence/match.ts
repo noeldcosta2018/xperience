@@ -78,8 +78,9 @@ async function rankWithClaude(
     "people who can actually help and score how well each fits from 0 to 100 based on demonstrated expertise, " +
     "relevance and seniority. Only return genuinely relevant candidates (up to " +
     topN +
-    "), best first — omit weak fits. Never use or infer demographic or protected attributes. Each rationale " +
-    "must be one specific sentence grounded in the candidate's real expertise.";
+    "), best first, omitting weak fits. Never use or infer demographic or protected attributes. Each rationale " +
+    "must be one specific sentence grounded in the candidate's real expertise. " +
+    "Never use em dashes; use commas or periods instead.";
 
   const user =
     `NEED:\n${query}\n\n` +

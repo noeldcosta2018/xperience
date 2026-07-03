@@ -17,6 +17,5 @@ export function hasClaude(): boolean {
   return Boolean(process.env.ANTHROPIC_API_KEY);
 }
 
-// Sonnet 5: strong reasoning at low latency — the right tier for ranking and
-// short executive briefings on every search.
-export const MATCH_MODEL = "claude-sonnet-5";
+// Model used for ranking and briefings. Fast tier for low-latency search.
+export const MATCH_MODEL = "claude-haiku-4-5-20251001";

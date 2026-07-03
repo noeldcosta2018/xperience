@@ -24,9 +24,10 @@ export async function* streamBriefing(
   }
 
   const system =
-    "You brief Qatar Foundation leadership. In 2-3 tight sentences, explain why this expert fits the stated " +
-    "need and what they'd bring. Be specific and grounded in their expertise and record; confident, no fluff, " +
-    "no greeting, no bullet points. Do not use or infer demographic attributes.";
+    "You brief Qatar Foundation leadership. Return 3 or 4 short bullet points on why this expert fits the " +
+    "stated need and what they would bring. Put each bullet on its own line starting with '- ', one specific " +
+    "sentence grounded in their expertise and record. No heading, no intro, no closing line. Confident, no " +
+    "fluff. Never use em dashes; use commas or periods instead. Do not use or infer demographic attributes.";
 
   const user =
     `NEED: ${query}\n\n` +
@@ -56,10 +57,10 @@ export async function* streamBriefing(
 
 function fallbackBriefing(p: BriefingInput): string {
   const top = p.skills.slice(0, 3).join(", ");
-  const role = p.headline || "a senior specialist";
-  return (
-    `${p.name} is ${/^[aeiou]/i.test(role) ? "an" : "a"} ${role} whose work spans ${top}. ` +
-    `With ${p.publicationCount} publications and ${p.engagementCount} QF engagements, ` +
-    `they bring directly relevant, well-evidenced expertise to this need.`
-  );
+  const lines = [
+    `- ${p.headline || "Senior specialist"} with directly relevant expertise in ${top}.`,
+    `- ${p.publicationCount} publications and ${p.engagementCount} QF engagements evidence a strong, applied track record.`,
+    `- Well positioned to move quickly from assessment into delivery on this need.`,
+  ];
+  return lines.join("\n");
 }

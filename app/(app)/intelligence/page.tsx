@@ -27,7 +27,7 @@ export default function IntelligencePage() {
         </h1>
         <p className="text-muted-foreground mt-3 max-w-2xl leading-relaxed">
           Describe the need in plain language. Claude reasons across skills, publications and QF
-          history to return the people who can actually help — with the match, the reasoning, and a
+          history to return the people who can actually help, with the match, the reasoning, and a
           live executive briefing.
         </p>
       </header>

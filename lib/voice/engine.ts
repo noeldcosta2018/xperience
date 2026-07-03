@@ -37,6 +37,39 @@ const unsupportedEngine: VoiceEngine = {
   stop: () => {},
 };
 
+// Text-to-speech (decision #7 completes STT/TTS). Browser Web Speech API in dev,
+// swappable for Azure AI Speech in prod. Languages: English + Arabic (ar-QA).
+export type SpeechEngine = {
+  isSupported: boolean;
+  speak: (text: string, opts?: { lang?: string; onEnd?: () => void }) => void;
+  cancel: () => void;
+};
+
+export function createSpeechEngine(): SpeechEngine {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+    return { isSupported: false, speak: () => {}, cancel: () => {} };
+  }
+  const synth = window.speechSynthesis;
+  return {
+    isSupported: true,
+    speak(text, opts) {
+      synth.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      const lang = opts?.lang ?? "en-US";
+      utter.lang = lang;
+      const voice = synth.getVoices().find((v) => v.lang.startsWith(lang.slice(0, 2)));
+      if (voice) utter.voice = voice;
+      utter.rate = 1;
+      utter.onend = () => opts?.onEnd?.();
+      utter.onerror = () => opts?.onEnd?.();
+      synth.speak(utter);
+    },
+    cancel() {
+      synth.cancel();
+    },
+  };
+}
+
 export function createVoiceEngine(lang = "en-US"): VoiceEngine {
   const Ctor = getSpeechRecognitionCtor();
   if (!Ctor) return unsupportedEngine;

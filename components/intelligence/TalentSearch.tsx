@@ -16,6 +16,7 @@ import {
 import { Portrait } from "@/components/directory/Portrait";
 import { ContactActions } from "@/components/directory/ContactActions";
 import { XperienceButton } from "@/components/ui/xperience-button";
+import { SpeakButton } from "@/components/voice/SpeakButton";
 import { useT } from "@/components/i18n/I18nProvider";
 
 type MatchPerson = {
@@ -439,9 +440,20 @@ function BriefingPanel({
         )}
 
         {/* Executive briefing */}
-        <h3 className="text-muted-foreground mb-2.5 text-[11px] font-semibold tracking-wider uppercase">
-          {t("intel.executiveBriefing")}
-        </h3>
+        <div className="mb-2.5 flex items-center justify-between gap-2">
+          <h3 className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
+            {t("intel.executiveBriefing")}
+          </h3>
+          {briefing && !drafting && (
+            <SpeakButton
+              text={briefing
+                .split("\n")
+                .map((l) => l.replace(/^\s*[-•*]\s*/, "").trim())
+                .filter(Boolean)
+                .join(". ")}
+            />
+          )}
+        </div>
         <div>
           {drafting && !briefing ? (
             <p className="text-muted-foreground flex items-center text-sm italic">

@@ -17,7 +17,7 @@ const INTERACTION_TYPES = [
 ];
 
 // Add a QF interaction (touchpoint) for a person or organization. Distinct from
-// affiliations — this is QF's own relationship log.
+// affiliations: this is QF's own relationship log.
 export function InteractionForm({
   action,
   subjectType,

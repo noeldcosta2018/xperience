@@ -60,7 +60,7 @@ export function RelationshipField({ children }: { children: React.ReactNode }) {
         <FieldGraph variant="base" />
       </div>
 
-      {/* Left scrim — guarantees text contrast over the field */}
+      {/* Left scrim: guarantees text contrast over the field */}
       <div className="from-ink via-ink/85 pointer-events-none absolute inset-0 bg-gradient-to-r to-transparent" />
       <div className="from-ink/90 pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t to-transparent" />
 

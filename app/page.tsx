@@ -50,10 +50,10 @@ export default async function Home() {
           Signed in as <strong>{session.user.email}</strong>
         </p>
         <p data-testid="user-entity">
-          Entity: <strong>{userEntity?.name ?? "—"}</strong>
+          Entity: <strong>{userEntity?.name ?? "Not set"}</strong>
         </p>
         <p data-testid="user-role">
-          Role: <strong>{role?.name ?? "—"}</strong>
+          Role: <strong>{role?.name ?? "Not set"}</strong>
         </p>
         <p data-testid="audit-count">
           Audit events: <strong>{auditCount}</strong>

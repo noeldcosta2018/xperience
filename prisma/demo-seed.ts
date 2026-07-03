@@ -244,7 +244,7 @@ async function main() {
     prisma.user.findUnique({ where: { email: "super@qf.test" } }),
     prisma.mappingStatus.findMany({ where: { isActive: true }, orderBy: { order: "asc" } }),
   ]);
-  if (!wise || !rnd || !superUser) throw new Error("Base seed missing — run `npm run db:seed` first");
+  if (!wise || !rnd || !superUser) throw new Error("Base seed missing. Run `npm run db:seed` first");
   const entityIds = [wise.id, rnd.id];
   const createdById = superUser.id;
 
@@ -412,7 +412,7 @@ async function main() {
           title:
             type === "SPEAKER"
               ? `WISE ${2018 + Math.floor(Math.random() * 7)} keynote`
-              : `${type[0]}${type.slice(1).toLowerCase()} engagement — ${pick(TAGS.Theme)}`,
+              : `${type[0]}${type.slice(1).toLowerCase()} engagement · ${pick(TAGS.Theme)}`,
           description: `${type[0]}${type.slice(1).toLowerCase()} collaboration with Qatar Foundation on ${pick(EXPERTISE).toLowerCase()}.`,
           startDate: yearsAgo(Math.floor(Math.random() * 7)),
           relatedTagIds: [],
@@ -465,7 +465,7 @@ async function main() {
           qfEntityId: pick(entityIds),
           title,
           type: pick(POSITION_TYPES),
-          description: `${title} — a key succession seat registered by Qatar Foundation.`,
+          description: `${title}. A key succession seat registered by Qatar Foundation.`,
           criteria: `Senior leadership experience and expertise in ${pick(EXPERTISE)}; strong record of QF collaboration.`,
           status: pick(["OPEN", "WATCHING", "FILLED"] as PositionStatus[]),
           createdById,

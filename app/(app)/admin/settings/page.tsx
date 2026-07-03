@@ -20,7 +20,7 @@ export default async function AdminSettingsPage() {
           </Badge>
         </div>
         <p className="text-muted-foreground mb-4 text-sm">
-          OFF in v1 — all authenticated users read full profiles, including sensitive
+          OFF in v1. All authenticated users read full profiles, including sensitive
           contact fields. This is the future switch; no fields are gated yet. Turning it
           on will require the field-level read logic (a later phase).
         </p>

@@ -17,6 +17,7 @@ import {
 import { TagManager } from "@/components/directory/TagManager";
 import { AccessManager } from "@/components/access/AccessManager";
 import { Portrait } from "@/components/directory/Portrait";
+import { ResumeSection } from "@/components/directory/ResumeSection";
 import {
   addAffiliation,
   addInteraction,
@@ -141,7 +142,7 @@ export default async function PersonProfilePage({
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Left — the two separate timelines (never merged) */}
+        {/* Left: the two separate timelines (never merged) */}
         <div className="flex flex-col gap-6 lg:col-span-2">
           <section
             data-testid="affiliation-history"
@@ -167,7 +168,7 @@ export default async function PersonProfilePage({
                       </Link>
                       <span className="text-muted-foreground">
                         {" "}
-                        — {a.role} · {fmtDate(a.startDate)} to{" "}
+                        · {a.role} · {fmtDate(a.startDate)} to{" "}
                         {a.endDate ? fmtDate(a.endDate) : "present"}
                       </span>
                     </div>
@@ -211,7 +212,7 @@ export default async function PersonProfilePage({
           >
             <h2 className="xp-serif text-xl font-medium">QF interaction history</h2>
             <p className="text-muted-foreground mt-1 mb-5 text-xs">
-              QF&apos;s own touchpoints — separate from career.
+              QF&apos;s own touchpoints, separate from career.
             </p>
             {interactions.length === 0 ? (
               <p className="text-muted-foreground text-sm">No interactions yet.</p>
@@ -255,9 +256,16 @@ export default async function PersonProfilePage({
               </div>
             )}
           </section>
+
+          {/* Resume: stored professional history, after the two timelines */}
+          <ResumeSection
+            personId={person.id}
+            resume={person.resume}
+            canEdit={canEdit && !archived}
+          />
         </div>
 
-        {/* Right — sidebar */}
+        {/* Right sidebar */}
         <aside className="flex flex-col gap-6">
           <section className="bg-card rounded-xl border p-5 text-sm">
             <h2 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">
@@ -266,11 +274,11 @@ export default async function PersonProfilePage({
             <div className="flex flex-col gap-2.5">
               <p className="flex items-center gap-2.5">
                 <Mail className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
-                <span className="truncate">{person.primaryEmail ?? "—"}</span>
+                <span className="truncate">{person.primaryEmail ?? "Not set"}</span>
               </p>
               <p className="flex items-center gap-2.5">
                 <Phone className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
-                {person.phone ?? "—"}
+                {person.phone ?? "Not set"}
               </p>
             </div>
           </section>

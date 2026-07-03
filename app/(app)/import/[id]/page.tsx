@@ -87,7 +87,7 @@ export default async function ImportBatchPage({
                   defaultValue={guess}
                   className="border-input h-9 rounded-md border bg-transparent px-3 text-sm"
                 >
-                  <option value="">— unmapped —</option>
+                  <option value="">Unmapped</option>
                   {batch.headers.map((h) => (
                     <option key={h} value={h}>{h}</option>
                   ))}
@@ -133,15 +133,15 @@ export default async function ImportBatchPage({
               <tbody>
                 {batch.rows.map((row) => (
                   <tr key={row.id} data-testid="resolve-row" className="border-t">
-                    <td className="p-2">{field(row.mappedData, "fullName") || "—"}</td>
-                    <td className="p-2">{field(row.mappedData, "primaryEmail") || "—"}</td>
+                    <td className="p-2">{field(row.mappedData, "fullName") || "Not set"}</td>
+                    <td className="p-2">{field(row.mappedData, "primaryEmail") || "Not set"}</td>
                     <td className="p-2">
                       {row.matchConfidence
                         ? `${Math.round(row.matchConfidence * 100)}% match`
                         : "new"}
                     </td>
                     <td className="p-2">
-                      {row.error ? <span className="text-destructive">{row.error}</span> : "—"}
+                      {row.error ? <span className="text-destructive">{row.error}</span> : "OK"}
                     </td>
                     <td className="p-2">
                       <form action={setRowResolution.bind(null, row.id, batch.id)} className="flex items-center gap-1">

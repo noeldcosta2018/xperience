@@ -3,8 +3,8 @@ import { signOutAction } from "@/lib/auth/actions";
 import { canAccessAdmin } from "@/lib/access/can";
 import { ThemeToggle } from "@/components/app/ThemeToggle";
 
-// Xperience top navigation — DXC-style centred wordmark on a near-black
-// institutional bar. Presentation only: routes, links and behaviour unchanged.
+// Xperience top navigation: centred wordmark on a near-black institutional
+// bar. Presentation only: routes, links and behaviour unchanged.
 export function TopNav({
   entityName,
   email,
@@ -20,7 +20,7 @@ export function TopNav({
   return (
     <header className="bg-nav text-nav-foreground sticky top-0 z-40 border-b border-white/10">
       <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-6 py-4">
-        {/* Left — primary navigation */}
+        {/* Left: primary navigation */}
         <nav className="no-scrollbar flex items-center gap-6 overflow-x-auto text-[13px]">
           <Link href="/directory" className={linkClass}>
             Directory
@@ -46,14 +46,14 @@ export function TopNav({
           )}
         </nav>
 
-        {/* Centre — wordmark */}
+        {/* Centre: wordmark */}
         <Link href="/" className="justify-self-center leading-none">
           <span className="xp-serif text-xl tracking-tight">
             <span className="text-coral">X</span>perience
           </span>
         </Link>
 
-        {/* Right — identity + session */}
+        {/* Right: identity + session */}
         <div className="flex items-center justify-end gap-3 text-xs">
           <span className="text-turquoise hidden tracking-[0.12em] uppercase sm:inline">
             {entityName}

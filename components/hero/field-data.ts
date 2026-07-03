@@ -1,6 +1,6 @@
 // Deliberate constellation for the Relationship Intelligence Field. Positions
-// are hand-placed (weighted to the right, where the reveal reads clearest) — not
-// random — so the graph feels institutional, not like a particle background.
+// are hand-placed (weighted to the right, where the reveal reads clearest), not
+// random, so the graph feels institutional, not like a particle background.
 
 export type FieldNode = {
   id: string;

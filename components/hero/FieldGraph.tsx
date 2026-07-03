@@ -1,7 +1,7 @@
 import { EDGES, NODES, VIEW_H, VIEW_W, nodeById } from "./field-data";
 
 // The relationship graph rendered in one of two treatments:
-//  - "base"   : dim, sparse, unlabeled — the resting field
+//  - "base"   : dim, sparse, unlabeled, the resting field
 //  - "reveal" : illuminated nodes, coral pathways, contextual labels
 // Both share the same coordinates so the reveal aligns under the cursor mask.
 // Colors are fixed (the field is always the dark midnight environment).

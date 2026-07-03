@@ -136,7 +136,7 @@ export default async function OrganizationProfilePage({
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Left — institutional memory + QF touchpoints */}
+        {/* Left: institutional memory + QF touchpoints */}
         <div className="flex flex-col gap-6 lg:col-span-2">
           <section
             data-testid="affiliated-people"
@@ -144,7 +144,7 @@ export default async function OrganizationProfilePage({
           >
             <h2 className="xp-serif text-xl font-medium">Affiliated people</h2>
             <p className="text-muted-foreground mt-1 mb-5 text-xs">
-              Everyone ever affiliated — past and present. This is the institutional memory.
+              Everyone ever affiliated, past and present. This is the institutional memory.
             </p>
             {affiliations.length === 0 ? (
               <p className="text-muted-foreground text-sm">No affiliations recorded.</p>
@@ -240,7 +240,7 @@ export default async function OrganizationProfilePage({
           </section>
         </div>
 
-        {/* Right — sidebar */}
+        {/* Right sidebar */}
         <aside className="flex flex-col gap-6">
           {organization.description && (
             <section className="bg-card rounded-xl border p-5 text-sm">
@@ -257,7 +257,7 @@ export default async function OrganizationProfilePage({
             </h2>
             <p className="flex items-center gap-2.5">
               <Mail className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
-              <span className="truncate">{organization.primaryContact ?? "—"}</span>
+              <span className="truncate">{organization.primaryContact ?? "Not set"}</span>
             </p>
           </section>
 

@@ -17,7 +17,7 @@ const newsreader = Newsreader({
 });
 
 export const metadata: Metadata = {
-  title: "Xperience — QF Relationship Intelligence",
+  title: "Xperience · QF Relationship Intelligence",
   description:
     "Qatar Foundation's relationship intelligence platform: the people and organizations QF knows.",
 };

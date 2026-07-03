@@ -134,6 +134,34 @@ export async function updatePerson(id: string, formData: FormData) {
   redirect(`/people/${id}`);
 }
 
+export async function updatePersonResume(id: string, formData: FormData) {
+  const ctx = await requireSession();
+  await assertCanEdit(ctx, "PERSON", id);
+
+  const before = await prisma.person.findUnique({
+    where: { id },
+    select: { id: true, resume: true },
+  });
+  if (!before) throw new Error("Not found");
+
+  const person = await prisma.person.update({
+    where: { id },
+    data: { resume: optStr(formData, "resume") },
+    select: { id: true, resume: true },
+  });
+
+  await writeAudit({
+    userId: ctx.userId,
+    qfEntityId: ctx.qfEntityId,
+    action: "UPDATE",
+    resourceType: "Person",
+    resourceId: id,
+    before: toJsonSafe(before),
+    after: toJsonSafe(person),
+  });
+  revalidatePath(`/people/${id}`);
+}
+
 export async function softDeletePerson(id: string) {
   const ctx = await requireSession();
   await assertCanEdit(ctx, "PERSON", id);

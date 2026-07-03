@@ -86,7 +86,7 @@ export default async function PositionBoardPage({
         )}
       </div>
 
-      {/* Board — candidates grouped by status */}
+      {/* Board: candidates grouped by status */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {activeColumns.map((col) => (
           <div
@@ -173,7 +173,7 @@ export default async function PositionBoardPage({
           {terminalColumns.map((col) => (
             <div key={col.status.id}>
               <span className="text-foreground/80 font-medium">{col.status.name}:</span>{" "}
-              {col.mappings.map((m) => m.person.fullName).join(", ") || "—"}
+              {col.mappings.map((m) => m.person.fullName).join(", ") || "None"}
             </div>
           ))}
         </div>

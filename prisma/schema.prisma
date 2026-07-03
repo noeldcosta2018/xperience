@@ -55,6 +55,9 @@ model Person {
   country      String?
   region       String?
   bio          String?
+  // Free-form professional history / CV, stored per person and editable on the
+  // profile. Distinct from bio (short summary) and the affiliation timeline.
+  resume       String?
   /// @sensitive
   notes        String?
   status       RecordStatus @default(ACTIVE)

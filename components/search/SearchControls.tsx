@@ -39,7 +39,7 @@ export function SearchControls({
 }) {
   return (
     <form action="/directory" method="get" className="flex flex-col gap-8">
-      {/* Signature hero — the Relationship Intelligence Field, with the heading,
+      {/* Signature hero: the Relationship Intelligence Field, with the heading,
           copy and search above it. Full-bleed to the container edges. */}
       <div className="-mx-6 -mt-6">
         <RelationshipField>
@@ -95,7 +95,7 @@ export function SearchControls({
         </RelationshipField>
       </div>
 
-      {/* Scope — segmented control */}
+      {/* Scope: segmented control */}
       <div className="bg-muted inline-flex w-fit rounded-full border border-border p-1">
         {(["all", "people", "orgs"] as const).map((s) => (
           <label

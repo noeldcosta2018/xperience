@@ -26,7 +26,7 @@ export function ThemeToggle() {
     try {
       localStorage.setItem("xp-theme", isDark ? "dark" : "light");
     } catch {
-      /* storage unavailable — toggle still applies for the session */
+      /* storage unavailable: toggle still applies for the session */
     }
   }
 

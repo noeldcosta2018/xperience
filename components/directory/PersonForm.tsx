@@ -56,7 +56,7 @@ export function PersonForm({
               defaultValue={defaults.gender ?? ""}
               className="border-input h-9 rounded-md border bg-transparent px-3 text-sm"
             >
-              <option value="">—</option>
+              <option value="">Not specified</option>
               <option value="MALE">Male</option>
               <option value="FEMALE">Female</option>
               <option value="OTHER">Other</option>

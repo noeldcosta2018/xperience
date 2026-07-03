@@ -33,7 +33,7 @@ export function AccessManager({
   return (
     <div data-testid="access-manager" className="flex flex-col gap-3 text-sm">
       <p className="text-muted-foreground text-xs">
-        Owner: <strong>{ownerEntityId ? nameOf(ownerEntityId) : "—"}</strong> (full edit).
+        Owner: <strong>{ownerEntityId ? nameOf(ownerEntityId) : "Not set"}</strong> (full edit).
         Other entities read by default; grant EDIT/FULL below.
       </p>
 

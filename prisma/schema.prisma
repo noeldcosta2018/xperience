@@ -65,14 +65,22 @@ model Person {
   /// @sensitive
   notes        String?
   status       RecordStatus @default(ACTIVE)
+  // Talent-intelligence signals. publicationCount / engagementCount are stored
+  // counts shown on the profile and briefing panel (engagementCount mirrors the
+  // number of QF Interactions). openToEngage flags availability for outreach.
+  openToEngage     Boolean @default(false)
+  publicationCount Int     @default(0)
+  engagementCount  Int     @default(0)
   createdById  String
   // Owning QF entity (scalar ref to QFEntity). Owner gets FULL edit; others get
   // baseline VIEW unless an AccessGrant opens it up. See docs/access-control.md.
   ownerEntityId String?
 
-  affiliations Affiliation[]
-  expertise    PersonExpertise[]
-  mappings     PositionMapping[]
+  affiliations   Affiliation[]
+  expertise      PersonExpertise[]
+  mappings       PositionMapping[]
+  publications   Publication[]
+  inferredSkills InferredSkill[]
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -200,6 +208,34 @@ model PersonExpertise {
 
   @@unique([personId, expertiseId])
   @@index([expertiseId])
+}
+
+// Selected publications, used as a talent signal for AI matching and shown on
+// the profile. Not exhaustive — publicationCount holds the full total.
+model Publication {
+  id        String   @id @default(uuid())
+  personId  String
+  person    Person   @relation(fields: [personId], references: [id])
+  title     String
+  venue     String?
+  year      Int?
+  createdAt DateTime @default(now())
+
+  @@index([personId])
+}
+
+// Skills inferred from a person's projects & publications, each with a
+// confidence score (0–100). Powers the "Inferred Skills" bars in the briefing.
+model InferredSkill {
+  id         String   @id @default(uuid())
+  personId   String
+  person     Person   @relation(fields: [personId], references: [id])
+  name       String
+  confidence Int
+  createdAt  DateTime @default(now())
+
+  @@unique([personId, name])
+  @@index([personId])
 }
 
 // ===========================================================================

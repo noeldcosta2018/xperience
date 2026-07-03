@@ -23,6 +23,7 @@ export function TopNav({
 
   const links = [
     { href: "/directory", label: "Directory" },
+    { href: "/intelligence", label: "Intelligence" },
     { href: "/people", label: "People" },
     { href: "/organizations", label: "Organizations" },
     { href: "/positions", label: "Positions" },

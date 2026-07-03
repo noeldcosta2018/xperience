@@ -5,6 +5,7 @@ import { orgsDict } from "./dict/orgs";
 import { positionsDict } from "./dict/positions";
 import { adminDict } from "./dict/admin";
 import { tasksDict } from "./dict/tasks";
+import { themesDict } from "./dict/themes";
 
 // Shell / login / intelligence / hero strings. Area-specific strings live in
 // ./dict/* and are merged in below, so each screen area owns its own file.
@@ -13,6 +14,7 @@ const BASE = {
     "nav.directory": "Directory",
     "nav.intelligence": "Intelligence",
     "nav.tasks": "Tasks",
+    "nav.themes": "Themes",
     "nav.people": "People",
     "nav.organizations": "Organizations",
     "nav.positions": "Positions",
@@ -117,6 +119,7 @@ const BASE = {
     "nav.directory": "الدليل",
     "nav.intelligence": "الذكاء",
     "nav.tasks": "المهام",
+    "nav.themes": "المحاور",
     "nav.people": "الأشخاص",
     "nav.organizations": "المؤسسات",
     "nav.positions": "المناصب",
@@ -230,6 +233,7 @@ export const DICTIONARIES: Record<Locale, Record<string, string>> = {
     ...positionsDict.en,
     ...adminDict.en,
     ...tasksDict.en,
+    ...themesDict.en,
   },
   ar: {
     ...BASE.ar,
@@ -239,6 +243,7 @@ export const DICTIONARIES: Record<Locale, Record<string, string>> = {
     ...positionsDict.ar,
     ...adminDict.ar,
     ...tasksDict.ar,
+    ...themesDict.ar,
   },
 };
 

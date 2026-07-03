@@ -1,7 +1,9 @@
 import Link from "next/link";
+import Image from "next/image";
 import { signOutAction } from "@/lib/auth/actions";
 import { canAccessAdmin } from "@/lib/access/can";
 import { ThemeToggle } from "@/components/app/ThemeToggle";
+import wordmark from "../../public/xperience-logo.png";
 
 // Xperience top navigation: centred wordmark on a near-black institutional
 // bar. Presentation only: routes, links and behaviour unchanged.
@@ -47,10 +49,18 @@ export function TopNav({
         </nav>
 
         {/* Centre: wordmark */}
-        <Link href="/" className="justify-self-center leading-none">
-          <span className="xp-serif text-xl tracking-tight">
-            <span className="text-coral">X</span>perience
-          </span>
+        <Link
+          href="/"
+          aria-label="Xperience home"
+          className="justify-self-center leading-none"
+        >
+          <Image
+            src={wordmark}
+            alt="Xperience"
+            priority
+            sizes="140px"
+            className="h-6 w-auto sm:h-7"
+          />
         </Link>
 
         {/* Right: identity + session */}

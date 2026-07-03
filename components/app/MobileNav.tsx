@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { signOutAction } from "@/lib/auth/actions";
@@ -51,13 +52,19 @@ export function MobileNav({
         <Menu className="h-5 w-5" />
       </button>
 
-      {open && (
-        <div className="fixed inset-0 z-50">
-          <button
-            aria-label="Close menu"
-            onClick={() => setOpen(false)}
-            className="absolute inset-0 bg-black/50 backdrop-blur-[1px]"
-          />
+      {open &&
+        createPortal(
+          // Portal to <body>: a theme with a backdrop-filter on the sticky
+          // header (glass surfaces) turns the header into a containing block for
+          // fixed descendants, which would trap this drawer inside the header
+          // strip. Rendering at the body escapes that so `fixed inset-0` covers
+          // the real viewport.
+          <div className="fixed inset-0 z-50">
+            <button
+              aria-label="Close menu"
+              onClick={() => setOpen(false)}
+              className="absolute inset-0 bg-black/50 backdrop-blur-[1px]"
+            />
           <div className="bg-nav text-nav-foreground absolute inset-y-0 left-0 flex w-80 max-w-[86%] flex-col gap-5 overflow-y-auto overscroll-contain p-6 shadow-2xl">
             <div className="flex items-center justify-between">
               <span className="text-turquoise-ink text-xs font-semibold tracking-[0.14em] uppercase">
@@ -105,8 +112,9 @@ export function MobileNav({
               </button>
             </form>
           </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

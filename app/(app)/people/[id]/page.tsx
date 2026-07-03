@@ -30,7 +30,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AffiliationForm } from "@/components/directory/AffiliationForm";
 import { InteractionForm } from "@/components/directory/InteractionForm";
-import { Mail, Phone } from "lucide-react";
+import { ProfileMediaEditor } from "@/components/directory/ProfileMediaEditor";
+import { Mail, Phone, Link2 } from "lucide-react";
 
 function fmtDate(d: Date | null): string {
   return d ? new Date(d).toISOString().slice(0, 10) : "";
@@ -94,6 +95,7 @@ export default async function PersonProfilePage({
             name={person.fullName}
             gender={person.gender}
             id={person.id}
+            photoUrl={person.photoUrl}
             className="ring-border h-20 w-20 ring-1"
           />
           <div>
@@ -119,6 +121,16 @@ export default async function PersonProfilePage({
                 </span>
               ))}
             </div>
+            {person.linkedinUrl && (
+              <a
+                href={person.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-turquoise-ink mt-3 inline-flex items-center gap-1.5 text-sm font-medium hover:underline"
+              >
+                <Link2 className="h-4 w-4" aria-hidden /> LinkedIn profile
+              </a>
+            )}
           </div>
         </div>
         {canEdit && !archived && (
@@ -282,6 +294,20 @@ export default async function PersonProfilePage({
               </p>
             </div>
           </section>
+
+          {canEdit && !archived && (
+            <section className="bg-card rounded-xl border p-5">
+              <h2 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">
+                Photo &amp; LinkedIn
+              </h2>
+              <ProfileMediaEditor
+                personId={person.id}
+                name={person.fullName}
+                currentPhotoUrl={person.photoUrl}
+                currentLinkedinUrl={person.linkedinUrl}
+              />
+            </section>
+          )}
 
           {person.bio && (
             <section className="bg-card rounded-xl border p-5 text-sm">

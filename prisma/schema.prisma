@@ -58,6 +58,10 @@ model Person {
   // Free-form professional history / CV, stored per person and editable on the
   // profile. Distinct from bio (short summary) and the affiliation timeline.
   resume       String?
+  // Uploaded profile photo (stored as a data URL) and LinkedIn profile link,
+  // both editable on the profile. Photo falls back to a generated avatar.
+  photoUrl     String?
+  linkedinUrl  String?
   /// @sensitive
   notes        String?
   status       RecordStatus @default(ACTIVE)

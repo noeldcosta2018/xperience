@@ -162,6 +162,65 @@ export async function updatePersonResume(id: string, formData: FormData) {
   revalidatePath(`/people/${id}`);
 }
 
+function normalizeLinkedin(raw: string | null): string | null {
+  if (!raw) return null;
+  const v = raw.trim();
+  if (!v) return null;
+  if (/^https?:\/\//i.test(v)) return v;
+  return `https://${v.replace(/^\/+/, "")}`;
+}
+
+export async function updatePersonMedia(id: string, formData: FormData) {
+  const ctx = await requireSession();
+  await assertCanEdit(ctx, "PERSON", id);
+
+  const before = await prisma.person.findUnique({
+    where: { id },
+    select: { id: true, photoUrl: true, linkedinUrl: true },
+  });
+  if (!before) throw new Error("Not found");
+
+  const linkedinUrl = normalizeLinkedin(optStr(formData, "linkedinUrl"));
+
+  // Optional photo upload: resize to a square avatar and store as a data URL so
+  // there's no external file storage to configure.
+  let photoPatch: { photoUrl?: string | null } = {};
+  const file = formData.get("photo");
+  if (file instanceof File && file.size > 0) {
+    if (file.size > 6 * 1024 * 1024) throw new Error("Image too large (max 6MB).");
+    const sharp = (await import("sharp")).default;
+    const buf = Buffer.from(await file.arrayBuffer());
+    const out = await sharp(buf).rotate().resize(320, 320, { fit: "cover" }).jpeg({ quality: 82 }).toBuffer();
+    photoPatch = { photoUrl: `data:image/jpeg;base64,${out.toString("base64")}` };
+  } else if (str(formData, "removePhoto") === "1") {
+    photoPatch = { photoUrl: null };
+  }
+
+  const person = await prisma.person.update({
+    where: { id },
+    data: { linkedinUrl, ...photoPatch },
+    select: { id: true, photoUrl: true, linkedinUrl: true },
+  });
+
+  // Keep the audit log lean — record whether a photo is set, not the bytes.
+  const slim = (r: { photoUrl: string | null; linkedinUrl: string | null }) => ({
+    photoUrl: r.photoUrl ? "[image]" : null,
+    linkedinUrl: r.linkedinUrl,
+  });
+  await writeAudit({
+    userId: ctx.userId,
+    qfEntityId: ctx.qfEntityId,
+    action: "UPDATE",
+    resourceType: "Person",
+    resourceId: id,
+    before: toJsonSafe(slim(before)),
+    after: toJsonSafe(slim(person)),
+  });
+  revalidatePath(`/people/${id}`);
+  revalidatePath("/people");
+  revalidatePath("/directory");
+}
+
 export async function softDeletePerson(id: string) {
   const ctx = await requireSession();
   await assertCanEdit(ctx, "PERSON", id);

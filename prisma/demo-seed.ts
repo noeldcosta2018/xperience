@@ -350,9 +350,20 @@ async function main() {
     let n = 1;
     while (emailSeen.has(email)) email = `${first}.${last}`.toLowerCase().replace(/[^a-z.]/g, "") + `${n++}@example.qa`;
     emailSeen.add(email);
+    const she = isFemale ? "She" : "He";
+    const her = isFemale ? "her" : "his";
     const bio =
       `${honorific} ${fullName} is a ${pick(ROLES).toLowerCase()} specializing in ${exps.map((e) => e.name).slice(0, 2).join(" and ")}. ` +
       `Based in ${region}, ${isFemale ? "she" : "he"} has partnered with Qatar Foundation on ${pick(TAGS.Theme).toLowerCase()} and regional capacity-building.`;
+    const years = 8 + Math.floor(Math.random() * 22);
+    const resume =
+      `${honorific} ${fullName} is a senior ${pick(ROLES).toLowerCase()} with ${years} years of experience across ${isLocal ? "Qatar and the Gulf" : `${region} and the wider MENA region`}.\n\n` +
+      `Focus areas: ${exps.map((e) => e.name).join(", ")}. ${she} has led cross-sector programmes, advised on national strategy under Qatar National Vision 2030, and represented ${her} institution at international forums including WISE and the Doha Forum.\n\n` +
+      `Education: advanced degrees in ${pick(exps).name} and allied disciplines. Fluent in Arabic and English; working knowledge of ${pick(["French", "Spanish", "Mandarin", "Urdu", "Turkish"])}.`;
+    const notes =
+      `Introduced through Qatar Foundation ${pick(TAGS.Theme).toLowerCase()} programming. Well-connected across ${region}; responsive and collaborative. Flagged for ${pick(TAGS["Strategic Initiative"])}.`;
+    const handle = `${first}-${last}`.toLowerCase().replace(/[^a-z]+/g, "-");
+    const linkedinUrl = `https://www.linkedin.com/in/${handle}-${1000 + i}`;
     const locationType: LocationType = isLocal ? "LOCAL" : "INTERNATIONAL";
     peopleData.push({
       fullName,
@@ -364,6 +375,9 @@ async function main() {
       country,
       region,
       bio,
+      resume,
+      notes,
+      linkedinUrl,
       status: "ACTIVE",
       createdById,
       ownerEntityId: pick(entityIds),
@@ -382,26 +396,26 @@ async function main() {
   const tagAssignments: Prisma.TagAssignmentCreateManyInput[] = [];
 
   for (const p of people) {
-    for (const e of pickSome(allExpertise, 2, 4)) {
+    for (const e of pickSome(allExpertise, 3, 6)) {
       personExpertise.push({ personId: p.id, expertiseId: e.id });
     }
-    // 1–2 affiliations, most recent current.
-    const orgPicks = pickSome(orgs, 1, 2);
+    // 2–4 affiliations, most recent current, the rest past (career history).
+    const orgPicks = pickSome(orgs, 2, 4);
     orgPicks.forEach((org, idx) => {
       const current = idx === 0; // first is current
-      const start = yearsAgo(2 + Math.floor(Math.random() * 12));
+      const start = yearsAgo(2 + idx * 3 + Math.floor(Math.random() * 4));
       affiliations.push({
         personId: p.id,
         organizationId: org.id,
         role: pick(ROLES),
         startDate: start,
-        endDate: current ? null : yearsAgo(1 + Math.floor(Math.random() * 2)),
+        endDate: current ? null : yearsAgo(1 + idx + Math.floor(Math.random() * 2)),
         isCurrent: current,
       });
     });
-    // QF interactions for ~70%.
-    if (chance(0.7)) {
-      const count = 1 + Math.floor(Math.random() * 2);
+    // QF interactions for ~90% (2–4 touchpoints).
+    if (chance(0.9)) {
+      const count = 2 + Math.floor(Math.random() * 3);
       for (let k = 0; k < count; k++) {
         const type = pick(INTERACTION_TYPES);
         interactions.push({
@@ -420,9 +434,9 @@ async function main() {
         });
       }
     }
-    // Tags for ~60%.
-    if (chance(0.6)) {
-      for (const t of pickSome(allTags, 1, 3)) {
+    // Tags for ~85% (2–5 each).
+    if (chance(0.85)) {
+      for (const t of pickSome(allTags, 2, 5)) {
         tagAssignments.push({
           tagId: t.id,
           subjectType: "PERSON",

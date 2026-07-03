@@ -55,7 +55,7 @@ export default async function DirectoryPage({
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <Portrait name={p.fullName} gender={p.gender} id={p.id} className="xp-result-media h-11 w-11" />
+                      <Portrait name={p.fullName} gender={p.gender} id={p.id} photoUrl={p.photoUrl} className="xp-result-media h-11 w-11" />
                       <span className="text-[15px] leading-tight font-medium">
                         {p.honorific ? `${p.honorific} ` : ""}
                         {p.fullName}

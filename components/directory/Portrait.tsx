@@ -9,14 +9,16 @@ export function Portrait({
   name,
   gender,
   id,
+  photoUrl,
   className = "h-10 w-10",
 }: {
   name: string;
   gender: string | null;
   id: string;
+  photoUrl?: string | null;
   className?: string;
 }) {
-  const url = personPortrait(gender, id);
+  const url = photoUrl || personPortrait(gender, id);
   const [failed, setFailed] = useState(false);
   const show = url && !failed;
 

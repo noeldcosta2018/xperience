@@ -3,6 +3,7 @@ import { getSessionContext } from "@/lib/auth/session";
 import { getCandidatePool, toCandidateSignal, toMatchPerson } from "@/lib/intelligence/candidates";
 import { rankMatches } from "@/lib/intelligence/match";
 import { writeAudit } from "@/lib/audit";
+import { getLocale } from "@/lib/i18n/server";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -24,8 +25,9 @@ export async function POST(req: Request) {
   if (!query) return NextResponse.json({ error: "Empty query" }, { status: 400 });
   if (query.length > 300) query = query.slice(0, 300);
 
+  const locale = await getLocale();
   const pool = await getCandidatePool(query);
-  const { matches, live } = await rankMatches(query, pool.map(toCandidateSignal), 6);
+  const { matches, live } = await rankMatches(query, pool.map(toCandidateSignal), 6, locale);
 
   const byId = new Map(pool.map((p) => [p.id, p]));
   const results = matches

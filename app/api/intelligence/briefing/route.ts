@@ -1,6 +1,7 @@
 import { getSessionContext } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
 import { streamBriefing, type BriefingInput } from "@/lib/intelligence/briefing";
+import { getLocale } from "@/lib/i18n/server";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -47,11 +48,12 @@ export async function POST(req: Request) {
     engagementCount: p.engagementCount,
   };
 
+  const locale = await getLocale();
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       try {
-        for await (const chunk of streamBriefing(query, input)) {
+        for await (const chunk of streamBriefing(query, input, locale)) {
           controller.enqueue(encoder.encode(chunk));
         }
       } catch (err) {

@@ -16,6 +16,7 @@ export type BriefingInput = {
 export async function* streamBriefing(
   query: string,
   person: BriefingInput,
+  locale: "en" | "ar" = "en",
 ): AsyncGenerator<string> {
   const client = getAnthropic();
   if (!client) {
@@ -27,7 +28,8 @@ export async function* streamBriefing(
     "You brief Qatar Foundation leadership. Return 3 or 4 short bullet points on why this expert fits the " +
     "stated need and what they would bring. Put each bullet on its own line starting with '- ', one specific " +
     "sentence grounded in their expertise and record. No heading, no intro, no closing line. Confident, no " +
-    "fluff. Never use em dashes; use commas or periods instead. Do not use or infer demographic attributes.";
+    "fluff. Never use em dashes; use commas or periods instead. Do not use or infer demographic attributes." +
+    (locale === "ar" ? " Write the briefing in Modern Standard Arabic." : "");
 
   const user =
     `NEED: ${query}\n\n` +

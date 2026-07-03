@@ -18,11 +18,12 @@ export async function rankMatches(
   query: string,
   candidates: CandidateSignal[],
   topN = 6,
+  locale: "en" | "ar" = "en",
 ): Promise<RankResult> {
   const client = getAnthropic();
   if (client && candidates.length) {
     try {
-      const matches = await rankWithClaude(client, query, candidates, topN);
+      const matches = await rankWithClaude(client, query, candidates, topN, locale);
       if (matches.length) return { matches, live: true };
     } catch (err) {
       console.error("[intelligence] Claude ranking failed; using local scorer:", err);
@@ -71,6 +72,7 @@ async function rankWithClaude(
   query: string,
   candidates: CandidateSignal[],
   topN: number,
+  locale: "en" | "ar",
 ): Promise<RankedMatch[]> {
   const system =
     "You are the Qatar Foundation Talent Intelligence engine. Given a need described in plain language " +
@@ -80,7 +82,8 @@ async function rankWithClaude(
     topN +
     "), best first, omitting weak fits. Never use or infer demographic or protected attributes. Each rationale " +
     "must be one specific sentence grounded in the candidate's real expertise. " +
-    "Never use em dashes; use commas or periods instead.";
+    "Never use em dashes; use commas or periods instead." +
+    (locale === "ar" ? " Write every rationale in Modern Standard Arabic." : "");
 
   const user =
     `NEED:\n${query}\n\n` +

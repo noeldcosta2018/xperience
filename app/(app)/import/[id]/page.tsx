@@ -12,14 +12,9 @@ import {
 } from "@/lib/import/actions";
 import { SYSTEM_FIELDS } from "@/lib/import/mapping";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { getI18n } from "@/lib/i18n/server";
 
 const STEPS = ["MAPPING", "VALIDATING", "READY", "COMMITTED"] as const;
-const STEP_LABEL: Record<string, string> = {
-  MAPPING: "Map columns",
-  VALIDATING: "Validate",
-  READY: "Match & resolve",
-  COMMITTED: "Commit",
-};
 
 function norm(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -41,17 +36,24 @@ export default async function ImportBatchPage({
   const ctx = await getSessionContext();
   if (!ctx || !canImport(ctx.roleName)) redirect("/");
 
+  const { t } = await getI18n();
   const batch = await getBatch(id);
   if (!batch) notFound();
 
   const currentStep = STEPS.indexOf(batch.status as (typeof STEPS)[number]);
+  const STEP_LABEL: Record<string, string> = {
+    MAPPING: t("admin.import.stepMapColumns"),
+    VALIDATING: t("admin.import.stepValidate"),
+    READY: t("admin.import.stepMatchResolve"),
+    COMMITTED: t("admin.import.stepCommit"),
+  };
 
   return (
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-2xl font-semibold">{batch.fileName}</h1>
         <p className="text-muted-foreground text-sm">
-          {batch.rowCount} rows{batch.source ? ` · ${batch.source}` : ""}
+          {batch.rowCount} {t("admin.import.rows")}{batch.source ? ` · ${batch.source}` : ""}
         </p>
       </div>
 
@@ -72,7 +74,7 @@ export default async function ImportBatchPage({
       {/* Step: map columns */}
       {batch.status === "MAPPING" && (
         <form action={saveMapping.bind(null, batch.id)} className="bg-card flex flex-col gap-4 rounded-lg border p-5">
-          <h2 className="text-sm font-semibold tracking-wide uppercase">Map columns</h2>
+          <h2 className="text-sm font-semibold tracking-wide uppercase">{t("admin.import.stepMapColumns")}</h2>
           {SYSTEM_FIELDS.map((f) => {
             const guess = batch.headers.find((h) => norm(h) === norm(f.key) || norm(h) === norm(f.label)) ?? "";
             return (
@@ -87,7 +89,7 @@ export default async function ImportBatchPage({
                   defaultValue={guess}
                   className="border-input h-9 rounded-md border bg-transparent px-3 text-sm"
                 >
-                  <option value="">Unmapped</option>
+                  <option value="">{t("admin.import.unmapped")}</option>
                   {batch.headers.map((h) => (
                     <option key={h} value={h}>{h}</option>
                   ))}
@@ -96,7 +98,7 @@ export default async function ImportBatchPage({
             );
           })}
           <div>
-            <Button type="submit" data-testid="save-mapping">Save mapping</Button>
+            <Button type="submit" data-testid="save-mapping">{t("admin.import.saveMapping")}</Button>
           </div>
         </form>
       )}
@@ -104,9 +106,9 @@ export default async function ImportBatchPage({
       {/* Step: validate + match */}
       {batch.status === "VALIDATING" && (
         <div className="bg-card rounded-lg border p-5">
-          <p className="text-muted-foreground mb-3 text-sm">Columns mapped. Validate and match rows against existing profiles.</p>
+          <p className="text-muted-foreground mb-3 text-sm">{t("admin.import.columnsMapped")}</p>
           <form action={analyzeBatch.bind(null, batch.id)}>
-            <Button type="submit" data-testid="analyze">Validate &amp; match</Button>
+            <Button type="submit" data-testid="analyze">{t("admin.import.validateAndMatch")}</Button>
           </form>
         </div>
       )}
@@ -115,33 +117,33 @@ export default async function ImportBatchPage({
       {batch.status === "READY" && (
         <div className="flex flex-col gap-4">
           <div className="text-muted-foreground flex gap-4 text-sm">
-            <span>{batch.matchedCount} matched</span>
-            <span>{batch.newCount} new</span>
-            <span>{batch.duplicateCount} duplicates to resolve</span>
+            <span>{batch.matchedCount} {t("admin.import.matched")}</span>
+            <span>{batch.newCount} {t("admin.import.new")}</span>
+            <span>{batch.duplicateCount} {t("admin.import.duplicatesToResolve")}</span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="text-muted-foreground text-left text-xs uppercase">
+              <thead className="text-muted-foreground text-start text-xs uppercase">
                 <tr>
-                  <th className="p-2">Name</th>
-                  <th className="p-2">Email</th>
-                  <th className="p-2">Match</th>
-                  <th className="p-2">Issue</th>
-                  <th className="p-2">Resolution</th>
+                  <th className="p-2">{t("admin.import.colName")}</th>
+                  <th className="p-2">{t("admin.import.colEmail")}</th>
+                  <th className="p-2">{t("admin.import.colMatch")}</th>
+                  <th className="p-2">{t("admin.import.colIssue")}</th>
+                  <th className="p-2">{t("admin.import.colResolution")}</th>
                 </tr>
               </thead>
               <tbody>
                 {batch.rows.map((row) => (
                   <tr key={row.id} data-testid="resolve-row" className="border-t">
-                    <td className="p-2">{field(row.mappedData, "fullName") || "Not set"}</td>
-                    <td className="p-2">{field(row.mappedData, "primaryEmail") || "Not set"}</td>
+                    <td className="p-2">{field(row.mappedData, "fullName") || t("admin.import.notSet")}</td>
+                    <td className="p-2">{field(row.mappedData, "primaryEmail") || t("admin.import.notSet")}</td>
                     <td className="p-2">
                       {row.matchConfidence
-                        ? `${Math.round(row.matchConfidence * 100)}% match`
-                        : "new"}
+                        ? `${Math.round(row.matchConfidence * 100)}${t("admin.import.matchSuffix")}`
+                        : t("admin.import.rowNew")}
                     </td>
                     <td className="p-2">
-                      {row.error ? <span className="text-destructive">{row.error}</span> : "OK"}
+                      {row.error ? <span className="text-destructive">{row.error}</span> : t("admin.import.ok")}
                     </td>
                     <td className="p-2">
                       <form action={setRowResolution.bind(null, row.id, batch.id)} className="flex items-center gap-1">
@@ -150,12 +152,12 @@ export default async function ImportBatchPage({
                           defaultValue={row.resolution}
                           className="border-input h-8 rounded-md border bg-transparent px-2 text-xs"
                         >
-                          <option value="PENDING">Pending</option>
-                          <option value="LINK">Link to existing</option>
-                          <option value="CREATE_NEW">Create new</option>
-                          <option value="SKIP">Skip</option>
+                          <option value="PENDING">{t("admin.import.resPending")}</option>
+                          <option value="LINK">{t("admin.import.resLink")}</option>
+                          <option value="CREATE_NEW">{t("admin.import.resCreateNew")}</option>
+                          <option value="SKIP">{t("admin.import.resSkip")}</option>
                         </select>
-                        <button type="submit" className="text-xs underline">set</button>
+                        <button type="submit" className="text-xs underline">{t("admin.import.setRow")}</button>
                       </form>
                     </td>
                   </tr>
@@ -164,7 +166,7 @@ export default async function ImportBatchPage({
             </table>
           </div>
           <form action={commitBatch.bind(null, batch.id)}>
-            <Button type="submit" data-testid="commit">Commit import</Button>
+            <Button type="submit" data-testid="commit">{t("admin.import.commit")}</Button>
           </form>
         </div>
       )}
@@ -172,13 +174,12 @@ export default async function ImportBatchPage({
       {/* Step: committed */}
       {batch.status === "COMMITTED" && (
         <div className="bg-card rounded-lg border p-5" data-testid="commit-summary">
-          <h2 className="mb-2 text-lg font-semibold">Import committed</h2>
+          <h2 className="mb-2 text-lg font-semibold">{t("admin.import.committed")}</h2>
           <p className="text-muted-foreground text-sm">
-            {batch.newCount} new profiles created, {batch.matchedCount} linked to existing.
-            Raw source rows are preserved on every ImportRow.
+            {batch.newCount} {t("admin.import.committedSummaryPrefix")} {batch.matchedCount} {t("admin.import.committedSummarySuffix")}
           </p>
           <Link href="/people" className={`mt-3 ${buttonVariants({ variant: "outline" })}`}>
-            View people
+            {t("admin.import.viewPeople")}
           </Link>
         </div>
       )}

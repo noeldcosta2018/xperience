@@ -17,6 +17,6 @@ export async function getI18n() {
     locale,
     dir: dirFor(locale),
     dict,
-    t: (key: MessageKey) => dict[key],
+    t: (key: MessageKey) => dict[key] ?? key,
   };
 }

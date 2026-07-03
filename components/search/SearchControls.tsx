@@ -9,10 +9,10 @@ import { RelationshipField } from "@/components/hero/RelationshipField";
 import { useT } from "@/components/i18n/I18nProvider";
 import type { SearchFilters } from "@/lib/search/params";
 
-const ORG_TYPES: { value: string; label: string }[] = [
-  { value: "GOVERNMENT_BODY", label: "Government body" },
-  { value: "UNIVERSITY", label: "University" },
-  { value: "NGO", label: "NGO" },
+const ORG_TYPES: { value: string; labelKey: string }[] = [
+  { value: "GOVERNMENT_BODY", labelKey: "dir.typeGovernmentBody" },
+  { value: "UNIVERSITY", labelKey: "dir.typeUniversity" },
+  { value: "NGO", labelKey: "dir.typeNgo" },
 ];
 
 // Toggle-chip: a checkbox/radio visually rendered as a pill. The real control
@@ -33,18 +33,20 @@ const legend =
 function AccSection({
   title,
   count,
+  selectedLabel,
   children,
 }: {
   title: string;
   count: number;
+  selectedLabel: string;
   children: React.ReactNode;
 }) {
   return (
     <details className="xp-acc" open={count > 0}>
       <summary>
         <span>{title}</span>
-        <span className="text-foreground-muted ml-auto flex items-center gap-2 text-xs font-normal">
-          {count > 0 && <span>{count} selected</span>}
+        <span className="text-foreground-muted me-auto flex items-center gap-2 text-xs font-normal">
+          {count > 0 && <span>{count} {selectedLabel}</span>}
           <ChevronDown className="xp-acc-chevron h-4 w-4" aria-hidden />
         </span>
       </summary>
@@ -159,13 +161,13 @@ export function SearchControls({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">
               <label htmlFor="region" className={legend + " mb-0"}>
-                Region
+                {t("dir.region")}
               </label>
-              <Input id="region" name="region" defaultValue={filters.region} placeholder="e.g. MENA" />
+              <Input id="region" name="region" defaultValue={filters.region} placeholder={t("dir.regionPlaceholder")} />
             </div>
             <div className="grid gap-1.5">
               <label htmlFor="locationType" className={legend + " mb-0"}>
-                Location
+                {t("dir.location")}
               </label>
               <select
                 id="locationType"
@@ -173,9 +175,9 @@ export function SearchControls({
                 defaultValue={filters.locationType ?? ""}
                 className="border-input bg-background h-9 rounded-md border px-3 text-sm"
               >
-                <option value="">Any</option>
-                <option value="LOCAL">Local</option>
-                <option value="INTERNATIONAL">International</option>
+                <option value="">{t("dir.locationAny")}</option>
+                <option value="LOCAL">{t("dir.locationLocal")}</option>
+                <option value="INTERNATIONAL">{t("dir.locationInternational")}</option>
               </select>
             </div>
           </div>
@@ -183,7 +185,7 @@ export function SearchControls({
           {/* Collapsible filter groups */}
           <div className="border-border border-t">
             {expertise.length > 0 && (
-              <AccSection title="Expertise" count={filters.expertiseIds.length}>
+              <AccSection title={t("dir.expertise")} count={filters.expertiseIds.length} selectedLabel={t("dir.selected")}>
                 <div className="flex flex-wrap gap-2">
                   {expertise.map((e) => (
                     <label key={e.id} className={chip}>
@@ -201,18 +203,18 @@ export function SearchControls({
               </AccSection>
             )}
 
-            <AccSection title="Organization type" count={filters.orgTypes.length}>
+            <AccSection title={t("dir.organizationType")} count={filters.orgTypes.length} selectedLabel={t("dir.selected")}>
               <div className="flex flex-wrap gap-2">
-                {ORG_TYPES.map((t) => (
-                  <label key={t.value} className={chip}>
+                {ORG_TYPES.map((ot) => (
+                  <label key={ot.value} className={chip}>
                     <input
                       type="checkbox"
                       name="orgType"
-                      value={t.value}
-                      defaultChecked={filters.orgTypes.includes(t.value)}
+                      value={ot.value}
+                      defaultChecked={filters.orgTypes.includes(ot.value)}
                       className={controlOverlay}
                     />
-                    {t.label}
+                    {t(ot.labelKey)}
                   </label>
                 ))}
               </div>
@@ -220,8 +222,9 @@ export function SearchControls({
 
             {tagCategories.some((c) => c.tags.length > 0) && (
               <AccSection
-                title="Tags"
+                title={t("dir.tags")}
                 count={filters.categoryIds.length + filters.tagIds.length}
+                selectedLabel={t("dir.selected")}
               >
                 <div className="flex flex-col gap-3">
                   {tagCategories
@@ -257,8 +260,9 @@ export function SearchControls({
             )}
 
             <AccSection
-              title="QF relationship"
+              title={t("dir.qfRelationship")}
               count={(filters.currentAffiliation ? 1 : 0) + (filters.qfInvolvement ? 1 : 0)}
+              selectedLabel={t("dir.selected")}
             >
               <div className="flex flex-wrap gap-2">
                 <label className={chip}>
@@ -269,7 +273,7 @@ export function SearchControls({
                     defaultChecked={filters.currentAffiliation}
                     className={controlOverlay}
                   />
-                  Has current affiliation
+                  {t("dir.hasCurrentAffiliation")}
                 </label>
                 <label className={chip}>
                   <input
@@ -279,7 +283,7 @@ export function SearchControls({
                     defaultChecked={filters.qfInvolvement}
                     className={controlOverlay}
                   />
-                  Previous QF involvement
+                  {t("dir.previousQfInvolvement")}
                 </label>
               </div>
             </AccSection>

@@ -27,12 +27,7 @@ import { InteractionForm } from "@/components/directory/InteractionForm";
 import { OrgMonogram } from "@/components/directory/OrgMonogram";
 import { Portrait } from "@/components/directory/Portrait";
 import { Globe, Mail } from "lucide-react";
-
-const TYPE_LABEL: Record<string, string> = {
-  GOVERNMENT_BODY: "Government body",
-  UNIVERSITY: "University",
-  NGO: "NGO",
-};
+import { getI18n } from "@/lib/i18n/server";
 
 function fmtDate(d: Date | null): string {
   return d ? new Date(d).toISOString().slice(0, 10) : "";
@@ -48,6 +43,7 @@ export default async function OrganizationProfilePage({
   if (!data) notFound();
   const { organization, affiliations, interactions, tags, grants } = data;
 
+  const { t } = await getI18n();
   const ctx = await getSessionContext();
   const level = ctx
     ? resolveResourceLevel(
@@ -74,14 +70,16 @@ export default async function OrganizationProfilePage({
           data-testid="archived-banner"
           className="bg-muted text-muted-foreground flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4 text-sm"
         >
-          <span>Archived on {fmtDate(organization.deletedAt)}. History is preserved.</span>
+          <span>
+            {t("org.archivedOn")} {fmtDate(organization.deletedAt)}. {t("org.historyPreserved")}
+          </span>
           {canRemove && (
             <form action={restoreOrganization.bind(null, organization.id)}>
               <button
                 type="submit"
                 className={buttonVariants({ variant: "outline", size: "sm", className: "rounded-full" })}
               >
-                Restore
+                {t("org.restore")}
               </button>
             </form>
           )}
@@ -100,8 +98,10 @@ export default async function OrganizationProfilePage({
               {organization.name}
             </h1>
             <p className="text-muted-foreground mt-2 flex flex-wrap items-center gap-2 text-sm">
-              <Badge variant="outline">{TYPE_LABEL[organization.type] ?? organization.type}</Badge>
-              <span>{organization.locationType === "LOCAL" ? "Local" : "International"}</span>
+              <Badge variant="outline">{t(`org.type.${organization.type}`)}</Badge>
+              <span>
+                {organization.locationType === "LOCAL" ? t("org.local") : t("org.international")}
+              </span>
               {organization.country && <span>· {organization.country}</span>}
               {organization.region && <span>· {organization.region}</span>}
               {organization.website && (
@@ -109,7 +109,7 @@ export default async function OrganizationProfilePage({
                   href={organization.website}
                   className="text-coral-ink inline-flex items-center gap-1 hover:underline"
                 >
-                  <Globe className="h-3.5 w-3.5" aria-hidden /> Website
+                  <Globe className="h-3.5 w-3.5" aria-hidden /> {t("org.website")}
                 </a>
               )}
             </p>
@@ -121,14 +121,14 @@ export default async function OrganizationProfilePage({
               href={`/organizations/${organization.id}/edit`}
               className={buttonVariants({ variant: "outline", className: "rounded-full" })}
             >
-              Edit
+              {t("org.edit")}
             </Link>
             <form action={softDeleteOrganization.bind(null, organization.id)}>
               <button
                 type="submit"
                 className={buttonVariants({ variant: "destructive", className: "rounded-full" })}
               >
-                Archive
+                {t("org.archive")}
               </button>
             </form>
           </div>
@@ -140,14 +140,14 @@ export default async function OrganizationProfilePage({
         <div className="flex flex-col gap-6 lg:col-span-2">
           <section
             data-testid="affiliated-people"
-            className="border-l-coral bg-card rounded-xl border border-l-4 p-6"
+            className="border-s-coral bg-card rounded-xl border border-s-4 p-6"
           >
-            <h2 className="xp-serif text-xl font-medium">Affiliated people</h2>
+            <h2 className="xp-serif text-xl font-medium">{t("org.affiliatedPeople")}</h2>
             <p className="text-muted-foreground mt-1 mb-5 text-xs">
-              Everyone ever affiliated, past and present. This is the institutional memory.
+              {t("org.affiliatedPeopleNote")}
             </p>
             {affiliations.length === 0 ? (
-              <p className="text-muted-foreground text-sm">No affiliations recorded.</p>
+              <p className="text-muted-foreground text-sm">{t("org.noAffiliations")}</p>
             ) : (
               <ul className="flex flex-col">
                 {affiliations.map((a) => (
@@ -170,16 +170,16 @@ export default async function OrganizationProfilePage({
                           {a.person.fullName}
                         </Link>
                         <div className="text-muted-foreground truncate text-xs">
-                          {a.role} · {fmtDate(a.startDate)} to{" "}
-                          {a.endDate ? fmtDate(a.endDate) : "present"}
+                          {a.role} · {fmtDate(a.startDate)} {t("org.to")}{" "}
+                          {a.endDate ? fmtDate(a.endDate) : t("org.present")}
                         </div>
                       </div>
                     </div>
                     {a.isCurrent ? (
-                      <Badge className="bg-coral text-ink shrink-0">Current</Badge>
+                      <Badge className="bg-coral text-ink shrink-0">{t("org.current")}</Badge>
                     ) : (
                       <Badge variant="secondary" className="shrink-0">
-                        Past
+                        {t("org.past")}
                       </Badge>
                     )}
                   </li>
@@ -190,14 +190,14 @@ export default async function OrganizationProfilePage({
 
           <section
             data-testid="org-interaction-history"
-            className="border-l-turquoise bg-card rounded-xl border border-l-4 p-6"
+            className="border-s-turquoise bg-card rounded-xl border border-s-4 p-6"
           >
-            <h2 className="xp-serif text-xl font-medium">QF interaction history</h2>
+            <h2 className="xp-serif text-xl font-medium">{t("org.interactionHistory")}</h2>
             <p className="text-muted-foreground mt-1 mb-5 text-xs">
-              QF&apos;s own touchpoints with this organization.
+              {t("org.interactionHistoryNote")}
             </p>
             {interactions.length === 0 ? (
-              <p className="text-muted-foreground text-sm">No interactions yet.</p>
+              <p className="text-muted-foreground text-sm">{t("org.noInteractions")}</p>
             ) : (
               <ul className="flex flex-col">
                 {interactions.map((i) => (
@@ -218,7 +218,7 @@ export default async function OrganizationProfilePage({
                           type="submit"
                           className={buttonVariants({ variant: "outline", size: "sm", className: "rounded-full" })}
                         >
-                          Remove
+                          {t("org.remove")}
                         </button>
                       </form>
                     )}
@@ -228,7 +228,7 @@ export default async function OrganizationProfilePage({
             )}
             {canInteract && !archived && (
               <div className="border-border mt-5 border-t pt-5">
-                <h3 className="mb-3 text-sm font-medium">Add interaction</h3>
+                <h3 className="mb-3 text-sm font-medium">{t("org.addInteraction")}</h3>
                 <InteractionForm
                   action={addInteraction}
                   subjectType="ORGANIZATION"
@@ -245,7 +245,7 @@ export default async function OrganizationProfilePage({
           {organization.description && (
             <section className="bg-card rounded-xl border p-5 text-sm">
               <h2 className="text-muted-foreground mb-2 text-xs font-semibold tracking-wider uppercase">
-                Description
+                {t("org.description")}
               </h2>
               <p className="leading-relaxed whitespace-pre-wrap">{organization.description}</p>
             </section>
@@ -253,17 +253,17 @@ export default async function OrganizationProfilePage({
 
           <section className="bg-card rounded-xl border p-5 text-sm">
             <h2 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">
-              Primary contact
+              {t("org.primaryContact")}
             </h2>
             <p className="flex items-center gap-2.5">
               <Mail className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
-              <span className="truncate">{organization.primaryContact ?? "Not set"}</span>
+              <span className="truncate">{organization.primaryContact ?? t("org.notSet")}</span>
             </p>
           </section>
 
           <section className="bg-card rounded-xl border p-5">
             <h2 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">
-              Tags
+              {t("org.tags")}
             </h2>
             <TagManager
               subjectType="ORGANIZATION"
@@ -277,7 +277,7 @@ export default async function OrganizationProfilePage({
           {canGrant && (
             <section className="bg-card rounded-xl border p-5">
               <h2 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">
-                Access
+                {t("org.access")}
               </h2>
               <AccessManager
                 resourceType="ORGANIZATION"

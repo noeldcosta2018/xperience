@@ -6,27 +6,29 @@ import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Portrait } from "@/components/directory/Portrait";
 import { PageHeader } from "@/components/app/PageHeader";
+import { getI18n } from "@/lib/i18n/server";
 
 export default async function PeoplePage() {
   const [people, ctx] = await Promise.all([listPeople(), getSessionContext()]);
+  const { t } = await getI18n();
   const canEdit = ctx ? canEditProfiles(ctx.roleName) : false;
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="People"
-        subtitle={`${people.length} profiles in the directory`}
+        title={t("people.title")}
+        subtitle={`${people.length} ${t("people.profilesInDirectory")}`}
         action={
           canEdit && (
             <Link href="/people/new" className={buttonVariants({ className: "rounded-full" })}>
-              Add person
+              {t("people.addPerson")}
             </Link>
           )
         }
       />
 
       {people.length === 0 ? (
-        <p className="text-muted-foreground">No people yet.</p>
+        <p className="text-muted-foreground">{t("people.noPeopleYet")}</p>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {people.map((p) => {
@@ -52,7 +54,7 @@ export default async function PeoplePage() {
                     </div>
                   </div>
                   <Badge variant="secondary" className="shrink-0">
-                    {p.locationType === "LOCAL" ? "Local" : "International"}
+                    {p.locationType === "LOCAL" ? t("people.local") : t("people.international")}
                   </Badge>
                 </Link>
               </li>

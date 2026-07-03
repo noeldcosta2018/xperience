@@ -4,6 +4,7 @@ import { getSessionContext } from "@/lib/auth/session";
 import { canViewAudit } from "@/lib/access/can";
 import { listAudit } from "@/lib/admin/queries";
 import { Badge } from "@/components/ui/badge";
+import { getI18n } from "@/lib/i18n/server";
 
 const ACTIONS: AuditAction[] = [
   "CREATE", "UPDATE", "DELETE", "GRANT", "IMPORT", "MAP", "STATUS_CHANGE",
@@ -21,6 +22,7 @@ export default async function AdminAuditPage({
   const ctx = await getSessionContext();
   if (!ctx || !canViewAudit(ctx.roleName)) redirect("/");
 
+  const { t } = await getI18n();
   const { action } = await searchParams;
   const actionFilter = ACTIONS.includes(action as AuditAction) ? (action as AuditAction) : undefined;
 
@@ -33,25 +35,25 @@ export default async function AdminAuditPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Audit log</h1>
+      <h1 className="text-2xl font-semibold">{t("admin.audit.title")}</h1>
       <p className="text-muted-foreground text-sm">
-        Every mutation, most recent first. The government-data trail.
+        {t("admin.audit.intro")}
       </p>
 
       <form method="get" className="flex items-center gap-2 text-sm">
-        <label htmlFor="action" className="font-medium">Action</label>
+        <label htmlFor="action" className="font-medium">{t("admin.audit.action")}</label>
         <select id="action" name="action" defaultValue={actionFilter ?? ""} className="border-input h-9 rounded-md border bg-transparent px-3 text-sm">
-          <option value="">All</option>
+          <option value="">{t("admin.audit.all")}</option>
           {ACTIONS.map((a) => (
             <option key={a} value={a}>{a}</option>
           ))}
         </select>
-        <button type="submit" className="underline">Filter</button>
+        <button type="submit" className="underline">{t("admin.audit.filter")}</button>
       </form>
 
       <table className="w-full text-sm">
-        <thead className="text-muted-foreground text-left text-xs uppercase">
-          <tr><th className="p-2">When</th><th className="p-2">User</th><th className="p-2">Action</th><th className="p-2">Resource</th></tr>
+        <thead className="text-muted-foreground text-start text-xs uppercase">
+          <tr><th className="p-2">{t("admin.audit.colWhen")}</th><th className="p-2">{t("admin.audit.colUser")}</th><th className="p-2">{t("admin.audit.colAction")}</th><th className="p-2">{t("admin.audit.colResource")}</th></tr>
         </thead>
         <tbody>
           {rows.map((r) => (

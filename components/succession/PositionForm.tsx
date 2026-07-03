@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { VoiceInput } from "@/components/voice/VoiceInput";
+import { useT } from "@/components/i18n/I18nProvider";
 
 export type PositionDefaults = {
   id?: string;
@@ -25,40 +26,41 @@ export function PositionForm({
   defaults?: PositionDefaults;
   submitLabel?: string;
 }) {
+  const t = useT();
   return (
     <form action={action} className="flex flex-col gap-6">
       <section className="bg-card rounded-lg border p-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-1.5">
-            <Label htmlFor="title">Title</Label>
+            <Label htmlFor="title">{t("pos.title")}</Label>
             <Input id="title" name="title" required defaultValue={defaults.title ?? ""} />
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="type">Type</Label>
+            <Label htmlFor="type">{t("pos.type")}</Label>
             <select
               id="type"
               name="type"
               defaultValue={defaults.type ?? "BOARD_SEAT"}
               className="border-input h-9 rounded-md border bg-transparent px-3 text-sm"
             >
-              <option value="BOARD_SEAT">Board seat</option>
-              <option value="LEADERSHIP">Leadership</option>
-              <option value="ADVISORY">Advisory</option>
-              <option value="OTHER">Other</option>
+              <option value="BOARD_SEAT">{t("pos.typeBoardSeat")}</option>
+              <option value="LEADERSHIP">{t("pos.typeLeadership")}</option>
+              <option value="ADVISORY">{t("pos.typeAdvisory")}</option>
+              <option value="OTHER">{t("pos.typeOther")}</option>
             </select>
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="status">Status</Label>
+            <Label htmlFor="status">{t("pos.status")}</Label>
             <select
               id="status"
               name="status"
               defaultValue={defaults.status ?? "OPEN"}
               className="border-input h-9 rounded-md border bg-transparent px-3 text-sm"
             >
-              <option value="OPEN">Open</option>
-              <option value="WATCHING">Watching</option>
-              <option value="FILLED">Filled</option>
-              <option value="CLOSED">Closed</option>
+              <option value="OPEN">{t("pos.statusOpen")}</option>
+              <option value="WATCHING">{t("pos.statusWatching")}</option>
+              <option value="FILLED">{t("pos.statusFilled")}</option>
+              <option value="CLOSED">{t("pos.statusClosed")}</option>
             </select>
           </div>
         </div>
@@ -66,7 +68,7 @@ export function PositionForm({
 
       <section className="bg-card rounded-lg border p-5">
         <div className="mb-2 flex items-center justify-between">
-          <Label htmlFor="position-description">Description</Label>
+          <Label htmlFor="position-description">{t("pos.description")}</Label>
           <VoiceInput targetId="position-description" />
         </div>
         <Textarea id="position-description" name="description" rows={3} defaultValue={defaults.description ?? ""} />
@@ -74,7 +76,7 @@ export function PositionForm({
 
       <section className="bg-card rounded-lg border p-5">
         <div className="mb-2 flex items-center justify-between">
-          <Label htmlFor="position-criteria">Experience criteria</Label>
+          <Label htmlFor="position-criteria">{t("pos.experienceCriteria")}</Label>
           <VoiceInput targetId="position-criteria" />
         </div>
         <Textarea id="position-criteria" name="criteria" rows={3} defaultValue={defaults.criteria ?? ""} />
@@ -86,7 +88,7 @@ export function PositionForm({
           href={defaults.id ? `/positions/${defaults.id}` : "/positions"}
           className={buttonVariants({ variant: "outline" })}
         >
-          Cancel
+          {t("pos.cancel")}
         </Link>
       </div>
     </form>

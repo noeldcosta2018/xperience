@@ -1,9 +1,13 @@
 import type { Locale } from "./config";
+import { directoryDict } from "./dict/directory";
+import { peopleDict } from "./dict/people";
+import { orgsDict } from "./dict/orgs";
+import { positionsDict } from "./dict/positions";
+import { adminDict } from "./dict/admin";
 
-// Flat, typed dictionary. Keep keys stable; add new UI strings here as more
-// screens are translated. Values are plain strings (no interpolation engine —
-// use template helpers at the call site when a value is needed).
-export const DICTIONARIES = {
+// Shell / login / intelligence / hero strings. Area-specific strings live in
+// ./dict/* and are merged in below, so each screen area owns its own file.
+const BASE = {
   en: {
     "nav.directory": "Directory",
     "nav.intelligence": "Intelligence",
@@ -208,8 +212,29 @@ export const DICTIONARIES = {
   },
 } as const;
 
-export type MessageKey = keyof (typeof DICTIONARIES)["en"];
-export type Dictionary = Record<MessageKey, string>;
+// Merge the shell/base strings with each area dictionary. Later spreads win, so
+// area files must not reuse base keys.
+export const DICTIONARIES: Record<Locale, Record<string, string>> = {
+  en: {
+    ...BASE.en,
+    ...directoryDict.en,
+    ...peopleDict.en,
+    ...orgsDict.en,
+    ...positionsDict.en,
+    ...adminDict.en,
+  },
+  ar: {
+    ...BASE.ar,
+    ...directoryDict.ar,
+    ...peopleDict.ar,
+    ...orgsDict.ar,
+    ...positionsDict.ar,
+    ...adminDict.ar,
+  },
+};
+
+export type MessageKey = string;
+export type Dictionary = Record<string, string>;
 
 export function getDictionary(locale: Locale): Dictionary {
   return DICTIONARIES[locale];

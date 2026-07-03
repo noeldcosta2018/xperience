@@ -11,13 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { SuggestionsPanel } from "@/components/succession/SuggestionsPanel";
 import { Portrait } from "@/components/directory/Portrait";
 import { Search } from "lucide-react";
-
-const TYPE_LABEL: Record<string, string> = {
-  BOARD_SEAT: "Board seat",
-  LEADERSHIP: "Leadership",
-  ADVISORY: "Advisory",
-  OTHER: "Other",
-};
+import { getI18n } from "@/lib/i18n/server";
 
 export default async function PositionBoardPage({
   params,
@@ -28,12 +22,20 @@ export default async function PositionBoardPage({
 }) {
   const { id } = await params;
   const { q } = await searchParams;
-  const [position, statuses, ctx] = await Promise.all([
+  const [position, statuses, ctx, { t }] = await Promise.all([
     getPosition(id),
     listActiveMappingStatuses(),
     getSessionContext(),
+    getI18n(),
   ]);
   if (!position) notFound();
+
+  const TYPE_LABEL: Record<string, string> = {
+    BOARD_SEAT: t("pos.typeBoardSeat"),
+    LEADERSHIP: t("pos.typeLeadership"),
+    ADVISORY: t("pos.typeAdvisory"),
+    OTHER: t("pos.typeOther"),
+  };
 
   const canManage =
     ctx?.roleName === "SUPER_ADMIN" ||
@@ -72,7 +74,8 @@ export default async function PositionBoardPage({
           </p>
           {position.criteria && (
             <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
-              <span className="text-foreground/80 font-medium">Criteria:</span> {position.criteria}
+              <span className="text-foreground/80 font-medium">{t("pos.criteria")}</span>{" "}
+              {position.criteria}
             </p>
           )}
         </div>
@@ -81,7 +84,7 @@ export default async function PositionBoardPage({
             href={`/positions/${position.id}/edit`}
             className={buttonVariants({ variant: "outline", className: "rounded-full" })}
           >
-            Edit
+            {t("pos.edit")}
           </Link>
         )}
       </div>
@@ -134,7 +137,7 @@ export default async function PositionBoardPage({
                           name="statusId"
                           defaultValue={m.statusId}
                           className="border-input h-7 rounded-md border bg-transparent px-2 text-xs"
-                          aria-label="Change status"
+                          aria-label={t("pos.changeStatus")}
                         >
                           {statuses.map((s) => (
                             <option key={s.id} value={s.id}>
@@ -142,8 +145,8 @@ export default async function PositionBoardPage({
                             </option>
                           ))}
                         </select>
-                        <button type="submit" className="text-coral-ink ml-1 text-xs hover:underline">
-                          set
+                        <button type="submit" className="text-coral-ink ms-1 text-xs hover:underline">
+                          {t("pos.set")}
                         </button>
                       </form>
                       <form action={removeMapping.bind(null, m.id)}>
@@ -151,7 +154,7 @@ export default async function PositionBoardPage({
                           type="submit"
                           className="text-muted-foreground hover:text-destructive text-xs"
                         >
-                          remove
+                          {t("pos.remove")}
                         </button>
                       </form>
                     </div>
@@ -161,7 +164,7 @@ export default async function PositionBoardPage({
             })}
             {col.mappings.length === 0 && (
               <p className="text-muted-foreground/60 rounded-xl border border-dashed p-3 text-center text-xs">
-                No candidates
+                {t("pos.noCandidates")}
               </p>
             )}
           </div>
@@ -173,7 +176,7 @@ export default async function PositionBoardPage({
           {terminalColumns.map((col) => (
             <div key={col.status.id}>
               <span className="text-foreground/80 font-medium">{col.status.name}:</span>{" "}
-              {col.mappings.map((m) => m.person.fullName).join(", ") || "None"}
+              {col.mappings.map((m) => m.person.fullName).join(", ") || t("pos.none")}
             </div>
           ))}
         </div>
@@ -184,29 +187,29 @@ export default async function PositionBoardPage({
       {/* Map candidate from the directory */}
       {canManage && (
         <section className="bg-card rounded-xl border p-6">
-          <h2 className="mb-4 text-sm font-semibold tracking-wide">Map candidate from directory</h2>
+          <h2 className="mb-4 text-sm font-semibold tracking-wide">{t("pos.mapFromDirectory")}</h2>
           <form method="get" className="flex items-center gap-2">
             <div className="bg-ink-elevated relative flex-1 rounded-full border border-border">
               <Search
-                className="text-muted-foreground pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2"
+                className="text-muted-foreground pointer-events-none absolute top-1/2 start-4 h-4 w-4 -translate-y-1/2"
                 aria-hidden
               />
               <input
                 name="q"
                 defaultValue={query}
-                placeholder="Search people by name…"
+                placeholder={t("pos.searchPeoplePlaceholder")}
                 data-testid="candidate-search"
-                className="h-10 w-full rounded-full bg-transparent pr-4 pl-11 text-sm outline-none"
+                className="h-10 w-full rounded-full bg-transparent pe-4 ps-11 text-sm outline-none"
               />
             </div>
             <button type="submit" className={buttonVariants({ variant: "outline", className: "rounded-full" })}>
-              Search
+              {t("pos.search")}
             </button>
           </form>
           {query && (
             <ul className="mt-4 flex flex-col gap-2">
               {candidates.length === 0 && (
-                <li className="text-muted-foreground text-sm">No matches.</li>
+                <li className="text-muted-foreground text-sm">{t("pos.noMatches")}</li>
               )}
               {candidates.map((c) => (
                 <li
@@ -221,7 +224,7 @@ export default async function PositionBoardPage({
                     </span>
                   </div>
                   {mappedIds.has(c.id) ? (
-                    <Badge variant="secondary">Already mapped</Badge>
+                    <Badge variant="secondary">{t("pos.alreadyMapped")}</Badge>
                   ) : (
                     <form action={mapCandidate.bind(null, position.id, c.id)}>
                       <button
@@ -229,7 +232,7 @@ export default async function PositionBoardPage({
                         data-testid="map-candidate"
                         className={buttonVariants({ variant: "outline", size: "sm", className: "rounded-full" })}
                       >
-                        Map to position
+                        {t("pos.mapToPosition")}
                       </button>
                     </form>
                   )}

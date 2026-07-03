@@ -27,5 +27,5 @@ export function useI18n(): I18nValue {
 
 export function useT(): (key: MessageKey) => string {
   const { dict } = useI18n();
-  return (key) => dict[key];
+  return (key) => dict[key] ?? key;
 }

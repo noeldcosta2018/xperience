@@ -3,29 +3,31 @@ import { createMappingStatus, updateMappingStatus } from "@/lib/admin/statuses";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { getI18n } from "@/lib/i18n/server";
 
 export default async function AdminStatusesPage() {
+  const { t } = await getI18n();
   const statuses = await listMappingStatuses();
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Succession statuses</h1>
+      <h1 className="text-2xl font-semibold">{t("admin.statuses.title")}</h1>
       <p className="text-muted-foreground text-sm">
-        The mapping status stages (Shortlisted → Confirmed, with exits). Admin-managed, no code change.
+        {t("admin.statuses.intro")}
       </p>
 
       <form action={createMappingStatus} className="bg-card flex flex-wrap items-end gap-2 rounded-lg border p-4">
         <div className="grid gap-1.5">
-          <label className="text-xs font-medium" htmlFor="name">Name</label>
-          <Input id="name" name="name" required placeholder="Under Consideration" />
+          <label className="text-xs font-medium" htmlFor="name">{t("admin.statuses.name")}</label>
+          <Input id="name" name="name" required placeholder={t("admin.statuses.namePlaceholder")} />
         </div>
         <div className="grid gap-1.5">
-          <label className="text-xs font-medium" htmlFor="order">Order</label>
+          <label className="text-xs font-medium" htmlFor="order">{t("admin.statuses.order")}</label>
           <Input id="order" name="order" type="number" defaultValue={statuses.length + 1} className="w-20" />
         </div>
         <label className="flex items-center gap-1.5 text-sm">
-          <input type="checkbox" name="isTerminal" /> Terminal (exit)
+          <input type="checkbox" name="isTerminal" /> {t("admin.statuses.terminalExit")}
         </label>
-        <Button type="submit" data-testid="add-status">Add status</Button>
+        <Button type="submit" data-testid="add-status">{t("admin.statuses.add")}</Button>
       </form>
 
       <ul className="flex flex-col gap-2">
@@ -35,14 +37,14 @@ export default async function AdminStatusesPage() {
               <Input name="order" type="number" defaultValue={s.order} className="w-16" />
               <Input name="name" defaultValue={s.name} className="w-52" />
               <label className="flex items-center gap-1.5 text-xs">
-                <input type="checkbox" name="isTerminal" defaultChecked={s.isTerminal} /> Terminal
+                <input type="checkbox" name="isTerminal" defaultChecked={s.isTerminal} /> {t("admin.statuses.terminal")}
               </label>
               <label className="flex items-center gap-1.5 text-xs">
-                <input type="checkbox" name="isActive" defaultChecked={s.isActive} /> Active
+                <input type="checkbox" name="isActive" defaultChecked={s.isActive} /> {t("admin.statuses.active")}
               </label>
-              {s.isTerminal && <Badge variant="outline">exit</Badge>}
-              {!s.isActive && <Badge variant="secondary">retired</Badge>}
-              <Button type="submit" variant="outline" size="sm">Save</Button>
+              {s.isTerminal && <Badge variant="outline">{t("admin.statuses.exit")}</Badge>}
+              {!s.isActive && <Badge variant="secondary">{t("admin.statuses.retired")}</Badge>}
+              <Button type="submit" variant="outline" size="sm">{t("admin.statuses.save")}</Button>
             </form>
           </li>
         ))}

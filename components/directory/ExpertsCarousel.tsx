@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Briefcase, ChevronLeft, ChevronRight } from "lucide-react";
 import { Portrait } from "./Portrait";
+import { useT } from "@/components/i18n/I18nProvider";
 
 export type MarqueeExpert = {
   id: string;
@@ -19,6 +20,7 @@ export type MarqueeExpert = {
 // (3 on desktop, 2 on tablet, 1 on mobile) and auto-advances one page every few
 // seconds. Pauses on hover; auto-advance is disabled under prefers-reduced-motion.
 export function ExpertsCarousel({ experts }: { experts: MarqueeExpert[] }) {
+  const t = useT();
   const [perView, setPerView] = useState(3);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -65,30 +67,30 @@ export function ExpertsCarousel({ experts }: { experts: MarqueeExpert[] }) {
   const currentPage = Math.round(view / perView);
 
   return (
-    <section aria-label="Featured experts" aria-roledescription="carousel">
+    <section aria-label={t("dir.featuredExperts")} aria-roledescription="carousel">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className="bg-turquoise h-2 w-2" aria-hidden />
           <h2 className="text-muted-foreground text-xs font-medium tracking-[0.18em] uppercase">
-            Experts across the network
+            {t("dir.expertsAcrossNetwork")}
           </h2>
         </div>
         <div className="flex gap-1.5">
           <button
             type="button"
             onClick={() => go(-1)}
-            aria-label="Previous experts"
+            aria-label={t("dir.previousExperts")}
             className="border-border text-muted-foreground hover:text-foreground hover:border-border-strong flex h-8 w-8 items-center justify-center rounded-full border transition-colors focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:outline-none"
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="xp-flip-rtl h-4 w-4" />
           </button>
           <button
             type="button"
             onClick={() => go(1)}
-            aria-label="Next experts"
+            aria-label={t("dir.nextExperts")}
             className="border-border text-muted-foreground hover:text-foreground hover:border-border-strong flex h-8 w-8 items-center justify-center rounded-full border transition-colors focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:outline-none"
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="xp-flip-rtl h-4 w-4" />
           </button>
         </div>
       </div>
@@ -105,7 +107,7 @@ export function ExpertsCarousel({ experts }: { experts: MarqueeExpert[] }) {
           {experts.map((e) => (
             <li
               key={e.id}
-              className="shrink-0 px-2 first:pl-0 last:pr-0"
+              className="shrink-0 px-2 first:ps-0 last:pe-0"
               style={{ flex: `0 0 ${100 / perView}%` }}
             >
               <Link
@@ -138,14 +140,14 @@ export function ExpertsCarousel({ experts }: { experts: MarqueeExpert[] }) {
         </ul>
       </div>
 
-      <div className="mt-4 flex justify-center gap-1.5" role="tablist" aria-label="Expert pages">
+      <div className="mt-4 flex justify-center gap-1.5" role="tablist" aria-label={t("dir.expertPages")}>
         {Array.from({ length: pages }).map((_, p) => (
           <button
             key={p}
             type="button"
             role="tab"
             aria-selected={p === currentPage}
-            aria-label={`Page ${p + 1}`}
+            aria-label={`${t("dir.page")} ${p + 1}`}
             onClick={() => setIndex(Math.min(p * perView, maxIndex))}
             className={`h-1.5 rounded-full transition-all ${
               p === currentPage ? "bg-coral w-5" : "bg-border hover:bg-border-strong w-1.5"

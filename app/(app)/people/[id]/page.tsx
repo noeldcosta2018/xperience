@@ -33,6 +33,7 @@ import { InteractionForm } from "@/components/directory/InteractionForm";
 import { ProfileMediaEditor } from "@/components/directory/ProfileMediaEditor";
 import { ContactActions } from "@/components/directory/ContactActions";
 import { Mail, Phone, Link2 } from "lucide-react";
+import { getI18n } from "@/lib/i18n/server";
 
 function fmtDate(d: Date | null): string {
   return d ? new Date(d).toISOString().slice(0, 10) : "";
@@ -48,6 +49,7 @@ export default async function PersonProfilePage({
   if (!data) notFound();
   const { person, affiliations, interactions, tags, grants } = data;
 
+  const { t } = await getI18n();
   const ctx = await getSessionContext();
   const level = ctx
     ? resolveResourceLevel(
@@ -75,14 +77,16 @@ export default async function PersonProfilePage({
           data-testid="archived-banner"
           className="bg-muted text-muted-foreground flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4 text-sm"
         >
-          <span>Archived on {fmtDate(person.deletedAt)}. History is preserved.</span>
+          <span>
+            {t("people.archivedOn")} {fmtDate(person.deletedAt)}. {t("people.historyPreserved")}
+          </span>
           {canRemove && (
             <form action={restorePerson.bind(null, person.id)}>
               <button
                 type="submit"
                 className={buttonVariants({ variant: "outline", size: "sm", className: "rounded-full" })}
               >
-                Restore
+                {t("people.restore")}
               </button>
             </form>
           )}
@@ -108,7 +112,7 @@ export default async function PersonProfilePage({
               {person.fullName}
             </h1>
             <p className="text-muted-foreground mt-1.5 text-sm">
-              {person.locationType === "LOCAL" ? "Local" : "International"}
+              {person.locationType === "LOCAL" ? t("people.local") : t("people.international")}
               {person.country ? ` · ${person.country}` : ""}
               {person.region ? ` · ${person.region}` : ""}
             </p>
@@ -129,7 +133,7 @@ export default async function PersonProfilePage({
                 rel="noopener noreferrer"
                 className="text-turquoise-ink mt-3 inline-flex items-center gap-1.5 text-sm font-medium hover:underline"
               >
-                <Link2 className="h-4 w-4" aria-hidden /> LinkedIn profile
+                <Link2 className="h-4 w-4" aria-hidden /> {t("people.linkedinProfile")}
               </a>
             )}
           </div>
@@ -140,14 +144,14 @@ export default async function PersonProfilePage({
               href={`/people/${person.id}/edit`}
               className={buttonVariants({ variant: "outline", className: "rounded-full" })}
             >
-              Edit
+              {t("people.edit")}
             </Link>
             <form action={softDeletePerson.bind(null, person.id)}>
               <button
                 type="submit"
                 className={buttonVariants({ variant: "destructive", className: "rounded-full" })}
               >
-                Archive
+                {t("people.archive")}
               </button>
             </form>
           </div>
@@ -158,25 +162,25 @@ export default async function PersonProfilePage({
         {/* Left: the two separate timelines (never merged) */}
         <div className="flex flex-col gap-6 lg:col-span-2">
           <section data-testid="affiliation-history" className="bg-card rounded-xl border p-6">
-            <h2 className="xp-serif text-xl font-medium">Affiliation history</h2>
-            <p className="text-muted-foreground mt-1 mb-4 text-xs">Career roles over time.</p>
+            <h2 className="xp-serif text-xl font-medium">{t("people.affiliationHistory")}</h2>
+            <p className="text-muted-foreground mt-1 mb-4 text-xs">{t("people.careerRolesOverTime")}</p>
             {affiliations.length === 0 ? (
-              <p className="text-muted-foreground text-sm">No affiliations yet.</p>
+              <p className="text-muted-foreground text-sm">{t("people.noAffiliationsYet")}</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-muted-foreground border-border border-b text-left text-[11px] tracking-wider uppercase">
-                      <th className="py-2.5 pr-3 font-medium">Organization</th>
-                      <th className="hidden px-3 py-2.5 font-medium sm:table-cell">Role</th>
-                      <th className="px-3 py-2.5 font-medium">Period</th>
-                      <th className="py-2.5 pl-3 text-right font-medium">Status</th>
+                    <tr className="text-muted-foreground border-border border-b text-start text-[11px] tracking-wider uppercase">
+                      <th className="py-2.5 pe-3 font-medium">{t("people.colOrganization")}</th>
+                      <th className="hidden px-3 py-2.5 font-medium sm:table-cell">{t("people.colRole")}</th>
+                      <th className="px-3 py-2.5 font-medium">{t("people.colPeriod")}</th>
+                      <th className="py-2.5 ps-3 text-end font-medium">{t("people.colStatus")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {affiliations.map((a) => (
                       <tr key={a.id} className="border-border/60 border-b last:border-0">
-                        <td className="py-3 pr-3 align-middle">
+                        <td className="py-3 pe-3 align-middle">
                           <Link
                             href={`/organizations/${a.organizationId}`}
                             className="hover:text-coral-ink font-medium transition-colors"
@@ -189,14 +193,15 @@ export default async function PersonProfilePage({
                           {a.role}
                         </td>
                         <td className="text-muted-foreground px-3 py-3 align-middle whitespace-nowrap tabular-nums">
-                          {fmtDate(a.startDate)} to {a.endDate ? fmtDate(a.endDate) : "present"}
+                          {fmtDate(a.startDate)} {t("people.periodTo")}{" "}
+                          {a.endDate ? fmtDate(a.endDate) : t("people.present")}
                         </td>
-                        <td className="py-3 pl-3 text-right align-middle">
+                        <td className="py-3 ps-3 text-end align-middle">
                           <span className="inline-flex items-center gap-2">
                             {a.isCurrent ? (
-                              <Badge className="bg-coral text-white">Current</Badge>
+                              <Badge className="bg-coral text-white">{t("people.statusCurrent")}</Badge>
                             ) : (
-                              <Badge variant="secondary">Past</Badge>
+                              <Badge variant="secondary">{t("people.statusPast")}</Badge>
                             )}
                             {a.isCurrent && canEdit && !archived && (
                               <form action={closeAffiliation.bind(null, a.id)}>
@@ -204,7 +209,7 @@ export default async function PersonProfilePage({
                                   type="submit"
                                   className={buttonVariants({ variant: "outline", size: "sm", className: "rounded-full" })}
                                 >
-                                  Close
+                                  {t("people.close")}
                                 </button>
                               </form>
                             )}
@@ -218,7 +223,7 @@ export default async function PersonProfilePage({
             )}
             {canEdit && !archived && (
               <div className="border-border mt-5 border-t pt-5">
-                <h3 className="mb-3 text-sm font-medium">Add affiliation</h3>
+                <h3 className="mb-3 text-sm font-medium">{t("people.addAffiliation")}</h3>
                 <AffiliationForm
                   action={addAffiliation.bind(null, person.id)}
                   organizations={organizations}
@@ -228,27 +233,27 @@ export default async function PersonProfilePage({
           </section>
 
           <section data-testid="interaction-history" className="bg-card rounded-xl border p-6">
-            <h2 className="xp-serif text-xl font-medium">QF interaction history</h2>
+            <h2 className="xp-serif text-xl font-medium">{t("people.interactionHistory")}</h2>
             <p className="text-muted-foreground mt-1 mb-4 text-xs">
-              QF&apos;s own touchpoints, separate from career.
+              {t("people.touchpointsHelper")}
             </p>
             {interactions.length === 0 ? (
-              <p className="text-muted-foreground text-sm">No interactions yet.</p>
+              <p className="text-muted-foreground text-sm">{t("people.noInteractionsYet")}</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-muted-foreground border-border border-b text-left text-[11px] tracking-wider uppercase">
-                      <th className="py-2.5 pr-3 font-medium">Type</th>
-                      <th className="px-3 py-2.5 font-medium">Engagement</th>
-                      <th className="px-3 py-2.5 font-medium">Date</th>
-                      {canRemove && !archived && <th className="py-2.5 pl-3" />}
+                    <tr className="text-muted-foreground border-border border-b text-start text-[11px] tracking-wider uppercase">
+                      <th className="py-2.5 pe-3 font-medium">{t("people.colType")}</th>
+                      <th className="px-3 py-2.5 font-medium">{t("people.colEngagement")}</th>
+                      <th className="px-3 py-2.5 font-medium">{t("people.colDate")}</th>
+                      {canRemove && !archived && <th className="py-2.5 ps-3" />}
                     </tr>
                   </thead>
                   <tbody>
                     {interactions.map((i) => (
                       <tr key={i.id} className="border-border/60 border-b last:border-0">
-                        <td className="py-3 pr-3 align-middle">
+                        <td className="py-3 pe-3 align-middle">
                           <Badge variant="outline" className="border-turquoise/40 text-turquoise-ink">
                             {i.type}
                           </Badge>
@@ -258,13 +263,13 @@ export default async function PersonProfilePage({
                           {fmtDate(i.startDate)}
                         </td>
                         {canRemove && !archived && (
-                          <td className="py-3 pl-3 text-right align-middle">
+                          <td className="py-3 ps-3 text-end align-middle">
                             <form action={softDeleteInteraction.bind(null, i.id)}>
                               <button
                                 type="submit"
                                 className={buttonVariants({ variant: "outline", size: "sm", className: "rounded-full" })}
                               >
-                                Remove
+                                {t("people.remove")}
                               </button>
                             </form>
                           </td>
@@ -277,7 +282,7 @@ export default async function PersonProfilePage({
             )}
             {canInteract && !archived && (
               <div className="border-border mt-5 border-t pt-5">
-                <h3 className="mb-3 text-sm font-medium">Add interaction</h3>
+                <h3 className="mb-3 text-sm font-medium">{t("people.addInteraction")}</h3>
                 <InteractionForm
                   action={addInteraction}
                   subjectType="PERSON"
@@ -300,22 +305,22 @@ export default async function PersonProfilePage({
         <aside className="flex flex-col gap-6">
           <section className="bg-card rounded-xl border p-5 text-sm">
             <h2 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">
-              Contact
+              {t("people.contact")}
             </h2>
             <div className="flex flex-col gap-2.5">
               <p className="flex items-center gap-2.5">
                 <Mail className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
-                <span className="truncate">{person.primaryEmail ?? "Not set"}</span>
+                <span className="truncate">{person.primaryEmail ?? t("people.notSet")}</span>
               </p>
               <p className="flex items-center gap-2.5">
                 <Phone className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
-                {person.phone ?? "Not set"}
+                {person.phone ?? t("people.notSet")}
               </p>
             </div>
             {(person.primaryEmail || person.phone || person.linkedinUrl) && (
               <div className="border-border mt-4 border-t pt-4">
                 <h3 className="text-muted-foreground mb-2.5 text-[11px] font-semibold tracking-wider uppercase">
-                  Reach out
+                  {t("people.reachOut")}
                 </h3>
                 <ContactActions
                   email={person.primaryEmail}
@@ -329,7 +334,7 @@ export default async function PersonProfilePage({
           {canEdit && !archived && (
             <section className="bg-card rounded-xl border p-5">
               <h2 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">
-                Photo &amp; LinkedIn
+                {t("people.photoAndLinkedin")}
               </h2>
               <ProfileMediaEditor
                 personId={person.id}
@@ -343,7 +348,7 @@ export default async function PersonProfilePage({
           {person.bio && (
             <section className="bg-card rounded-xl border p-5 text-sm">
               <h2 className="text-muted-foreground mb-2 text-xs font-semibold tracking-wider uppercase">
-                Bio
+                {t("people.bio")}
               </h2>
               <p className="leading-relaxed whitespace-pre-wrap">{person.bio}</p>
             </section>
@@ -351,7 +356,7 @@ export default async function PersonProfilePage({
 
           <section className="bg-card rounded-xl border p-5">
             <h2 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">
-              Tags
+              {t("people.tags")}
             </h2>
             <TagManager
               subjectType="PERSON"
@@ -365,7 +370,7 @@ export default async function PersonProfilePage({
           {canGrant && (
             <section className="bg-card rounded-xl border p-5">
               <h2 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">
-                Access
+                {t("people.access")}
               </h2>
               <AccessManager
                 resourceType="PERSON"

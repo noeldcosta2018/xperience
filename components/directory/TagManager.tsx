@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { assignTag, unassignTag } from "@/lib/directory/tags";
+import { useT } from "@/components/i18n/I18nProvider";
 
 type Assigned = {
   id: string;
@@ -22,13 +23,14 @@ export function TagManager({
   options: { id: string; name: string; tags: { id: string; name: string }[] }[];
   canManage: boolean;
 }) {
+  const t = useT();
   const assignedTagIds = new Set(assigned.map((a) => a.tag.id));
 
   return (
     <div data-testid="tag-manager" className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-2">
         {assigned.length === 0 ? (
-          <span className="text-muted-foreground text-sm">No tags assigned.</span>
+          <span className="text-muted-foreground text-sm">{t("people.noTagsAssigned")}</span>
         ) : (
           assigned.map((a) => (
             <Badge key={a.id} data-testid="assigned-tag" variant="secondary" className="gap-1.5">
@@ -38,7 +40,7 @@ export function TagManager({
               {a.tag.name}
               {canManage && (
                 <form action={unassignTag.bind(null, a.id)} className="inline">
-                  <button type="submit" className="hover:text-destructive ml-1" aria-label="Remove tag">
+                  <button type="submit" className="hover:text-destructive ms-1" aria-label={t("people.removeTag")}>
                     ×
                   </button>
                 </form>
@@ -58,7 +60,7 @@ export function TagManager({
             required
             className="border-input h-9 rounded-md border bg-transparent px-3 text-sm"
           >
-            <option value="">Add a tag…</option>
+            <option value="">{t("people.addTagPlaceholder")}</option>
             {options.map((cat) => {
               const available = cat.tags.filter((t) => !assignedTagIds.has(t.id));
               if (available.length === 0) return null;
@@ -74,7 +76,7 @@ export function TagManager({
             })}
           </select>
           <Button type="submit" variant="outline" size="sm" data-testid="assign-tag">
-            Add
+            {t("people.add")}
           </Button>
         </form>
       )}

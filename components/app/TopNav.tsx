@@ -4,9 +4,11 @@ import { signOutAction } from "@/lib/auth/actions";
 import { canAccessAdmin } from "@/lib/access/can";
 import { ThemeControls } from "@/components/app/ThemeControls";
 import wordmark from "../../public/xperience-logo.png";
+import wordmarkInk from "../../public/xperience-logo-ink.png";
 
-// Xperience top navigation: centred wordmark on a near-black institutional
-// bar. Presentation only: routes, links and behaviour unchanged.
+// Xperience top navigation: centred wordmark on a themed institutional bar
+// (styled per theme via .xp-header). The bright logo is swapped for a dark-ink
+// lockup under Signal Light's white header. Presentation only.
 export function TopNav({
   entityName,
   email,
@@ -20,7 +22,7 @@ export function TopNav({
     "whitespace-nowrap text-nav-foreground/60 transition-colors duration-200 hover:text-nav-foreground";
 
   return (
-    <header className="bg-nav text-nav-foreground sticky top-0 z-40 border-b border-white/10">
+    <header className="xp-header bg-nav text-nav-foreground sticky top-0 z-40 border-b border-white/10">
       <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-6 py-4">
         {/* Left: primary navigation */}
         <nav className="no-scrollbar flex items-center gap-6 overflow-x-auto text-[13px]">
@@ -59,17 +61,24 @@ export function TopNav({
             alt="Xperience"
             priority
             sizes="140px"
-            className="h-6 w-auto sm:h-7"
+            className="xp-logo h-6 w-auto sm:h-7"
+          />
+          <Image
+            src={wordmarkInk}
+            alt="Xperience"
+            priority
+            sizes="140px"
+            className="xp-logo-ink h-6 w-auto sm:h-7"
           />
         </Link>
 
         {/* Right: identity + session */}
         <div className="flex items-center justify-end gap-3 text-xs">
-          <span className="text-turquoise hidden tracking-[0.12em] uppercase sm:inline">
+          <span className="text-turquoise-ink hidden tracking-[0.12em] uppercase sm:inline">
             {entityName}
           </span>
           <span className="text-nav-foreground/45 hidden md:inline">{email}</span>
-          <span className="rounded-full border border-white/20 px-2.5 py-0.5 text-nav-foreground/80">
+          <span className="rounded-full border border-[color:color-mix(in_oklab,var(--nav-foreground)_22%,transparent)] px-2.5 py-0.5 text-nav-foreground/80">
             {roleName}
           </span>
           <ThemeControls />

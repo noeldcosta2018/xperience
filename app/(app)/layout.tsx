@@ -16,6 +16,9 @@ export default async function AppLayout({
 
   return (
     <div className="flex min-h-screen flex-col">
+      {/* Per-theme atmospheric background (gradients, network field, glows).
+          Fixed behind all content; styled by [data-theme] in globals.css. */}
+      <div className="xp-bg" aria-hidden />
       <TopNav
         entityName={entity?.name ?? ""}
         email={ctx.email}

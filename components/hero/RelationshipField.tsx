@@ -7,7 +7,9 @@ import { FieldGraph } from "./FieldGraph";
 // radial hole that follows the pointer, revealing an illuminated graph beneath.
 // A restrained signal ring pulses at the cursor on hover.
 //
-// - Always the dark midnight environment (scoped `dark`), regardless of theme.
+// - Surface adapts per theme via --hero-* tokens and --ink (Classic/Signal-Dark/
+//   Cobalt stay dark; Signal Light hides the dark field for a pale watermark —
+//   see .xp-hero rules in globals.css).
 // - Layers are pointer-events:none; the content above (children) stays fully
 //   interactive, keyboard-accessible and unaffected by tracking.
 // - Touch / no-hover devices get a static layered reveal (no tracking).
@@ -48,24 +50,28 @@ export function RelationshipField({ children }: { children: React.ReactNode }) {
     <div
       ref={ref}
       data-active="false"
-      className="xp-field dark bg-ink relative overflow-hidden"
+      className="xp-field xp-hero bg-ink relative overflow-hidden"
     >
-      {/* Reveal layer (beneath) */}
-      <div className="pointer-events-none absolute inset-0">
-        <FieldGraph variant="reveal" />
+      {/* Dark relationship field — hidden under Signal Light for a pale
+          watermark (see .xp-hero rules). */}
+      <div className="xp-hero-field pointer-events-none absolute inset-0">
+        {/* Reveal layer (beneath) */}
+        <div className="absolute inset-0">
+          <FieldGraph variant="reveal" />
+        </div>
+
+        {/* Base layer (on top), masked by the cursor hole */}
+        <div className="xp-field-base xp-grid absolute inset-0 bg-ink">
+          <FieldGraph variant="base" />
+        </div>
+
+        {/* Scrims: guarantee text contrast over the field */}
+        <div className="from-ink via-ink/85 absolute inset-0 bg-gradient-to-r to-transparent" />
+        <div className="from-ink/90 absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t to-transparent" />
+
+        {/* Expanding signal ring at the cursor (hover only, motion-safe) */}
+        <span className="xp-signal-ring" aria-hidden />
       </div>
-
-      {/* Base layer (on top), masked by the cursor hole */}
-      <div className="xp-field-base xp-grid pointer-events-none absolute inset-0 bg-ink">
-        <FieldGraph variant="base" />
-      </div>
-
-      {/* Left scrim: guarantees text contrast over the field */}
-      <div className="from-ink via-ink/85 pointer-events-none absolute inset-0 bg-gradient-to-r to-transparent" />
-      <div className="from-ink/90 pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t to-transparent" />
-
-      {/* Expanding signal ring at the cursor (hover only, motion-safe) */}
-      <span className="xp-signal-ring" aria-hidden />
 
       {/* Content sits above everything and stays fully interactive */}
       <div className="relative z-10">{children}</div>

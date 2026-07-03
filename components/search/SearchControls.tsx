@@ -18,7 +18,7 @@ const ORG_TYPES: { value: string; label: string }[] = [
 // the whole pill is clickable/keyboard-focusable and form serialization is
 // unchanged.
 const chip =
-  "relative inline-flex cursor-pointer select-none items-center rounded-full border border-border bg-transparent px-3.5 py-1.5 text-sm text-muted-foreground transition-colors duration-200 hover:text-foreground has-[:checked]:border-coral/70 has-[:checked]:bg-coral/12 has-[:checked]:text-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring";
+  "xp-chip relative inline-flex cursor-pointer select-none items-center rounded-full border border-border bg-transparent px-3.5 py-1.5 text-sm text-muted-foreground transition-colors duration-200 hover:text-foreground has-[:checked]:border-coral/70 has-[:checked]:bg-coral/12 has-[:checked]:text-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring";
 
 const controlOverlay = "absolute inset-0 cursor-pointer appearance-none opacity-0 outline-none";
 
@@ -47,27 +47,27 @@ export function SearchControls({
             <div className="max-w-3xl">
               <div className="flex items-center gap-2.5">
                 <span className="bg-coral h-2 w-2" aria-hidden />
-                <span className="text-turquoise-ink text-xs font-medium tracking-[0.22em] uppercase">
+                <span className="text-[color:var(--hero-eyebrow)] text-xs font-medium tracking-[0.22em] uppercase">
                   Relationship Intelligence
                 </span>
               </div>
-              <h1 className="xp-serif mt-5 text-4xl leading-[1.06] font-medium tracking-tight text-balance text-[#f2f0ec] sm:text-5xl">
+              <h1 className="xp-hero-title mt-5 text-4xl leading-[1.06] font-medium text-balance text-[color:var(--hero-ink)] sm:text-5xl">
                 The people and organizations{" "}
-                <span className="bg-turquoise text-ink box-decoration-clone px-1.5">
+                <span className="bg-turquoise box-decoration-clone px-1.5 text-[#0c1f1a]">
                   Qatar Foundation
                 </span>{" "}
                 knows.
               </h1>
-              <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-[#f2f0ec]/70">
+              <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-[color:var(--hero-ink-muted)]">
                 Search talent and partners by expertise, region and QF
                 relationship, across one shared directory for every entity.
               </p>
 
               {/* Search bar with voice */}
               <div className="mt-8 flex max-w-2xl flex-col gap-3 sm:flex-row sm:items-center">
-                <div className="focus-within:border-coral/70 relative flex-1 rounded-full border border-white/15 bg-black/40 backdrop-blur-sm transition-colors">
+                <div className="xp-searchbar relative flex-1 rounded-full border backdrop-blur-sm transition-colors">
                   <Search
-                    className="pointer-events-none absolute top-1/2 left-5 h-5 w-5 -translate-y-1/2 text-[#f2f0ec]/50"
+                    className="pointer-events-none absolute top-1/2 left-5 h-5 w-5 -translate-y-1/2 text-[color:var(--hero-search-ph)]"
                     aria-hidden
                   />
                   <Input
@@ -76,7 +76,7 @@ export function SearchControls({
                     data-testid="search-input"
                     defaultValue={filters.q}
                     placeholder="Search people and organizations by name, expertise, region…"
-                    className="h-14 rounded-full border-0 bg-transparent pr-14 pl-14 text-base text-[#f2f0ec] shadow-none placeholder:text-[#f2f0ec]/45 focus-visible:ring-0"
+                    className="h-14 rounded-full border-0 bg-transparent pr-14 pl-14 text-base text-[color:var(--hero-search-ink)] shadow-none placeholder:text-[color:var(--hero-search-ph)] focus-visible:ring-0"
                   />
                   <div className="absolute top-1/2 right-3 -translate-y-1/2">
                     <VoiceInput targetId="directory-q" />
@@ -98,7 +98,7 @@ export function SearchControls({
       </div>
 
       {/* Scope: segmented control */}
-      <div className="bg-muted inline-flex w-fit rounded-full border border-border p-1">
+      <div className="xp-scope bg-muted inline-flex w-fit rounded-full border border-border p-1">
         {(["all", "people", "orgs"] as const).map((s) => (
           <label
             key={s}
@@ -117,7 +117,7 @@ export function SearchControls({
       </div>
 
       {/* Filter panel */}
-      <div className="bg-card rounded-xl border border-border p-6">
+      <div className="xp-filter-panel bg-card rounded-xl border border-border p-6">
         <div className="mb-5 flex items-center gap-2">
           <span className="bg-turquoise h-2.5 w-2.5" aria-hidden />
           <h2 className="text-sm font-medium tracking-wide">Refine results</h2>

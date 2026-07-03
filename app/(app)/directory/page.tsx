@@ -51,11 +51,11 @@ export default async function DirectoryPage({
                   key={p.id}
                   href={`/people/${p.id}`}
                   data-testid="result-person"
-                  className="group bg-card hover:border-coral/50 flex flex-col gap-3 rounded-xl border border-border p-5 transition-colors duration-200"
+                  className="xp-result-card group bg-card hover:border-coral/50 flex flex-col gap-3 rounded-xl border border-border p-5 transition-colors duration-200"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <Portrait name={p.fullName} gender={p.gender} id={p.id} className="h-11 w-11" />
+                      <Portrait name={p.fullName} gender={p.gender} id={p.id} className="xp-result-media h-11 w-11" />
                       <span className="text-[15px] leading-tight font-medium">
                         {p.honorific ? `${p.honorific} ` : ""}
                         {p.fullName}
@@ -90,11 +90,11 @@ export default async function DirectoryPage({
                 key={o.id}
                 href={`/organizations/${o.id}`}
                 data-testid="result-org"
-                className="group bg-card hover:border-turquoise/50 flex flex-col gap-3 rounded-xl border border-border p-5 transition-colors duration-200"
+                className="xp-result-card group bg-card hover:border-turquoise/50 flex flex-col gap-3 rounded-xl border border-border p-5 transition-colors duration-200"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <OrgMonogram name={o.name} className="h-11 w-11" />
+                    <OrgMonogram name={o.name} className="xp-result-media h-11 w-11" />
                     <span className="text-[15px] leading-tight font-medium">{o.name}</span>
                   </div>
                   <ArrowUpRight className="text-muted-foreground group-hover:text-turquoise-ink h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -112,7 +112,7 @@ export default async function DirectoryPage({
           {total === 0 && (
             <div
               data-testid="no-results"
-              className="border-border rounded-xl border border-dashed py-16 text-center"
+              className="xp-empty border-border rounded-xl border border-dashed py-16 text-center"
             >
               <p className="text-foreground font-medium">No matches</p>
               <p className="text-muted-foreground mt-1 text-sm">
@@ -124,7 +124,7 @@ export default async function DirectoryPage({
       )}
 
       {!active && (
-        <div className="border-border text-muted-foreground rounded-xl border border-dashed py-16 text-center text-sm">
+        <div className="xp-empty border-border text-muted-foreground rounded-xl border border-dashed py-16 text-center text-sm">
           Enter a search or pick filters to explore the directory.
         </div>
       )}

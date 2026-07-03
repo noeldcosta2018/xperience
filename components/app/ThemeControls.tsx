@@ -1,22 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Check, Moon, Palette, Sun } from "lucide-react";
+import { Check, Palette } from "lucide-react";
 import {
   THEMES,
   type ThemeId,
+  type ThemePreview,
   applyTheme,
   currentTheme,
-  isDarkTheme,
-  lastDarkTheme,
   subscribeTheme,
 } from "./theme";
 
-// Header theme controls: a sun/moon shortcut (Dawn <-> last dark theme) and an
-// Appearance popover with three preview cards. All three themes share one design
-// system; this only swaps the active [data-theme]. See docs/theme-plan.md.
+// Header Appearance control: a popover listing the four Xperience themes as
+// preview cards. Selecting one swaps the active [data-theme]; the choice
+// persists. See docs/xperience-theme-redesign.md.
 export function ThemeControls() {
-  const active = useSyncExternalStore(subscribeTheme, currentTheme, () => "obsidian" as ThemeId);
+  const active = useSyncExternalStore(subscribeTheme, currentTheme, () => "classic" as ThemeId);
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -36,41 +35,28 @@ export function ThemeControls() {
     };
   }, [open]);
 
-  const activeIsDark = isDarkTheme(active);
-  const iconBtn =
-    "text-nav-foreground/70 hover:text-nav-foreground inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 transition-colors hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40";
+  const activeLabel = THEMES.find((t) => t.id === active)?.label ?? "Theme";
 
   return (
-    <div ref={wrapRef} className="relative flex items-center gap-1.5">
-      {/* Quick shortcut: toggle between Dawn and the last dark theme */}
-      <button
-        type="button"
-        onClick={() => applyTheme(activeIsDark ? "dawn" : lastDarkTheme())}
-        aria-label={activeIsDark ? "Switch to light theme" : "Switch to dark theme"}
-        title={activeIsDark ? "Switch to light" : "Switch to dark"}
-        className={iconBtn}
-      >
-        {activeIsDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-      </button>
-
-      {/* Appearance menu */}
+    <div ref={wrapRef} className="relative flex items-center">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label="Appearance"
+        aria-label={`Appearance: ${activeLabel}`}
         aria-haspopup="menu"
         aria-expanded={open}
         title="Appearance"
-        className={iconBtn}
+        className="text-nav-foreground/70 hover:text-nav-foreground inline-flex h-8 items-center gap-1.5 rounded-full border border-[color:color-mix(in_oklab,var(--nav-foreground)_20%,transparent)] px-3 text-xs font-medium transition-colors hover:border-[color:color-mix(in_oklab,var(--nav-foreground)_38%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:color-mix(in_oklab,var(--nav-foreground)_40%,transparent)]"
       >
         <Palette className="h-3.5 w-3.5" />
+        <span className="hidden sm:inline">Theme</span>
       </button>
 
       {open && (
         <div
           role="menu"
           aria-label="Appearance"
-          className="bg-surface-raised border-border absolute top-full right-0 z-50 mt-2 w-64 rounded-xl border p-3 shadow-xl"
+          className="bg-surface-raised border-border absolute top-full right-0 z-50 mt-2 w-72 rounded-xl border p-3 shadow-2xl"
         >
           <p className="text-foreground-muted mb-2.5 px-1 text-[11px] font-semibold tracking-wider uppercase">
             Appearance
@@ -110,27 +96,31 @@ export function ThemeControls() {
   );
 }
 
-// Mini preview: background, a raised surface, a text line, a teal signal dot and
-// a coral action chip — the five colours that define each theme.
-function ThemeSwatch({ preview }: { preview: (typeof THEMES)[number]["preview"] }) {
+// Mini preview of each theme: background, an elevated surface card, a heading
+// line, a teal signal dot and the CTA chip — the marks that distinguish them.
+function ThemeSwatch({ preview }: { preview: ThemePreview }) {
   return (
     <span
-      className="relative flex h-10 w-12 shrink-0 items-end gap-1 overflow-hidden rounded-md border border-black/10 p-1.5"
+      className="relative flex h-11 w-14 shrink-0 overflow-hidden rounded-md border border-black/15"
       style={{ background: preview.bg }}
       aria-hidden
     >
       <span
-        className="absolute top-1.5 left-1.5 h-1.5 w-6 rounded-full"
-        style={{ background: preview.text, opacity: 0.85 }}
+        className="absolute top-1.5 right-1.5 bottom-1.5 left-6 rounded-[3px] border"
+        style={{ background: preview.surface, borderColor: preview.surfaceBorder }}
       />
       <span
-        className="absolute top-4 left-1.5 h-4 w-5 rounded-sm"
-        style={{ background: preview.surface }}
+        className="absolute top-2 left-2 h-1 w-2.5 rounded-full"
+        style={{ background: preview.text, opacity: 0.9 }}
       />
-      <span className="ml-auto flex items-center gap-1">
-        <span className="h-2 w-2 rounded-full" style={{ background: preview.teal }} />
-        <span className="h-2.5 w-3.5 rounded-[3px]" style={{ background: preview.coral }} />
-      </span>
+      <span
+        className="absolute top-4 left-2 h-1.5 w-1.5 rounded-full"
+        style={{ background: preview.teal }}
+      />
+      <span
+        className="absolute right-2 bottom-2 h-2 w-4 rounded-full"
+        style={{ background: preview.action }}
+      />
     </span>
   );
 }

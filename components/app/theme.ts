@@ -1,15 +1,18 @@
-// Shared theme model for the Xperience three-theme system. The theme lives on
-// <html data-theme="…"> (with .dark kept in sync for the two dark themes so the
-// shadcn `dark:` utilities stay correct). See docs/theme-plan.md.
+// Theme model for the Xperience four-theme system. Each theme is a distinct
+// presentation of the same app (see docs/xperience-theme-redesign.md). The theme
+// lives on <html data-theme="…">, with .dark kept in sync for the three dark
+// themes so the shadcn `dark:` utilities stay correct.
 
-export type ThemeId = "obsidian" | "dawn" | "midnight";
+export type ThemeId = "classic" | "signal-dark" | "signal-light" | "cobalt";
 
 export type ThemePreview = {
   bg: string;
   surface: string;
+  surfaceBorder: string;
   text: string;
   teal: string;
-  coral: string;
+  action: string; // CTA fill
+  actionInk: string; // CTA text
 };
 
 export const THEMES: {
@@ -20,61 +23,66 @@ export const THEMES: {
   preview: ThemePreview;
 }[] = [
   {
-    id: "obsidian",
-    label: "Obsidian",
+    id: "classic",
+    label: "Classic",
     dark: true,
-    blurb: "Immersive near-black",
-    preview: { bg: "#131315", surface: "#1c1c20", text: "#f2f0ec", teal: "#4fe3c1", coral: "#ff5a36" },
+    blurb: "The current directory",
+    preview: {
+      bg: "#131315", surface: "#1c1c20", surfaceBorder: "#2f2f34",
+      text: "#f2f0ec", teal: "#4fe3c1", action: "#ff5a36", actionInk: "#131315",
+    },
   },
   {
-    id: "dawn",
-    label: "Dawn",
+    id: "signal-dark",
+    label: "Signal Dark",
+    dark: true,
+    blurb: "Cinematic glass",
+    preview: {
+      bg: "#0b0c10", surface: "rgba(255,255,255,0.06)", surfaceBorder: "rgba(255,255,255,0.18)",
+      text: "#eef1f6", teal: "#45e0c4", action: "#ff5a36", actionInk: "#0b0c10",
+    },
+  },
+  {
+    id: "signal-light",
+    label: "Signal Light",
     dark: false,
-    blurb: "Quiet editorial light",
-    preview: { bg: "#f7f5f2", surface: "#ffffff", text: "#142033", teal: "#0c7d69", coral: "#ff5a36" },
+    blurb: "Editorial ivory",
+    preview: {
+      bg: "#eef2f8", surface: "#ffffff", surfaceBorder: "#e3e8f0",
+      text: "#0f2038", teal: "#0f9d8a", action: "#ff5a36", actionInk: "#ffffff",
+    },
   },
   {
-    id: "midnight",
-    label: "Midnight",
+    id: "cobalt",
+    label: "Cobalt Intelligence",
     dark: true,
-    blurb: "Cinematic cobalt",
-    preview: { bg: "#0a1020", surface: "#182238", text: "#eaf0fb", teal: "#5ce0cf", coral: "#ff5a36" },
+    blurb: "Saturated atmosphere",
+    preview: {
+      bg: "#12205a", surface: "#16265f", surfaceBorder: "#33436a",
+      text: "#eaf0fb", teal: "#5ce0cf", action: "#e6ecf8", actionInk: "#12205a",
+    },
   },
 ];
 
 const KEY = "xp-theme";
-const DARK_KEY = "xp-theme-dark";
 
 export function isDarkTheme(id: ThemeId): boolean {
-  return id !== "dawn";
+  return id !== "signal-light";
 }
 
 export function currentTheme(): ThemeId {
-  if (typeof document === "undefined") return "obsidian";
+  if (typeof document === "undefined") return "classic";
   const t = document.documentElement.getAttribute("data-theme");
-  return t === "dawn" || t === "midnight" ? t : "obsidian";
-}
-
-// The user's most recent dark theme, so the sun/moon shortcut can return to it
-// from Dawn. Defaults to Obsidian.
-export function lastDarkTheme(): ThemeId {
-  try {
-    const d = localStorage.getItem(DARK_KEY);
-    if (d === "obsidian" || d === "midnight") return d;
-  } catch {
-    /* storage unavailable */
-  }
-  return "obsidian";
+  return t === "signal-dark" || t === "signal-light" || t === "cobalt" ? t : "classic";
 }
 
 export function applyTheme(id: ThemeId): void {
   const el = document.documentElement;
   el.setAttribute("data-theme", id);
-  if (id === "dawn") el.classList.remove("dark");
-  else el.classList.add("dark");
+  if (isDarkTheme(id)) el.classList.add("dark");
+  else el.classList.remove("dark");
   try {
     localStorage.setItem(KEY, id);
-    if (isDarkTheme(id)) localStorage.setItem(DARK_KEY, id);
   } catch {
     /* storage unavailable — the choice still applies for the session */
   }

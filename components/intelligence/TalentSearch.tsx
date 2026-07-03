@@ -43,7 +43,6 @@ export function TalentSearch({ suggestions }: { suggestions: string[] }) {
   const [query, setQuery] = useState("");
   const [submitted, setSubmitted] = useState("");
   const [matches, setMatches] = useState<Match[] | null>(null);
-  const [live, setLive] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -65,9 +64,8 @@ export function TalentSearch({ suggestions }: { suggestions: string[] }) {
         body: JSON.stringify({ query: q }),
       });
       if (!res.ok) throw new Error(String(res.status));
-      const data = (await res.json()) as { matches: Match[]; live: boolean };
+      const data = (await res.json()) as { matches: Match[] };
       setMatches(data.matches);
-      setLive(data.live);
       if (data.matches.length) setSelectedId(data.matches[0].person.id);
     } catch {
       setError("The search could not complete. Please try again.");
@@ -111,23 +109,11 @@ export function TalentSearch({ suggestions }: { suggestions: string[] }) {
 
       {matches && !loading && (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-muted-foreground text-sm">
-              <span className="text-foreground font-semibold">{matches.length}</span>{" "}
-              {matches.length === 1 ? "match" : "matches"} for{" "}
-              <span className="text-foreground font-medium">“{submitted}”</span>
-            </p>
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
-                live
-                  ? "bg-coral/12 text-coral-ink"
-                  : "border-border text-muted-foreground border"
-              }`}
-            >
-              <Sparkles className="h-3.5 w-3.5" aria-hidden />
-              {live ? "Reasoning by Claude · live" : "Ranked locally"}
-            </span>
-          </div>
+          <p className="text-muted-foreground text-sm">
+            <span className="text-foreground font-semibold">{matches.length}</span>{" "}
+            {matches.length === 1 ? "match" : "matches"} for{" "}
+            <span className="text-foreground font-medium">“{submitted}”</span>
+          </p>
 
           {matches.length === 0 ? (
             <p className="border-border text-muted-foreground rounded-xl border border-dashed py-14 text-center text-sm">

@@ -160,8 +160,9 @@
   --sidebar-ring: var(--focus-ring);
 }
 
-/* ===== SIGNAL DARK (charcoal glass) ==================================== */
-[data-theme="signal-dark"] {
+/* ===== SIGNAL DARK + HORIZON DARK (charcoal / glass) =================== */
+[data-theme="signal-dark"],
+[data-theme="horizon-dark"] {
   color-scheme: dark;
 
   --background: #0b0c10;
@@ -209,8 +210,9 @@
   --hero-display-tracking: 0.005em;
 }
 
-/* ===== SIGNAL LIGHT (editorial ivory) ================================== */
-[data-theme="signal-light"] {
+/* ===== SIGNAL LIGHT + HORIZON LIGHT (editorial ivory) ================= */
+[data-theme="signal-light"],
+[data-theme="horizon-light"] {
   color-scheme: light;
 
   --background: #eef2f8;
@@ -512,31 +514,35 @@
   pointer-events: none;
 }
 
-/* Logo swap: bright by default, dark-ink under Signal Light's white header */
+/* Dark-ink logo under the white editorial header (Signal/Horizon Light) */
 .xp-logo-ink {
   display: none;
 }
-[data-theme="signal-light"] .xp-logo {
+[data-surface="editorial"] .xp-logo {
   display: none;
 }
-[data-theme="signal-light"] .xp-logo-ink {
+[data-surface="editorial"] .xp-logo-ink {
   display: block;
 }
 
-/* Condensed uppercase display sizing for the three redesign heroes */
+/* Condensed uppercase display heading for every redesign theme */
 [data-theme="signal-dark"] .xp-hero-title,
 [data-theme="signal-light"] .xp-hero-title,
-[data-theme="cobalt"] .xp-hero-title {
+[data-theme="cobalt"] .xp-hero-title,
+[data-theme="horizon-dark"] .xp-hero-title,
+[data-theme="horizon-light"] .xp-hero-title {
   font-weight: 800;
   font-size: clamp(2.6rem, 6.2vw, 4.6rem);
   line-height: 0.94;
 }
 
-/* ---- SIGNAL DARK: charcoal + glass ------------------------------------- */
-[data-theme="signal-dark"] body {
+/* =========================================================
+   SURFACE: GLASS  (Signal Dark, Horizon Dark)
+   ========================================================= */
+[data-surface="glass"] body {
   background-color: #0a0b0e;
 }
-[data-theme="signal-dark"] .xp-bg {
+[data-surface="glass"] .xp-bg {
   background:
     radial-gradient(38% 30% at 0% 55%, color-mix(in oklab, var(--accent-teal) 12%, transparent) 0%, transparent 70%),
     radial-gradient(42% 30% at 100% 62%, color-mix(in oklab, var(--accent-coral) 12%, transparent) 0%, transparent 70%),
@@ -544,11 +550,212 @@
     radial-gradient(120% 90% at 100% 0%, #2a1418 0%, transparent 38%),
     linear-gradient(180deg, #0e0f13 0%, #07080b 100%);
 }
-[data-theme="signal-dark"] .xp-header {
+[data-surface="glass"] .xp-header {
   background: color-mix(in oklab, #0c0e13 60%, transparent);
   backdrop-filter: blur(14px);
   border-bottom-color: rgba(255, 255, 255, 0.08);
 }
+[data-surface="glass"] .xp-searchbar {
+  box-shadow: 0 10px 44px -22px rgba(0, 0, 0, 0.85);
+}
+[data-surface="glass"] .xp-result-card,
+[data-surface="glass"] .xp-filter-panel {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(11px);
+  border-color: rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 18px 50px -30px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+[data-surface="glass"] .xp-result-card:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+  box-shadow: 0 28px 60px -26px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+[data-surface="glass"] .xp-empty {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+[data-surface="glass"] .xp-btn-primary:hover:not(:disabled) {
+  box-shadow: 0 0 26px -6px color-mix(in oklab, var(--accent-coral) 70%, transparent);
+}
+
+/* =========================================================
+   SURFACE: EDITORIAL  (Signal Light, Horizon Light)
+   ========================================================= */
+[data-surface="editorial"] body {
+  background-color: #eef2f8;
+}
+[data-surface="editorial"] .xp-bg {
+  background:
+    radial-gradient(30% 24% at 6% 34%, color-mix(in oklab, var(--accent-teal) 10%, transparent), transparent 70%),
+    radial-gradient(30% 24% at 96% 60%, color-mix(in oklab, var(--accent-coral) 8%, transparent), transparent 70%),
+    radial-gradient(100% 60% at 50% 0%, #ffffff 0%, transparent 50%),
+    linear-gradient(180deg, #f2f5fa 0%, #e8edf6 100%);
+}
+[data-surface="editorial"] .xp-header {
+  background: #ffffff;
+  border-bottom-color: transparent;
+  box-shadow: 0 1px 0 rgba(15, 32, 56, 0.06), 0 10px 26px -22px rgba(15, 32, 56, 0.35);
+}
+[data-surface="editorial"] .xp-result-card {
+  background: #ffffff;
+  border-color: transparent;
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(15, 32, 56, 0.06), 0 14px 34px -18px rgba(15, 32, 56, 0.22);
+}
+[data-surface="editorial"] .xp-result-card::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  z-index: -1;
+  border-radius: 22px;
+  background: radial-gradient(60% 70% at 22% 0%, color-mix(in oklab, var(--accent-teal) 20%, transparent), transparent 70%),
+    radial-gradient(60% 70% at 100% 100%, color-mix(in oklab, var(--accent-coral) 14%, transparent), transparent 70%);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+[data-surface="editorial"] .xp-result-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 2px 4px rgba(15, 32, 56, 0.08), 0 24px 46px -18px rgba(15, 32, 56, 0.3);
+}
+[data-surface="editorial"] .xp-result-card:hover::after {
+  opacity: 1;
+}
+[data-surface="editorial"] .xp-filter-panel {
+  background: #ffffff;
+  border-color: transparent;
+  border-radius: 18px;
+  padding: 1.75rem;
+  box-shadow: 0 1px 2px rgba(15, 32, 56, 0.05), 0 16px 40px -24px rgba(15, 32, 56, 0.18);
+}
+[data-surface="editorial"] .xp-empty {
+  background: #ffffff;
+  border-style: solid;
+  border-color: transparent;
+  box-shadow: 0 14px 34px -22px rgba(15, 32, 56, 0.18);
+}
+
+/* =========================================================
+   SURFACE: COBALT  (Cobalt Intelligence)
+   ========================================================= */
+[data-surface="cobalt"] body {
+  background-color: #0f1c50;
+}
+[data-surface="cobalt"] .xp-bg {
+  background:
+    radial-gradient(36% 26% at 4% 40%, color-mix(in oklab, var(--accent-teal) 14%, transparent), transparent 70%),
+    radial-gradient(40% 28% at 98% 58%, color-mix(in oklab, var(--accent-coral) 12%, transparent), transparent 70%),
+    radial-gradient(100% 60% at 50% 0%, #1c2c74 0%, transparent 55%),
+    linear-gradient(180deg, #12205a 0%, #0c1848 100%);
+}
+[data-surface="cobalt"] .xp-header {
+  background: #17285f;
+  border-bottom-color: #33436a;
+}
+[data-surface="cobalt"] .xp-result-card,
+[data-surface="cobalt"] .xp-filter-panel {
+  background: #16265f;
+  border-color: #2b3a6a;
+  border-radius: 18px;
+  box-shadow: 0 20px 50px -28px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+[data-surface="cobalt"] .xp-result-card:hover {
+  background: #1b2e70;
+  border-color: #3a4c82;
+  transform: translateY(-2px);
+}
+[data-surface="cobalt"] .xp-result-media {
+  border-radius: 14px;
+  background: #10205a;
+  box-shadow: inset 0 0 0 1px rgba(92, 224, 207, 0.28), 0 0 18px -6px rgba(92, 224, 207, 0.4);
+}
+[data-surface="cobalt"] .xp-empty {
+  background: #16265f;
+  border-color: #2b3a6a;
+}
+/* Cobalt inverts the CTA: pale pill instead of coral fill */
+[data-surface="cobalt"] .xp-btn-primary {
+  background-image: none;
+  background-color: #e6ecf8;
+  color: #12205a;
+}
+[data-surface="cobalt"] .xp-btn-primary:hover:not(:disabled) {
+  background-color: #ffffff;
+  filter: none;
+}
+
+/* ---- Scope tabs: underlined (glass/editorial) vs pale-pill (cobalt) ---- */
+[data-surface="glass"] .xp-scope,
+[data-surface="editorial"] .xp-scope {
+  background: transparent;
+  border-color: transparent;
+  border-radius: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 0;
+  gap: 0.25rem;
+}
+[data-surface="glass"] .xp-scope label,
+[data-surface="editorial"] .xp-scope label {
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+[data-surface="glass"] .xp-scope label:has(:checked),
+[data-surface="editorial"] .xp-scope label:has(:checked) {
+  background: transparent;
+  color: var(--accent-coral);
+  border-bottom-color: var(--accent-coral);
+}
+[data-surface="cobalt"] .xp-scope {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: #33436a;
+}
+[data-surface="cobalt"] .xp-scope label:has(:checked) {
+  background: #e6ecf8;
+  color: #12205a;
+}
+
+/* ---- Chips: glass / soft-fill (editorial) / tile (cobalt) ------------- */
+[data-surface="glass"] .xp-chip {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+[data-surface="glass"] .xp-chip:has(:checked) {
+  background: color-mix(in oklab, var(--accent-teal) 16%, transparent);
+  border-color: color-mix(in oklab, var(--accent-teal) 60%, transparent);
+  color: var(--foreground);
+}
+[data-surface="editorial"] .xp-chip {
+  background: #eef2f8;
+  border-color: transparent;
+  color: #51607a;
+}
+[data-surface="editorial"] .xp-chip:hover {
+  color: #0f2038;
+}
+[data-surface="editorial"] .xp-chip:has(:checked) {
+  background: color-mix(in oklab, var(--accent-coral) 14%, #ffffff);
+  border-color: color-mix(in oklab, var(--accent-coral) 55%, transparent);
+  color: #0f2038;
+}
+[data-surface="cobalt"] .xp-chip {
+  background: #18295f;
+  border-color: #33436a;
+  color: #aebbda;
+}
+[data-surface="cobalt"] .xp-chip:hover {
+  color: #eaf0fb;
+}
+[data-surface="cobalt"] .xp-chip:has(:checked) {
+  background: #1b2e70;
+  border-color: color-mix(in oklab, var(--accent-teal) 60%, transparent);
+  color: #eaf0fb;
+  box-shadow: 0 0 14px -4px color-mix(in oklab, var(--accent-teal) 60%, transparent);
+}
+
+/* =========================================================
+   HEROES (per theme — this is where the themes diverge most)
+   ========================================================= */
+/* Signal Dark: network field + teal/coral glow */
 [data-theme="signal-dark"] .xp-hero::before {
   content: "";
   position: absolute;
@@ -559,46 +766,7 @@
     radial-gradient(40% 55% at 0% 62%, color-mix(in oklab, var(--accent-teal) 20%, transparent), transparent 70%),
     radial-gradient(46% 58% at 100% 66%, color-mix(in oklab, var(--accent-coral) 18%, transparent), transparent 70%);
 }
-[data-theme="signal-dark"] .xp-searchbar {
-  box-shadow: 0 10px 44px -22px rgba(0, 0, 0, 0.85);
-}
-[data-theme="signal-dark"] .xp-result-card,
-[data-theme="signal-dark"] .xp-filter-panel {
-  background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(11px);
-  border-color: rgba(255, 255, 255, 0.1);
-  border-radius: 16px;
-  box-shadow: 0 18px 50px -30px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-[data-theme="signal-dark"] .xp-result-card:hover {
-  border-color: rgba(255, 255, 255, 0.2);
-  transform: translateY(-2px);
-  box-shadow: 0 28px 60px -26px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-}
-[data-theme="signal-dark"] .xp-empty {
-  background: rgba(255, 255, 255, 0.03);
-  border-color: rgba(255, 255, 255, 0.12);
-}
-[data-theme="signal-dark"] .xp-btn-primary:hover:not(:disabled) {
-  box-shadow: 0 0 26px -6px color-mix(in oklab, var(--accent-coral) 70%, transparent);
-}
-
-/* ---- SIGNAL LIGHT: ivory + white cards --------------------------------- */
-[data-theme="signal-light"] body {
-  background-color: #eef2f8;
-}
-[data-theme="signal-light"] .xp-bg {
-  background:
-    radial-gradient(30% 24% at 6% 34%, color-mix(in oklab, var(--accent-teal) 10%, transparent), transparent 70%),
-    radial-gradient(30% 24% at 96% 60%, color-mix(in oklab, var(--accent-coral) 8%, transparent), transparent 70%),
-    radial-gradient(100% 60% at 50% 0%, #ffffff 0%, transparent 50%),
-    linear-gradient(180deg, #f2f5fa 0%, #e8edf6 100%);
-}
-[data-theme="signal-light"] .xp-header {
-  background: #ffffff;
-  border-bottom-color: transparent;
-  box-shadow: 0 1px 0 rgba(15, 32, 56, 0.06), 0 10px 26px -22px rgba(15, 32, 56, 0.35);
-}
+/* Signal Light: no dark field, pale watermark */
 [data-theme="signal-light"] .xp-hero-field {
   display: none;
 }
@@ -620,59 +788,7 @@
   background-size: auto, auto, 26px 26px;
   opacity: 0.85;
 }
-[data-theme="signal-light"] .xp-result-card {
-  background: #ffffff;
-  border-color: transparent;
-  border-radius: 18px;
-  box-shadow: 0 1px 2px rgba(15, 32, 56, 0.06), 0 14px 34px -18px rgba(15, 32, 56, 0.22);
-}
-[data-theme="signal-light"] .xp-result-card::after {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  z-index: -1;
-  border-radius: 22px;
-  background: radial-gradient(60% 70% at 22% 0%, color-mix(in oklab, var(--accent-teal) 20%, transparent), transparent 70%),
-    radial-gradient(60% 70% at 100% 100%, color-mix(in oklab, var(--accent-coral) 14%, transparent), transparent 70%);
-  opacity: 0;
-  transition: opacity 200ms ease;
-}
-[data-theme="signal-light"] .xp-result-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 2px 4px rgba(15, 32, 56, 0.08), 0 24px 46px -18px rgba(15, 32, 56, 0.3);
-}
-[data-theme="signal-light"] .xp-result-card:hover::after {
-  opacity: 1;
-}
-[data-theme="signal-light"] .xp-filter-panel {
-  background: #ffffff;
-  border-color: transparent;
-  border-radius: 18px;
-  padding: 1.75rem;
-  box-shadow: 0 1px 2px rgba(15, 32, 56, 0.05), 0 16px 40px -24px rgba(15, 32, 56, 0.18);
-}
-[data-theme="signal-light"] .xp-empty {
-  background: #ffffff;
-  border-style: solid;
-  border-color: transparent;
-  box-shadow: 0 14px 34px -22px rgba(15, 32, 56, 0.18);
-}
-
-/* ---- COBALT: saturated blue + raised tiles ----------------------------- */
-[data-theme="cobalt"] body {
-  background-color: #0f1c50;
-}
-[data-theme="cobalt"] .xp-bg {
-  background:
-    radial-gradient(36% 26% at 4% 40%, color-mix(in oklab, var(--accent-teal) 14%, transparent), transparent 70%),
-    radial-gradient(40% 28% at 98% 58%, color-mix(in oklab, var(--accent-coral) 12%, transparent), transparent 70%),
-    radial-gradient(100% 60% at 50% 0%, #1c2c74 0%, transparent 55%),
-    linear-gradient(180deg, #12205a 0%, #0c1848 100%);
-}
-[data-theme="cobalt"] .xp-header {
-  background: #17285f;
-  border-bottom-color: #33436a;
-}
+/* Cobalt: saturated gradient + warm horizon glow */
 [data-theme="cobalt"] .xp-hero {
   background:
     radial-gradient(90% 70% at 50% -10%, #23327a 0%, transparent 60%),
@@ -688,111 +804,44 @@
     radial-gradient(60% 30% at 50% 6%, color-mix(in oklab, #ff8a4a 20%, transparent), transparent 70%),
     radial-gradient(40% 40% at 92% 60%, color-mix(in oklab, var(--accent-teal) 16%, transparent), transparent 70%);
 }
-[data-theme="cobalt"] .xp-result-card,
-[data-theme="cobalt"] .xp-filter-panel {
-  background: #16265f;
-  border-color: #2b3a6a;
-  border-radius: 18px;
-  box-shadow: 0 20px 50px -28px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+/* Horizon Dark: campus photo, darkened, dim network overlay */
+[data-theme="horizon-dark"] .xp-hero {
+  background:
+    linear-gradient(180deg, rgba(10, 11, 14, 0.5) 0%, rgba(10, 11, 14, 0.35) 45%, rgba(10, 11, 14, 0.92) 100%),
+    linear-gradient(90deg, rgba(10, 11, 14, 0.78) 0%, rgba(10, 11, 14, 0.2) 58%, transparent 100%),
+    url("/hero-campus.jpg");
+  background-size: cover;
+  background-position: center 42%;
 }
-[data-theme="cobalt"] .xp-result-card:hover {
-  background: #1b2e70;
-  border-color: #3a4c82;
-  transform: translateY(-2px);
+/* Horizon Light: campus photo washed to ivory, dim network overlay */
+[data-theme="horizon-light"] .xp-hero {
+  background:
+    linear-gradient(180deg, rgba(238, 242, 248, 0.62) 0%, rgba(238, 242, 248, 0.5) 45%, rgba(238, 242, 248, 0.96) 100%),
+    linear-gradient(90deg, rgba(248, 250, 253, 0.85) 0%, rgba(248, 250, 253, 0.55) 58%, rgba(248, 250, 253, 0.3) 100%),
+    url("/hero-campus.jpg");
+  background-size: cover;
+  background-position: center 42%;
 }
-[data-theme="cobalt"] .xp-result-media {
-  border-radius: 14px;
-  background: #10205a;
-  box-shadow: inset 0 0 0 1px rgba(92, 224, 207, 0.28), 0 0 18px -6px rgba(92, 224, 207, 0.4);
+/* Photo heroes: drop reveal + ink scrims; keep the dim base graph as overlay */
+[data-theme="horizon-dark"] .xp-hero-reveal,
+[data-theme="horizon-dark"] .xp-hero-scrim,
+[data-theme="horizon-light"] .xp-hero-reveal,
+[data-theme="horizon-light"] .xp-hero-scrim {
+  display: none;
 }
-[data-theme="cobalt"] .xp-empty {
-  background: #16265f;
-  border-color: #2b3a6a;
-}
-/* Cobalt inverts the CTA: pale pill instead of coral fill */
-[data-theme="cobalt"] .xp-btn-primary {
-  background-image: none;
-  background-color: #e6ecf8;
-  color: #12205a;
-}
-[data-theme="cobalt"] .xp-btn-primary:hover:not(:disabled) {
-  background-color: #ffffff;
-  filter: none;
-}
-
-/* ---- Scope tabs: underlined (signal) vs pale-pill (cobalt) ------------- */
-[data-theme="signal-dark"] .xp-scope,
-[data-theme="signal-light"] .xp-scope {
+[data-theme="horizon-dark"] .xp-field-base,
+[data-theme="horizon-light"] .xp-field-base {
   background: transparent;
-  border-color: transparent;
-  border-radius: 0;
-  border-bottom: 1px solid var(--border);
-  padding: 0;
-  gap: 0.25rem;
-}
-[data-theme="signal-dark"] .xp-scope label,
-[data-theme="signal-light"] .xp-scope label {
-  border-radius: 0;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-}
-[data-theme="signal-dark"] .xp-scope label:has(:checked),
-[data-theme="signal-light"] .xp-scope label:has(:checked) {
-  background: transparent;
-  color: var(--accent-coral);
-  border-bottom-color: var(--accent-coral);
-}
-[data-theme="cobalt"] .xp-scope {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: #33436a;
-}
-[data-theme="cobalt"] .xp-scope label:has(:checked) {
-  background: #e6ecf8;
-  color: #12205a;
-}
-
-/* ---- Chips: glass (signal-dark) / soft-fill (light) / tile (cobalt) ---- */
-[data-theme="signal-dark"] .xp-chip {
-  border-color: rgba(255, 255, 255, 0.16);
-}
-[data-theme="signal-dark"] .xp-chip:has(:checked) {
-  background: color-mix(in oklab, var(--accent-teal) 16%, transparent);
-  border-color: color-mix(in oklab, var(--accent-teal) 60%, transparent);
-  color: var(--foreground);
-}
-[data-theme="signal-light"] .xp-chip {
-  background: #eef2f8;
-  border-color: transparent;
-  color: #51607a;
-}
-[data-theme="signal-light"] .xp-chip:hover {
-  color: #0f2038;
-}
-[data-theme="signal-light"] .xp-chip:has(:checked) {
-  background: color-mix(in oklab, var(--accent-coral) 14%, #ffffff);
-  border-color: color-mix(in oklab, var(--accent-coral) 55%, transparent);
-  color: #0f2038;
-}
-[data-theme="cobalt"] .xp-chip {
-  background: #18295f;
-  border-color: #33436a;
-  color: #aebbda;
-}
-[data-theme="cobalt"] .xp-chip:hover {
-  color: #eaf0fb;
-}
-[data-theme="cobalt"] .xp-chip:has(:checked) {
-  background: #1b2e70;
-  border-color: color-mix(in oklab, var(--accent-teal) 60%, transparent);
-  color: #eaf0fb;
-  box-shadow: 0 0 14px -4px color-mix(in oklab, var(--accent-teal) 60%, transparent);
+  -webkit-mask: none;
+  mask: none;
+  opacity: 0.5;
 }
 
 /* Redesign motion honours reduced-motion (no lift) */
 @media (prefers-reduced-motion: reduce) {
-  [data-theme="signal-dark"] .xp-result-card:hover,
-  [data-theme="signal-light"] .xp-result-card:hover,
-  [data-theme="cobalt"] .xp-result-card:hover {
+  [data-surface="glass"] .xp-result-card:hover,
+  [data-surface="editorial"] .xp-result-card:hover,
+  [data-surface="cobalt"] .xp-result-card:hover {
     transform: none;
   }
 }

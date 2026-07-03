@@ -56,7 +56,7 @@ export function RelationshipField({ children }: { children: React.ReactNode }) {
           watermark (see .xp-hero rules). */}
       <div className="xp-hero-field pointer-events-none absolute inset-0">
         {/* Reveal layer (beneath) */}
-        <div className="absolute inset-0">
+        <div className="xp-hero-reveal absolute inset-0">
           <FieldGraph variant="reveal" />
         </div>
 
@@ -66,8 +66,8 @@ export function RelationshipField({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* Scrims: guarantee text contrast over the field */}
-        <div className="from-ink via-ink/85 absolute inset-0 bg-gradient-to-r to-transparent" />
-        <div className="from-ink/90 absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t to-transparent" />
+        <div className="xp-hero-scrim from-ink via-ink/85 absolute inset-0 bg-gradient-to-r to-transparent" />
+        <div className="xp-hero-scrim from-ink/90 absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t to-transparent" />
 
         {/* Expanding signal ring at the cursor (hover only, motion-safe) */}
         <span className="xp-signal-ring" aria-hidden />

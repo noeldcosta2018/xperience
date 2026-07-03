@@ -233,6 +233,25 @@ filter styling, button styling, spacing rhythm or surface hierarchy is reused.
    Directory (header, hero/search, filters, chips, cards, buttons, empty state),
    review, then extend the theme surfaces to profile/positions/admin.
 
+## Addendum — two photographic themes (Stitch refs 1 & 2, faithful)
+
+Two more themes recreate Stitch references `_1` and `_2` literally, with a real
+campus photograph (Pexels, dusk city aerial → `public/hero-campus.jpg`):
+
+- **Horizon Dark** — the campus photo full-bleed, darkened by a scrim, giant
+  white uppercase heading with the teal highlight, a dim network graph overlaid,
+  glass search + coral CTA. Reuses the **glass** surface (cards / filters / chips)
+  and the translucent header, so below the hero it matches Signal Dark.
+- **Horizon Light** — the same photo washed to bright ivory, deep-navy uppercase
+  heading, white search pill + coral CTA, white header with the dark-ink logo.
+  Reuses the **editorial** surface, matching Signal Light below the hero.
+
+Mechanics: a `data-surface` attribute (`classic | glass | editorial | cobalt`)
+is set alongside `data-theme`, so the card/filter/chip/scope/button surfaces are
+shared between each network-field theme and its photo-hero twin; only the hero
+differs (per `data-theme`). Six themes total; the Appearance menu shows a photo
+thumbnail for the two Horizon themes. Selection persists; no flash.
+
 ### Hero token note
 
 The hero's previously hard-coded colours (`#f2f0ec`, `black/40`, `white/15`) are

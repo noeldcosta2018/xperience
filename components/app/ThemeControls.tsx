@@ -101,8 +101,12 @@ export function ThemeControls() {
 function ThemeSwatch({ preview }: { preview: ThemePreview }) {
   return (
     <span
-      className="relative flex h-11 w-14 shrink-0 overflow-hidden rounded-md border border-black/15"
-      style={{ background: preview.bg }}
+      className="relative flex h-11 w-14 shrink-0 overflow-hidden rounded-md border border-black/15 bg-cover bg-center"
+      style={
+        preview.image
+          ? { backgroundImage: `url(${preview.image})` }
+          : { background: preview.bg }
+      }
       aria-hidden
     >
       <span

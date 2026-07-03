@@ -41,13 +41,12 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">
-        {/* Resolve + apply the theme before paint (data-theme + .dark) to avoid a
-            flash. Four themes; Signal Light is the only light one. First visit
-            follows the OS preference (Classic dark / Signal Light). Legacy values
-            migrate. */}
+        {/* Resolve + apply the theme before paint (data-theme + data-surface +
+            .dark) to avoid a flash. First visit follows the OS preference
+            (Classic dark / Signal Light). Legacy values migrate. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var s=localStorage.getItem('xp-theme');var m={light:'signal-light',dawn:'signal-light',dark:'classic',obsidian:'classic',midnight:'cobalt'};if(m[s])s=m[s];var ok=s==='classic'||s==='signal-dark'||s==='signal-light'||s==='cobalt';var t=ok?s:((window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'signal-light':'classic');var el=document.documentElement;el.setAttribute('data-theme',t);if(t==='signal-light'){el.classList.remove('dark')}else{el.classList.add('dark')}}catch(e){document.documentElement.setAttribute('data-theme','classic');document.documentElement.classList.add('dark')}})();`,
+            __html: `(function(){try{var s=localStorage.getItem('xp-theme');var m={light:'signal-light',dawn:'signal-light',dark:'classic',obsidian:'classic',midnight:'cobalt'};if(m[s])s=m[s];var surf={classic:'classic','signal-dark':'glass','signal-light':'editorial',cobalt:'cobalt','horizon-dark':'glass','horizon-light':'editorial'};var t=surf[s]?s:((window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'signal-light':'classic');var light=(t==='signal-light'||t==='horizon-light');var el=document.documentElement;el.setAttribute('data-theme',t);el.setAttribute('data-surface',surf[t]);if(light){el.classList.remove('dark')}else{el.classList.add('dark')}}catch(e){var el=document.documentElement;el.setAttribute('data-theme','classic');el.setAttribute('data-surface','classic');el.classList.add('dark')}})();`,
           }}
         />
         {children}

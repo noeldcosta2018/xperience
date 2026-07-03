@@ -1,0 +1,10 @@
+import { readFileSync } from "node:fs";
+import pg from "pg";
+process.loadEnvFile();
+const file = process.argv[2];
+const sql = readFileSync(file, "utf8");
+const client = new pg.Client({ connectionString: process.env.DIRECT_URL || process.env.DATABASE_URL });
+await client.connect();
+await client.query(sql);
+await client.end();
+console.log("applied:", file);

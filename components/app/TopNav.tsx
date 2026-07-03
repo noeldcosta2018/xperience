@@ -27,6 +27,7 @@ export async function TopNav({
   const links = [
     { href: "/directory", label: t("nav.directory") },
     { href: "/intelligence", label: t("nav.intelligence") },
+    { href: "/tasks", label: t("nav.tasks") },
     { href: "/people", label: t("nav.people") },
     { href: "/organizations", label: t("nav.organizations") },
     { href: "/positions", label: t("nav.positions") },

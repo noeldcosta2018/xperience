@@ -335,6 +335,39 @@ model MappingStatus {
 }
 
 // ===========================================================================
+// TASKS (R2 Collaboration: Engage / Coordinate / Search, with a review step)
+// ===========================================================================
+
+model Task {
+  id          String       @id @default(uuid())
+  title       String
+  description String?
+  status      TaskStatus   @default(TODO)
+  priority    TaskPriority @default(MEDIUM)
+  // Owning QF entity. Cross-entity visibility is a read concern (R3), not a
+  // second owner.
+  qfEntityId  String
+  qfEntity    QFEntity     @relation(fields: [qfEntityId], references: [id])
+  // Actor pointers (scalar refs to User.id, per the schema convention).
+  assigneeId  String?
+  reviewerId  String? // approves an IN_REVIEW task into DONE, or sends it back
+  createdById String
+  dueDate     DateTime?    @db.Date
+  // Optional link to a directory record the task is about.
+  subjectType TaskSubjectType?
+  subjectId   String?
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  completedAt DateTime?
+
+  @@index([qfEntityId])
+  @@index([assigneeId])
+  @@index([status])
+  @@index([subjectType, subjectId])
+}
+
+// ===========================================================================
 // TENANT + ACCESS
 // ===========================================================================
 
@@ -350,6 +383,7 @@ model QFEntity {
   users        User[]
   positions    Position[]
   interactions Interaction[]
+  tasks        Task[]
   createdAt    DateTime       @default(now())
 }
 
@@ -561,4 +595,24 @@ enum AuditAction {
   IMPORT
   MAP
   STATUS_CHANGE
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  IN_REVIEW
+  DONE
+  BLOCKED
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum TaskSubjectType {
+  PERSON
+  ORGANIZATION
+  POSITION
 }

@@ -10,7 +10,7 @@ export function OrgMonogram({
 }) {
   return (
     <span
-      className={`bg-turquoise/15 text-turquoise inline-flex shrink-0 items-center justify-center rounded-lg text-xs font-semibold ${className}`}
+      className={`bg-turquoise/15 text-turquoise-ink inline-flex shrink-0 items-center justify-center rounded-lg text-xs font-semibold ${className}`}
     >
       {initials(name)}
     </span>

@@ -161,7 +161,7 @@ export default async function PersonProfilePage({
                     <div className="text-sm">
                       <Link
                         href={`/organizations/${a.organizationId}`}
-                        className="hover:text-coral font-medium transition-colors"
+                        className="hover:text-coral-ink font-medium transition-colors"
                       >
                         {a.organization.name}
                       </Link>
@@ -223,7 +223,7 @@ export default async function PersonProfilePage({
                     className="border-border flex items-center justify-between gap-3 border-b py-3 first:pt-0 last:border-0 last:pb-0"
                   >
                     <div className="text-sm">
-                      <Badge variant="outline" className="border-turquoise/40 text-turquoise">
+                      <Badge variant="outline" className="border-turquoise/40 text-turquoise-ink">
                         {i.type}
                       </Badge>{" "}
                       <span className="font-medium">{i.title}</span>

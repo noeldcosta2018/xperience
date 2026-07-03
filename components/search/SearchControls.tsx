@@ -4,6 +4,7 @@ import { Search, ArrowRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { VoiceInput } from "@/components/voice/VoiceInput";
+import { RelationshipField } from "@/components/hero/RelationshipField";
 import type { SearchFilters } from "@/lib/search/params";
 
 const ORG_TYPES: { value: string; label: string }[] = [
@@ -37,37 +38,65 @@ export function SearchControls({
   tagCategories: { id: string; name: string; tags: { id: string; name: string }[] }[];
 }) {
   return (
-    <form action="/directory" method="get" className="flex flex-col gap-6">
-      {/* Search bar with voice */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="focus-within:border-coral/70 bg-ink-elevated relative flex-1 rounded-full border border-border transition-colors">
-          <Search
-            className="text-muted-foreground pointer-events-none absolute top-1/2 left-5 h-5 w-5 -translate-y-1/2"
-            aria-hidden
-          />
-          <Input
-            id="directory-q"
-            name="q"
-            data-testid="search-input"
-            defaultValue={filters.q}
-            placeholder="Search people and organizations by name, expertise, region…"
-            className="h-14 rounded-full border-0 bg-transparent pr-14 pl-14 text-base shadow-none focus-visible:ring-0"
-          />
-          <div className="absolute top-1/2 right-3 -translate-y-1/2">
-            <VoiceInput targetId="directory-q" />
+    <form action="/directory" method="get" className="flex flex-col gap-8">
+      {/* Signature hero — the Relationship Intelligence Field, with the heading,
+          copy and search above it. Full-bleed to the container edges. */}
+      <div className="-mx-6 -mt-6">
+        <RelationshipField>
+          <div className="min-h-[420px] px-6 py-14 sm:px-10 sm:py-16 lg:min-h-[460px] lg:py-20">
+            <div className="max-w-3xl">
+              <div className="flex items-center gap-2.5">
+                <span className="bg-coral h-2 w-2" aria-hidden />
+                <span className="text-turquoise-ink text-xs font-medium tracking-[0.22em] uppercase">
+                  Relationship Intelligence
+                </span>
+              </div>
+              <h1 className="xp-serif mt-5 text-4xl leading-[1.06] font-medium tracking-tight text-balance text-[#f2f0ec] sm:text-5xl">
+                The people and organizations{" "}
+                <span className="bg-turquoise text-ink box-decoration-clone px-1.5">
+                  Qatar Foundation
+                </span>{" "}
+                knows.
+              </h1>
+              <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-[#f2f0ec]/70">
+                Search talent and partners by expertise, region and QF
+                relationship, across one shared directory for every entity.
+              </p>
+
+              {/* Search bar with voice */}
+              <div className="mt-8 flex max-w-2xl flex-col gap-3 sm:flex-row sm:items-center">
+                <div className="focus-within:border-coral/70 relative flex-1 rounded-full border border-white/15 bg-black/40 backdrop-blur-sm transition-colors">
+                  <Search
+                    className="pointer-events-none absolute top-1/2 left-5 h-5 w-5 -translate-y-1/2 text-[#f2f0ec]/50"
+                    aria-hidden
+                  />
+                  <Input
+                    id="directory-q"
+                    name="q"
+                    data-testid="search-input"
+                    defaultValue={filters.q}
+                    placeholder="Search people and organizations by name, expertise, region…"
+                    className="h-14 rounded-full border-0 bg-transparent pr-14 pl-14 text-base text-[#f2f0ec] shadow-none placeholder:text-[#f2f0ec]/45 focus-visible:ring-0"
+                  />
+                  <div className="absolute top-1/2 right-3 -translate-y-1/2">
+                    <VoiceInput targetId="directory-q" />
+                  </div>
+                </div>
+                <Button
+                  type="submit"
+                  className="h-14 gap-2 rounded-full px-7 text-[15px] sm:h-auto sm:self-stretch"
+                >
+                  Search
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
           </div>
-        </div>
-        <Button
-          type="submit"
-          className="h-14 gap-2 rounded-full px-7 text-[15px] sm:h-auto sm:self-stretch"
-        >
-          Search
-          <ArrowRight className="h-4 w-4" />
-        </Button>
+        </RelationshipField>
       </div>
 
       {/* Scope — segmented control */}
-      <div className="bg-ink-elevated inline-flex w-fit rounded-full border border-border p-1">
+      <div className="bg-muted inline-flex w-fit rounded-full border border-border p-1">
         {(["all", "people", "orgs"] as const).map((s) => (
           <label
             key={s}
@@ -98,13 +127,7 @@ export function SearchControls({
               <label htmlFor="region" className={legend + " mb-0"}>
                 Region
               </label>
-              <Input
-                id="region"
-                name="region"
-                defaultValue={filters.region}
-                placeholder="e.g. MENA"
-                className="bg-ink-elevated"
-              />
+              <Input id="region" name="region" defaultValue={filters.region} placeholder="e.g. MENA" />
             </div>
             <div className="grid gap-1.5">
               <label htmlFor="locationType" className={legend + " mb-0"}>
@@ -114,7 +137,7 @@ export function SearchControls({
                 id="locationType"
                 name="locationType"
                 defaultValue={filters.locationType ?? ""}
-                className="border-input bg-ink-elevated h-9 rounded-md border px-3 text-sm"
+                className="border-input bg-background h-9 rounded-md border px-3 text-sm"
               >
                 <option value="">Any</option>
                 <option value="LOCAL">Local</option>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { signOutAction } from "@/lib/auth/actions";
 import { canAccessAdmin } from "@/lib/access/can";
+import { ThemeToggle } from "@/components/app/ThemeToggle";
 
 // Xperience top navigation — DXC-style centred wordmark on a near-black
 // institutional bar. Presentation only: routes, links and behaviour unchanged.
@@ -61,6 +62,7 @@ export function TopNav({
           <span className="rounded-full border border-white/20 px-2.5 py-0.5 text-nav-foreground/80">
             {roleName}
           </span>
+          <ThemeToggle />
           <form action={signOutAction}>
             <button
               type="submit"

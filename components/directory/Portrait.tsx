@@ -22,7 +22,7 @@ export function Portrait({
 
   return (
     <span
-      className={`bg-coral/15 text-coral relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full ${className}`}
+      className={`bg-coral/15 text-coral-ink relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full ${className}`}
     >
       {show ? (
         // eslint-disable-next-line @next/next/no-img-element -- external demo avatar; next/image would require remote host config

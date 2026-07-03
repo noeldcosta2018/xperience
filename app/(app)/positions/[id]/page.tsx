@@ -97,7 +97,7 @@ export default async function PositionBoardPage({
           >
             <h2 className="flex items-center justify-between border-b border-border pb-2 text-sm font-semibold">
               <span>{col.status.name}</span>
-              <span className="text-coral">{col.mappings.length}</span>
+              <span className="text-coral-ink">{col.mappings.length}</span>
             </h2>
             {col.mappings.map((m) => {
               const aff = m.person.affiliations[0];
@@ -116,7 +116,7 @@ export default async function PositionBoardPage({
                     />
                     <Link
                       href={`/people/${m.person.id}`}
-                      className="hover:text-coral leading-tight font-medium transition-colors"
+                      className="hover:text-coral-ink leading-tight font-medium transition-colors"
                     >
                       {m.person.honorific ? `${m.person.honorific} ` : ""}
                       {m.person.fullName}
@@ -142,7 +142,7 @@ export default async function PositionBoardPage({
                             </option>
                           ))}
                         </select>
-                        <button type="submit" className="text-coral ml-1 text-xs hover:underline">
+                        <button type="submit" className="text-coral-ink ml-1 text-xs hover:underline">
                           set
                         </button>
                       </form>

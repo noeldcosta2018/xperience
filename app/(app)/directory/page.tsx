@@ -31,27 +31,6 @@ export default async function DirectoryPage({
 
   return (
     <div className="flex flex-col gap-10">
-      {/* Editorial header */}
-      <header className="xp-grid border-border relative -mx-6 -mt-6 border-b px-6 pt-12 pb-10">
-        <div className="flex items-center gap-2.5">
-          <span className="bg-coral h-2 w-2" aria-hidden />
-          <span className="text-turquoise text-xs font-medium tracking-[0.22em] uppercase">
-            Directory
-          </span>
-        </div>
-        <h1 className="xp-serif mt-5 max-w-3xl text-4xl leading-[1.06] font-medium tracking-tight text-balance sm:text-5xl">
-          The people and organizations{" "}
-          <span className="bg-turquoise text-ink box-decoration-clone px-1.5">
-            Qatar Foundation
-          </span>{" "}
-          knows.
-        </h1>
-        <p className="text-muted-foreground mt-5 max-w-xl text-[15px] leading-relaxed">
-          Search talent and partners by expertise, region and QF relationship —
-          one shared directory across every entity.
-        </p>
-      </header>
-
       <SearchControls filters={filters} expertise={expertise} tagCategories={tagCategories} />
 
       {results && (
@@ -82,7 +61,7 @@ export default async function DirectoryPage({
                         {p.fullName}
                       </span>
                     </div>
-                    <ArrowUpRight className="text-muted-foreground group-hover:text-coral h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    <ArrowUpRight className="text-muted-foreground group-hover:text-coral-ink h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   </div>
                   <p className="text-muted-foreground flex flex-wrap items-center gap-x-1.5 text-sm">
                     <MapPin className="h-3.5 w-3.5" aria-hidden />
@@ -118,7 +97,7 @@ export default async function DirectoryPage({
                     <OrgMonogram name={o.name} className="h-11 w-11" />
                     <span className="text-[15px] leading-tight font-medium">{o.name}</span>
                   </div>
-                  <ArrowUpRight className="text-muted-foreground group-hover:text-turquoise h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  <ArrowUpRight className="text-muted-foreground group-hover:text-turquoise-ink h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </div>
                 <p className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-sm">
                   <span className="text-foreground/80">{TYPE_LABEL[o.type] ?? o.type}</span>

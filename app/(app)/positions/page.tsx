@@ -50,7 +50,7 @@ export default async function PositionsPage() {
                     <Badge variant="outline">{TYPE_LABEL[p.type] ?? p.type}</Badge>
                     {p.qfEntity.name}
                   </span>
-                  <span className="text-coral font-medium">
+                  <span className="text-coral-ink font-medium">
                     {p._count.mappings} candidate{p._count.mappings === 1 ? "" : "s"}
                   </span>
                 </div>

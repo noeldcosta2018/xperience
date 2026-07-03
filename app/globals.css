@@ -52,54 +52,96 @@
   --color-nav-foreground: var(--nav-foreground);
   --color-coral: var(--coral);
   --color-turquoise: var(--turquoise);
+  --color-coral-ink: var(--coral-ink);
+  --color-turquoise-ink: var(--turquoise-ink);
   --color-ink: var(--ink);
   --color-ink-elevated: var(--ink-elevated);
   --color-gold: var(--gold);
 }
 
 /* Xperience — Qatar Foundation Relationship Intelligence Platform.
-   Dark warm-charcoal institutional surfaces, editorial serif display,
-   coral + turquoise accents. References: Qatar Foundation + DXC (not copied). */
+   References: Qatar Foundation + DXC (not copied). Default theme is dark;
+   :root holds LIGHT, .dark holds DARK. Hero + brand accents are fixed. */
 :root {
-  --ink: #131315; /* deepest institutional charcoal (canvas) */
-  --ink-elevated: #1c1c20; /* elevated surface */
+  /* Fixed brand + hero surfaces (constant in both themes) */
+  --ink: #131315;
+  --ink-elevated: #1c1c20;
+  --coral: #ff5a36;
+  --turquoise: #4fe3c1;
+  --nav: #0d0d0f;
+  --nav-foreground: #f2f0ec;
+  --gold: #4fe3c1;
 
+  /* LIGHT theme */
+  --background: #f7f5f2;
+  --foreground: #1b1b1d;
+  --card: #ffffff;
+  --card-foreground: #1b1b1d;
+  --popover: #ffffff;
+  --popover-foreground: #1b1b1d;
+  --primary: #ff5a36;
+  --primary-foreground: #131315;
+  --secondary: #efeae4;
+  --secondary-foreground: #2a2a2c;
+  --muted: #efeae4;
+  --muted-foreground: #5c5a55;
+  --accent: #4fe3c1;
+  --accent-foreground: #10201c;
+  --destructive: #c23a20;
+  --border: #e5e0d9;
+  --input: #e5e0d9;
+  --ring: #ff5a36;
+
+  /* accent text tuned for the current surface (≥4.5:1) */
+  --coral-ink: #cc3d1c;
+  --turquoise-ink: #0c7d69;
+
+  --chart-1: #ff5a36;
+  --chart-2: #0c7d69;
+  --chart-3: #b58024;
+  --chart-4: #6b7079;
+  --chart-5: #c96f52;
+  --radius: 0.5rem;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1b1b1d;
+  --sidebar-primary: #ff5a36;
+  --sidebar-primary-foreground: #131315;
+  --sidebar-accent: #efeae4;
+  --sidebar-accent-foreground: #1b1b1d;
+  --sidebar-border: #e5e0d9;
+  --sidebar-ring: #ff5a36;
+}
+
+.dark {
+  /* DARK theme */
   --background: #131315;
-  --foreground: #f2f0ec; /* warm off-white */
+  --foreground: #f2f0ec;
   --card: #1c1c20;
   --card-foreground: #f2f0ec;
   --popover: #1c1c20;
   --popover-foreground: #f2f0ec;
-
-  --primary: #ff5a36; /* coral */
-  --primary-foreground: #131315; /* dark ink on coral (AA) */
+  --primary: #ff5a36;
+  --primary-foreground: #131315;
   --secondary: #26262b;
   --secondary-foreground: #f2f0ec;
   --muted: #232327;
-  --muted-foreground: #aeaba6; /* secondary text, ≥4.5:1 on ink */
-  --accent: #4fe3c1; /* turquoise */
-  --accent-foreground: #10201c; /* dark on turquoise */
+  --muted-foreground: #aeaba6;
+  --accent: #4fe3c1;
+  --accent-foreground: #10201c;
   --destructive: #f2685f;
-
   --border: #2f2f34;
   --input: #34343a;
-  --ring: #ff5a36; /* coral focus ring */
+  --ring: #ff5a36;
 
-  --coral: #ff5a36;
-  --turquoise: #4fe3c1;
+  --coral-ink: #ff6a47;
+  --turquoise-ink: #4fe3c1;
 
   --chart-1: #ff5a36;
   --chart-2: #4fe3c1;
   --chart-3: #e8b04b;
   --chart-4: #8a8f98;
   --chart-5: #c96f52;
-
-  --radius: 0.5rem;
-
-  /* Nav — near-black institutional bar */
-  --nav: #0d0d0f;
-  --nav-foreground: #f2f0ec;
-  --gold: #4fe3c1; /* legacy "gold" token remapped to turquoise accent */
 
   --sidebar: #0d0d0f;
   --sidebar-foreground: #f2f0ec;
@@ -142,5 +184,78 @@
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+
+  /* Relationship Intelligence Field ------------------------------------- */
+  .xp-field {
+    --reveal-r: 190px;
+    --mx: -400px;
+    --my: -400px;
+  }
+  /* Cursor-following radial hole cut out of the base layer, revealing the
+     illuminated layer beneath. */
+  .xp-field-base {
+    -webkit-mask-image: radial-gradient(
+      circle var(--reveal-r) at var(--mx) var(--my),
+      transparent 0,
+      transparent 46%,
+      #000 78%
+    );
+    mask-image: radial-gradient(
+      circle var(--reveal-r) at var(--mx) var(--my),
+      transparent 0,
+      transparent 46%,
+      #000 78%
+    );
+  }
+  /* Touch / no-hover: no tracking — show a static layered reveal instead. */
+  @media (hover: none), (pointer: coarse) {
+    .xp-field-base {
+      -webkit-mask-image: radial-gradient(
+        130% 100% at 82% 42%,
+        transparent 0,
+        transparent 26%,
+        #000 66%
+      );
+      mask-image: radial-gradient(
+        130% 100% at 82% 42%,
+        transparent 0,
+        transparent 26%,
+        #000 66%
+      );
+    }
+  }
+
+  .xp-signal-ring {
+    position: absolute;
+    top: var(--my);
+    left: var(--mx);
+    height: 14px;
+    width: 14px;
+    margin: -7px 0 0 -7px;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in oklab, var(--coral) 65%, transparent);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .xp-field[data-active="true"] .xp-signal-ring {
+    animation: xp-signal 1.7s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xp-field[data-active="true"] .xp-signal-ring {
+      animation: none;
+    }
+  }
+}
+
+@keyframes xp-signal {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(5);
+    opacity: 0;
   }
 }

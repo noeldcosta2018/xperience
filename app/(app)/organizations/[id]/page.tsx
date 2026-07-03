@@ -107,7 +107,7 @@ export default async function OrganizationProfilePage({
               {organization.website && (
                 <a
                   href={organization.website}
-                  className="text-coral inline-flex items-center gap-1 hover:underline"
+                  className="text-coral-ink inline-flex items-center gap-1 hover:underline"
                 >
                   <Globe className="h-3.5 w-3.5" aria-hidden /> Website
                 </a>
@@ -165,7 +165,7 @@ export default async function OrganizationProfilePage({
                       <div className="min-w-0 text-sm">
                         <Link
                           href={`/people/${a.personId}`}
-                          className="hover:text-coral font-medium transition-colors"
+                          className="hover:text-coral-ink font-medium transition-colors"
                         >
                           {a.person.fullName}
                         </Link>
@@ -206,7 +206,7 @@ export default async function OrganizationProfilePage({
                     className="border-border flex items-center justify-between gap-3 border-b py-3 first:pt-0 last:border-0 last:pb-0"
                   >
                     <div className="text-sm">
-                      <Badge variant="outline" className="border-turquoise/40 text-turquoise">
+                      <Badge variant="outline" className="border-turquoise/40 text-turquoise-ink">
                         {i.type}
                       </Badge>{" "}
                       <span className="font-medium">{i.title}</span>

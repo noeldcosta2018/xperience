@@ -4,12 +4,14 @@ import { signOutAction } from "@/lib/auth/actions";
 import { canAccessAdmin } from "@/lib/access/can";
 import { ThemeControls } from "@/components/app/ThemeControls";
 import { MobileNav } from "@/components/app/MobileNav";
+import { LanguageToggle } from "@/components/i18n/LanguageToggle";
+import { getI18n } from "@/lib/i18n/server";
 import wordmark from "../../public/xperience-logo.png";
 import wordmarkInk from "../../public/xperience-logo-ink.png";
 
 // Xperience top navigation: a themed institutional bar (styled per theme via
 // .xp-header). Full nav + identity above lg; a hamburger drawer below it.
-export function TopNav({
+export async function TopNav({
   entityName,
   email,
   roleName,
@@ -18,20 +20,21 @@ export function TopNav({
   email: string;
   roleName: string;
 }) {
+  const { t } = await getI18n();
   const linkClass =
     "whitespace-nowrap text-nav-foreground/60 transition-colors duration-200 hover:text-nav-foreground";
 
   const links = [
-    { href: "/directory", label: "Directory" },
-    { href: "/intelligence", label: "Intelligence" },
-    { href: "/people", label: "People" },
-    { href: "/organizations", label: "Organizations" },
-    { href: "/positions", label: "Positions" },
-    { href: "/inspiration", label: "Inspiration" },
+    { href: "/directory", label: t("nav.directory") },
+    { href: "/intelligence", label: t("nav.intelligence") },
+    { href: "/people", label: t("nav.people") },
+    { href: "/organizations", label: t("nav.organizations") },
+    { href: "/positions", label: t("nav.positions") },
+    { href: "/inspiration", label: t("nav.inspiration") },
     ...(canAccessAdmin(roleName)
       ? [
-          { href: "/import", label: "Import" },
-          { href: "/admin/tags", label: "Admin" },
+          { href: "/import", label: t("nav.import") },
+          { href: "/admin/tags", label: t("nav.admin") },
         ]
       : []),
   ];
@@ -78,13 +81,14 @@ export function TopNav({
           <span className="rounded-full border border-[color:color-mix(in_oklab,var(--nav-foreground)_22%,transparent)] px-2.5 py-0.5 text-nav-foreground/80">
             {roleName}
           </span>
+          <LanguageToggle />
           <ThemeControls />
           <form action={signOutAction}>
             <button
               type="submit"
               className="text-nav-foreground/60 transition-colors hover:text-nav-foreground"
             >
-              Sign out
+              {t("nav.signOut")}
             </button>
           </form>
         </div>

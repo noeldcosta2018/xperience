@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Newsreader, Archivo } from "next/font/google";
+import { Plus_Jakarta_Sans, Newsreader, Archivo, IBM_Plex_Sans_Arabic } from "next/font/google";
 import "./globals.css";
+import { getI18n } from "@/lib/i18n/server";
+import { I18nProvider } from "@/components/i18n/I18nProvider";
 
 // Xperience type system: Plus Jakarta Sans for UI/body (--font-sans),
 // Newsreader as the editorial serif (--font-serif, Classic display), Archivo as
@@ -23,21 +25,30 @@ const archivo = Archivo({
   weight: ["600", "700", "800"],
 });
 
+// Arabic typeface, applied when the UI is in Arabic (dir="rtl"). See globals.css.
+const arabic = IBM_Plex_Sans_Arabic({
+  variable: "--font-arabic",
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
+});
+
 export const metadata: Metadata = {
   title: "Xperience · QF Relationship Intelligence",
   description:
     "Qatar Foundation's relationship intelligence platform: the people and organizations QF knows.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { locale, dir, dict } = await getI18n();
   return (
     <html
-      lang="en"
-      className={`${jakarta.variable} ${newsreader.variable} ${archivo.variable} dark h-full antialiased`}
+      lang={locale}
+      dir={dir}
+      className={`${jakarta.variable} ${newsreader.variable} ${archivo.variable} ${arabic.variable} dark h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">
@@ -49,7 +60,9 @@ export default function RootLayout({
             __html: `(function(){try{var s=localStorage.getItem('xp-theme');var m={light:'signal-light',dawn:'signal-light',dark:'classic',obsidian:'classic',midnight:'cobalt'};if(m[s])s=m[s];var surf={classic:'classic','signal-dark':'glass','signal-light':'editorial',cobalt:'cobalt','horizon-dark':'glass','horizon-light':'editorial'};var t=surf[s]?s:((window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'signal-light':'classic');var light=(t==='signal-light'||t==='horizon-light');var el=document.documentElement;el.setAttribute('data-theme',t);el.setAttribute('data-surface',surf[t]);if(light){el.classList.remove('dark')}else{el.classList.add('dark')}}catch(e){var el=document.documentElement;el.setAttribute('data-theme','classic');el.setAttribute('data-surface','classic');el.classList.add('dark')}})();`,
           }}
         />
-        {children}
+        <I18nProvider locale={locale} dir={dir} dict={dict}>
+          {children}
+        </I18nProvider>
       </body>
     </html>
   );

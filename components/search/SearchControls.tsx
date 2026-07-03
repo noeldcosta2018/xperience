@@ -6,6 +6,7 @@ import { XperienceButton } from "@/components/ui/xperience-button";
 import { VoiceInput } from "@/components/voice/VoiceInput";
 import { TypingText } from "@/components/search/TypingText";
 import { RelationshipField } from "@/components/hero/RelationshipField";
+import { useT } from "@/components/i18n/I18nProvider";
 import type { SearchFilters } from "@/lib/search/params";
 
 const ORG_TYPES: { value: string; label: string }[] = [
@@ -64,6 +65,7 @@ export function SearchControls({
   expertise: { id: string; name: string }[];
   tagCategories: { id: string; name: string; tags: { id: string; name: string }[] }[];
 }) {
+  const t = useT();
   return (
     <form action="/directory" method="get" className="flex flex-col gap-8">
       {/* Signature hero: the Relationship Intelligence Field, with the heading,
@@ -75,26 +77,25 @@ export function SearchControls({
               <div className="flex items-center gap-2.5">
                 <span className="bg-coral h-2 w-2" aria-hidden />
                 <span className="text-[color:var(--hero-eyebrow)] text-xs font-medium tracking-[0.22em] uppercase">
-                  Relationship Intelligence
+                  {t("hero.eyebrow")}
                 </span>
               </div>
               <h1 className="xp-hero-title mt-5 text-4xl leading-[1.06] font-medium text-balance text-[color:var(--hero-ink)] sm:text-5xl">
-                Build{" "}
+                {t("hero.buildPrefix")}{" "}
                 <span className="bg-coral box-decoration-clone px-1.5 text-white">
-                  <TypingText text="stronger boards" />
+                  <TypingText text={t("hero.highlight")} />
                 </span>{" "}
-                for Qatar. Keep experience within reach.
+                {t("hero.buildSuffix")}
               </h1>
               <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-[color:var(--hero-ink-muted)]">
-                Search talent and partners by expertise, region and QF
-                relationship, across one shared directory for every entity.
+                {t("hero.subcopy")}
               </p>
 
               {/* Search bar with voice */}
               <div className="mt-8 flex max-w-2xl flex-col gap-3 sm:flex-row sm:items-center">
                 <div className="xp-searchbar relative flex-1 rounded-full border backdrop-blur-sm transition-colors">
                   <Search
-                    className="pointer-events-none absolute top-1/2 left-5 h-5 w-5 -translate-y-1/2 text-[color:var(--hero-search-ph)]"
+                    className="pointer-events-none absolute top-1/2 start-5 h-5 w-5 -translate-y-1/2 text-[color:var(--hero-search-ph)]"
                     aria-hidden
                   />
                   <Input
@@ -102,10 +103,10 @@ export function SearchControls({
                     name="q"
                     data-testid="search-input"
                     defaultValue={filters.q}
-                    placeholder="Search people and organizations by name, expertise, region…"
-                    className="h-14 rounded-full border-0 bg-transparent pr-14 pl-14 text-base text-[color:var(--hero-search-ink)] shadow-none placeholder:text-[color:var(--hero-search-ph)] focus-visible:ring-0"
+                    placeholder={t("hero.searchPlaceholder")}
+                    className="h-14 rounded-full border-0 bg-transparent px-14 text-base text-[color:var(--hero-search-ink)] shadow-none placeholder:text-[color:var(--hero-search-ph)] focus-visible:ring-0"
                   />
-                  <div className="absolute top-1/2 right-3 -translate-y-1/2">
+                  <div className="absolute top-1/2 end-3 -translate-y-1/2">
                     <VoiceInput targetId="directory-q" />
                   </div>
                 </div>
@@ -113,10 +114,10 @@ export function SearchControls({
                   type="submit"
                   variant="primary"
                   pill
-                  trailingIcon={<ArrowRight className="h-4 w-4" />}
+                  trailingIcon={<ArrowRight className="xp-flip-rtl h-4 w-4" />}
                   className="h-14 px-7 text-[15px] sm:self-stretch"
                 >
-                  Search
+                  {t("hero.search")}
                 </XperienceButton>
               </div>
             </div>
@@ -138,7 +139,11 @@ export function SearchControls({
               defaultChecked={filters.scope === s}
               className={controlOverlay}
             />
-            {s === "all" ? "All" : s === "people" ? "People" : "Organizations"}
+            {s === "all"
+              ? t("hero.scopeAll")
+              : s === "people"
+                ? t("hero.scopePeople")
+                : t("hero.scopeOrgs")}
           </label>
         ))}
       </div>
@@ -147,7 +152,7 @@ export function SearchControls({
       <div className="xp-filter-panel bg-card rounded-xl border border-border p-6">
         <div className="mb-5 flex items-center gap-2">
           <span className="bg-turquoise h-2.5 w-2.5" aria-hidden />
-          <h2 className="text-sm font-medium tracking-wide">Refine results</h2>
+          <h2 className="text-sm font-medium tracking-wide">{t("hero.refineResults")}</h2>
         </div>
 
         <div className="flex flex-col gap-6">
@@ -285,10 +290,10 @@ export function SearchControls({
               type="submit"
               variant="secondary"
               data-testid="apply-filters"
-              trailingIcon={<ArrowRight className="h-4 w-4" />}
+              trailingIcon={<ArrowRight className="xp-flip-rtl h-4 w-4" />}
               className="px-6"
             >
-              Apply filters
+              {t("hero.applyFilters")}
             </XperienceButton>
           </div>
         </div>

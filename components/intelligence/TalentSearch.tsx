@@ -16,6 +16,7 @@ import {
 import { Portrait } from "@/components/directory/Portrait";
 import { ContactActions } from "@/components/directory/ContactActions";
 import { XperienceButton } from "@/components/ui/xperience-button";
+import { useT } from "@/components/i18n/I18nProvider";
 
 type MatchPerson = {
   id: string;
@@ -51,6 +52,7 @@ export function TalentSearch({ suggestions }: { suggestions: string[] }) {
   const [error, setError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const t = useT();
 
   async function run(raw: string) {
     const q = raw.trim();
@@ -72,7 +74,7 @@ export function TalentSearch({ suggestions }: { suggestions: string[] }) {
       setMatches(data.matches);
       if (data.matches.length) setSelectedId(data.matches[0].person.id);
     } catch {
-      setError("The search could not complete. Please try again.");
+      setError(t("intel.error"));
     } finally {
       setLoading(false);
     }
@@ -115,13 +117,14 @@ export function TalentSearch({ suggestions }: { suggestions: string[] }) {
         <>
           <p className="text-muted-foreground text-sm">
             <span className="text-foreground font-semibold">{matches.length}</span>{" "}
-            {matches.length === 1 ? "match" : "matches"} for{" "}
+            {matches.length === 1 ? t("intel.matchSingular") : t("intel.matchPlural")}{" "}
+            {t("intel.matchesFor")}{" "}
             <span className="text-foreground font-medium">“{submitted}”</span>
           </p>
 
           {matches.length === 0 ? (
             <p className="border-border text-muted-foreground rounded-xl border border-dashed py-14 text-center text-sm">
-              No strong matches. Try describing the need differently.
+              {t("intel.noMatches")}
             </p>
           ) : (
             <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)]">
@@ -166,6 +169,7 @@ function SearchBar({
   onSubmit: () => void;
   loading: boolean;
 }) {
+  const t = useT();
   return (
     <form
       onSubmit={(e) => {
@@ -176,15 +180,15 @@ function SearchBar({
     >
       <div className="xp-searchbar bg-card relative flex-1 rounded-full border">
         <Search
-          className="text-muted-foreground pointer-events-none absolute top-1/2 left-5 h-5 w-5 -translate-y-1/2"
+          className="text-muted-foreground pointer-events-none absolute top-1/2 start-5 h-5 w-5 -translate-y-1/2"
           aria-hidden
         />
         <input
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="Describe who you need in plain language…"
-          aria-label="Describe who you need"
-          className="text-foreground placeholder:text-muted-foreground h-14 w-full rounded-full bg-transparent pr-5 pl-14 text-base outline-none"
+          placeholder={t("intel.placeholder")}
+          aria-label={t("intel.searchAria")}
+          className="text-foreground placeholder:text-muted-foreground h-14 w-full rounded-full bg-transparent pe-5 ps-14 text-base outline-none"
         />
       </div>
       <XperienceButton
@@ -192,16 +196,17 @@ function SearchBar({
         variant="primary"
         pill
         disabled={loading}
-        trailingIcon={<ArrowRight className="h-4 w-4" />}
+        trailingIcon={<ArrowRight className="xp-flip-rtl h-4 w-4" />}
         className="h-14 px-7 text-[15px]"
       >
-        {loading ? "Searching…" : "Search"}
+        {loading ? t("intel.searching") : t("intel.search")}
       </XperienceButton>
     </form>
   );
 }
 
 function LoadingState({ query }: { query: string }) {
+  const t = useT();
   return (
     <div className="border-border bg-card/40 flex items-center gap-3 rounded-xl border px-5 py-6">
       <span className="relative inline-flex h-5 w-5 items-center justify-center" aria-hidden>
@@ -209,7 +214,7 @@ function LoadingState({ query }: { query: string }) {
         <Sparkles className="text-coral-ink absolute h-2.5 w-2.5" />
       </span>
       <p className="text-muted-foreground text-sm">
-        Reasoning over the directory for{" "}
+        {t("intel.reasoningOver")}{" "}
         <span className="text-foreground font-medium">“{query}”</span>
         <ThinkingDots />
       </p>
@@ -243,6 +248,7 @@ function MatchCard({
   active: boolean;
   onSelect: () => void;
 }) {
+  const t = useT();
   const { person, matchPercent, rationale, highlightSkills } = match;
   const highlight = new Set(highlightSkills.map((s) => s.toLowerCase()));
   // Show highlighted skills first, capped so cards stay tidy.
@@ -256,7 +262,7 @@ function MatchCard({
       type="button"
       onClick={onSelect}
       aria-pressed={active}
-      className={`xp-result-card bg-card w-full rounded-2xl border p-5 text-left transition-colors ${
+      className={`xp-result-card bg-card w-full rounded-2xl border p-5 text-start transition-colors ${
         active ? "border-coral/70" : "border-border hover:border-coral/40"
       }`}
     >
@@ -279,11 +285,11 @@ function MatchCard({
             </div>
             <p className="text-turquoise-ink shrink-0 text-lg font-bold leading-none">
               {matchPercent}
-              <span className="text-xs font-medium">% match</span>
+              <span className="text-xs font-medium">{t("intel.percentMatch")}</span>
             </p>
           </div>
 
-          <p className="text-foreground/80 mt-3 border-l-2 border-coral/60 pl-3 text-sm leading-relaxed">
+          <p className="text-foreground/80 mt-3 border-s-2 border-coral/60 ps-3 text-sm leading-relaxed">
             {rationale}
           </p>
 
@@ -320,6 +326,7 @@ function BriefingPanel({
   onClose: () => void;
 }) {
   const { person } = match;
+  const t = useT();
   const [briefing, setBriefing] = useState("");
   const [drafting, setDrafting] = useState(true);
 
@@ -344,7 +351,7 @@ function BriefingPanel({
           if (done) break;
           if (!cancelled) {
             setDrafting(false);
-            setBriefing((t) => t + dec.decode(value, { stream: true }));
+            setBriefing((prev) => prev + dec.decode(value, { stream: true }));
           }
         }
       } catch {
@@ -366,8 +373,8 @@ function BriefingPanel({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close briefing"
-          className="absolute top-4 right-4 text-white/60 transition-colors hover:text-white"
+          aria-label={t("intel.closeBriefing")}
+          className="absolute top-4 end-4 text-white/60 transition-colors hover:text-white"
         >
           <X className="h-4 w-4" />
         </button>
@@ -379,7 +386,7 @@ function BriefingPanel({
             photoUrl={person.photoUrl}
             className="h-14 w-14 ring-2 ring-white/15"
           />
-          <div className="min-w-0 pr-6">
+          <div className="min-w-0 pe-6">
             <p className="xp-serif truncate text-xl font-semibold">
               {person.honorific ? `${person.honorific} ` : ""}
               {person.fullName}
@@ -390,18 +397,26 @@ function BriefingPanel({
 
         <div className="mt-5 flex items-end gap-4">
           <Stat
-            label="Entity"
-            value={person.org ?? "—"}
+            label={t("intel.entity")}
+            value={person.org ?? "-"}
             icon={<Building2 className="h-3.5 w-3.5 shrink-0" />}
             className="min-w-0 flex-1"
           />
-          <Stat label="Publications" value={String(person.publicationCount)} className="shrink-0" />
-          <Stat label="Engagements" value={String(person.engagementCount)} className="shrink-0" />
+          <Stat
+            label={t("intel.publications")}
+            value={String(person.publicationCount)}
+            className="shrink-0"
+          />
+          <Stat
+            label={t("intel.engagements")}
+            value={String(person.engagementCount)}
+            className="shrink-0"
+          />
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {person.openToEngage && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-turquoise px-3 py-1 text-xs font-semibold text-[#0c1f1a]">
-              <Handshake className="h-3.5 w-3.5" aria-hidden /> Open to engage
+              <Handshake className="h-3.5 w-3.5" aria-hidden /> {t("intel.openToEngage")}
             </span>
           )}
           <AddToDatabaseButton personId={person.id} />
@@ -413,7 +428,7 @@ function BriefingPanel({
         {(person.email || person.phone || person.linkedinUrl) && (
           <div className="border-border mb-5 border-b pb-5">
             <h3 className="text-muted-foreground mb-2.5 text-[11px] font-semibold tracking-wider uppercase">
-              Reach out
+              {t("intel.reachOut")}
             </h3>
             <ContactActions
               email={person.email}
@@ -425,12 +440,12 @@ function BriefingPanel({
 
         {/* Executive briefing */}
         <h3 className="text-muted-foreground mb-2.5 text-[11px] font-semibold tracking-wider uppercase">
-          Executive briefing
+          {t("intel.executiveBriefing")}
         </h3>
         <div>
           {drafting && !briefing ? (
             <p className="text-muted-foreground flex items-center text-sm italic">
-              Drafting the briefing
+              {t("intel.drafting")}
               <ThinkingDots />
             </p>
           ) : (
@@ -456,9 +471,9 @@ function BriefingPanel({
         {person.inferredSkills.length > 0 && (
           <div className="mt-6">
             <h3 className="text-muted-foreground mb-1 flex items-center gap-1.5 text-[11px] font-semibold tracking-wider uppercase">
-              <BookOpen className="h-3.5 w-3.5" aria-hidden /> Inferred skills
+              <BookOpen className="h-3.5 w-3.5" aria-hidden /> {t("intel.inferredSkills")}
             </h3>
-            <p className="text-muted-foreground mb-3 text-xs">derived from projects &amp; publications</p>
+            <p className="text-muted-foreground mb-3 text-xs">{t("intel.inferredFrom")}</p>
             <div className="flex flex-col gap-2.5">
               {person.inferredSkills.slice(0, 6).map((s) => (
                 <div key={s.name} className="flex items-center gap-3">
@@ -469,7 +484,7 @@ function BriefingPanel({
                       style={{ width: `${s.confidence}%` }}
                     />
                   </span>
-                  <span className="text-muted-foreground w-9 shrink-0 text-right text-xs tabular-nums">
+                  <span className="text-muted-foreground w-9 shrink-0 text-end text-xs tabular-nums">
                     {s.confidence}%
                   </span>
                 </div>
@@ -506,6 +521,7 @@ function Stat({
 
 // Records this expert to the working set (audited). Confirms in place.
 function AddToDatabaseButton({ personId }: { personId: string }) {
+  const t = useT();
   const [state, setState] = useState<"idle" | "saving" | "done">("idle");
 
   async function add() {
@@ -532,15 +548,15 @@ function AddToDatabaseButton({ personId }: { personId: string }) {
     >
       {state === "done" ? (
         <>
-          <Check className="h-3.5 w-3.5" aria-hidden /> Added to database
+          <Check className="h-3.5 w-3.5" aria-hidden /> {t("intel.added")}
         </>
       ) : state === "saving" ? (
         <>
-          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> Adding…
+          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> {t("intel.adding")}
         </>
       ) : (
         <>
-          <Database className="h-3.5 w-3.5" aria-hidden /> Add to database
+          <Database className="h-3.5 w-3.5" aria-hidden /> {t("intel.addToDatabase")}
         </>
       )}
     </button>

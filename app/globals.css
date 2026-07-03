@@ -972,6 +972,27 @@ select optgroup {
   padding: 0.25rem 0.25rem 1.1rem;
 }
 
+/* Arabic typography: in Arabic the whole tree switches to the Arabic typeface.
+   Redefine the font tokens on html[dir=rtl] (beats the next/font class) so every
+   font-sans/serif/display utility resolves to the Arabic face. */
+html[dir="rtl"] {
+  --font-sans: var(--font-arabic);
+  --font-serif: var(--font-arabic);
+  --font-display: var(--font-arabic);
+}
+[dir="rtl"] body,
+[dir="rtl"] .xp-serif,
+[dir="rtl"] input,
+[dir="rtl"] textarea,
+[dir="rtl"] select,
+[dir="rtl"] button {
+  font-family: var(--font-arabic), system-ui, sans-serif;
+}
+/* Directional glyphs (arrows) mirror in RTL. */
+[dir="rtl"] .xp-flip-rtl {
+  transform: scaleX(-1);
+}
+
 /* Animated "thinking" dots (staggered blink). */
 .xp-think-dot {
   animation: xp-think 1.1s ease-in-out infinite;

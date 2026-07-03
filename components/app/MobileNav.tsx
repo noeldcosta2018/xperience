@@ -6,6 +6,8 @@ import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { signOutAction } from "@/lib/auth/actions";
 import { ThemeControls } from "./ThemeControls";
+import { LanguageToggle } from "@/components/i18n/LanguageToggle";
+import { useT } from "@/components/i18n/I18nProvider";
 
 const divider =
   "border-b border-[color:color-mix(in_oklab,var(--nav-foreground)_12%,transparent)]";
@@ -26,6 +28,7 @@ export function MobileNav({
   roleName: string;
 }) {
   const [open, setOpen] = useState(false);
+  const t = useT();
 
   useEffect(() => {
     if (!open) return;
@@ -65,10 +68,10 @@ export function MobileNav({
               onClick={() => setOpen(false)}
               className="absolute inset-0 bg-black/50 backdrop-blur-[1px]"
             />
-          <div className="bg-nav text-nav-foreground absolute inset-y-0 left-0 flex w-80 max-w-[86%] flex-col gap-5 overflow-y-auto overscroll-contain p-6 shadow-2xl">
+          <div className="bg-nav text-nav-foreground absolute inset-y-0 start-0 flex w-80 max-w-[86%] flex-col gap-5 overflow-y-auto overscroll-contain p-6 shadow-2xl">
             <div className="flex items-center justify-between">
               <span className="text-turquoise-ink text-xs font-semibold tracking-[0.14em] uppercase">
-                Menu
+                {t("nav.menu")}
               </span>
               <button
                 type="button"
@@ -93,7 +96,8 @@ export function MobileNav({
               ))}
             </nav>
 
-            <div className={`mt-auto pt-4 ${dividerTop}`}>
+            <div className={`mt-auto flex flex-col gap-4 pt-4 ${dividerTop}`}>
+              <LanguageToggle className="w-fit" />
               <ThemeControls inline onSelected={() => setOpen(false)} />
             </div>
 
@@ -108,7 +112,7 @@ export function MobileNav({
                 type="submit"
                 className="text-nav-foreground/80 hover:text-nav-foreground w-full rounded-full border border-[color:color-mix(in_oklab,var(--nav-foreground)_22%,transparent)] px-3.5 py-2.5 text-sm font-medium"
               >
-                Sign out
+                {t("nav.signOut")}
               </button>
             </form>
           </div>

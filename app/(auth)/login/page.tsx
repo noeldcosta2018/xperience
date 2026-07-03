@@ -32,7 +32,7 @@ export default async function LoginPage({
       await signIn("credentials", {
         email: formData.get("email"),
         password: formData.get("password"),
-        redirectTo: "/",
+        redirectTo: "/directory",
       });
     } catch (err) {
       if (err instanceof AuthError) redirect("/login?error=1");
@@ -56,7 +56,7 @@ export default async function LoginPage({
           }}
         />
         <div className="relative flex h-full flex-col justify-between p-12 text-white">
-          <Image src={wordmark} alt="Xperience" width={150} height={28} className="h-7 w-auto" />
+          <Image src={wordmark} alt="Xperience" priority className="h-7 w-auto self-start" />
           <div className="max-w-md">
             <p className="text-xs font-semibold tracking-[0.22em] text-white/70 uppercase">
               Relationship Intelligence
@@ -86,7 +86,7 @@ export default async function LoginPage({
       <div className="flex flex-col justify-center px-6 py-10 sm:px-12">
         <div className="mx-auto w-full max-w-sm">
           <div className="mb-8 lg:hidden">
-            <Image src={wordmark} alt="Xperience" width={130} height={24} className="h-6 w-auto" />
+            <Image src={wordmark} alt="Xperience" className="h-6 w-auto" />
           </div>
 
           <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>

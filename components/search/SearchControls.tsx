@@ -78,11 +78,11 @@ export function SearchControls({
                 </span>
               </div>
               <h1 className="xp-hero-title mt-5 text-4xl leading-[1.06] font-medium text-balance text-[color:var(--hero-ink)] sm:text-5xl">
-                The people and organizations{" "}
+                Build{" "}
                 <span className="bg-turquoise box-decoration-clone px-1.5 text-[#0c1f1a]">
-                  Qatar Foundation
+                  stronger boards
                 </span>{" "}
-                knows.
+                for Qatar. Keep experience within reach.
               </h1>
               <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-[color:var(--hero-ink-muted)]">
                 Search talent and partners by expertise, region and QF

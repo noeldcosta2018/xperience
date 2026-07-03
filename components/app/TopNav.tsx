@@ -3,12 +3,12 @@ import Image from "next/image";
 import { signOutAction } from "@/lib/auth/actions";
 import { canAccessAdmin } from "@/lib/access/can";
 import { ThemeControls } from "@/components/app/ThemeControls";
+import { MobileNav } from "@/components/app/MobileNav";
 import wordmark from "../../public/xperience-logo.png";
 import wordmarkInk from "../../public/xperience-logo-ink.png";
 
-// Xperience top navigation: centred wordmark on a themed institutional bar
-// (styled per theme via .xp-header). The bright logo is swapped for a dark-ink
-// lockup under Signal Light's white header. Presentation only.
+// Xperience top navigation: a themed institutional bar (styled per theme via
+// .xp-header). Full nav + identity above lg; a hamburger drawer below it.
 export function TopNav({
   entityName,
   email,
@@ -21,43 +21,40 @@ export function TopNav({
   const linkClass =
     "whitespace-nowrap text-nav-foreground/60 transition-colors duration-200 hover:text-nav-foreground";
 
+  const links = [
+    { href: "/directory", label: "Directory" },
+    { href: "/people", label: "People" },
+    { href: "/organizations", label: "Organizations" },
+    { href: "/positions", label: "Positions" },
+    { href: "/inspiration", label: "Inspiration" },
+    ...(canAccessAdmin(roleName)
+      ? [
+          { href: "/import", label: "Import" },
+          { href: "/admin/tags", label: "Admin" },
+        ]
+      : []),
+  ];
+
   return (
     <header className="xp-header bg-nav text-nav-foreground sticky top-0 z-40 border-b border-white/10">
-      <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-6 py-4">
-        {/* Left: primary navigation */}
-        <nav className="no-scrollbar flex items-center gap-6 overflow-x-auto text-[13px]">
-          <Link href="/directory" className={linkClass}>
-            Directory
-          </Link>
-          <Link href="/people" className={linkClass}>
-            People
-          </Link>
-          <Link href="/organizations" className={linkClass}>
-            Organizations
-          </Link>
-          <Link href="/positions" className={linkClass}>
-            Positions
-          </Link>
-          <Link href="/inspiration" className={linkClass}>
-            Inspiration
-          </Link>
-          {canAccessAdmin(roleName) && (
-            <>
-              <Link href="/import" className={linkClass}>
-                Import
-              </Link>
-              <Link href="/admin/tags" className={linkClass}>
-                Admin
-              </Link>
-            </>
-          )}
+      <div className="mx-auto flex max-w-6xl items-center gap-4 px-5 py-3.5 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:py-4">
+        {/* Mobile: hamburger */}
+        <MobileNav links={links} entityName={entityName} email={email} roleName={roleName} />
+
+        {/* Desktop: primary navigation */}
+        <nav className="no-scrollbar hidden items-center gap-6 overflow-x-auto text-[13px] lg:flex">
+          {links.map((l) => (
+            <Link key={l.href} href={l.href} className={linkClass}>
+              {l.label}
+            </Link>
+          ))}
         </nav>
 
         {/* Centre: wordmark */}
         <Link
           href="/"
           aria-label="Xperience home"
-          className="justify-self-center leading-none"
+          className="mx-auto leading-none lg:mx-0 lg:justify-self-center"
         >
           <Image
             src={wordmark}
@@ -75,12 +72,12 @@ export function TopNav({
           />
         </Link>
 
-        {/* Right: identity + session */}
-        <div className="flex items-center justify-end gap-3 text-xs">
-          <span className="text-turquoise-ink hidden tracking-[0.12em] uppercase sm:inline">
+        {/* Desktop: identity + session */}
+        <div className="hidden items-center justify-end gap-3 text-xs lg:flex">
+          <span className="text-turquoise-ink hidden tracking-[0.12em] uppercase xl:inline">
             {entityName}
           </span>
-          <span className="text-nav-foreground/45 hidden md:inline">{email}</span>
+          <span className="text-nav-foreground/45 hidden xl:inline">{email}</span>
           <span className="rounded-full border border-[color:color-mix(in_oklab,var(--nav-foreground)_22%,transparent)] px-2.5 py-0.5 text-nav-foreground/80">
             {roleName}
           </span>
@@ -94,6 +91,9 @@ export function TopNav({
             </button>
           </form>
         </div>
+
+        {/* Mobile: right spacer to keep the wordmark centred */}
+        <span className="w-9 lg:hidden" aria-hidden />
       </div>
     </header>
   );

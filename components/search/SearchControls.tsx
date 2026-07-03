@@ -4,6 +4,7 @@ import { Search, ArrowRight, ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { XperienceButton } from "@/components/ui/xperience-button";
 import { VoiceInput } from "@/components/voice/VoiceInput";
+import { TypingText } from "@/components/search/TypingText";
 import { RelationshipField } from "@/components/hero/RelationshipField";
 import type { SearchFilters } from "@/lib/search/params";
 
@@ -80,7 +81,7 @@ export function SearchControls({
               <h1 className="xp-hero-title mt-5 text-4xl leading-[1.06] font-medium text-balance text-[color:var(--hero-ink)] sm:text-5xl">
                 Build{" "}
                 <span className="bg-turquoise box-decoration-clone px-1.5 text-[#0c1f1a]">
-                  stronger boards
+                  <TypingText text="stronger boards" />
                 </span>{" "}
                 for Qatar. Keep experience within reach.
               </h1>

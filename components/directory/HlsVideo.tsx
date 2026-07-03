@@ -29,7 +29,20 @@ export function HlsVideo({
     import("hls.js").then(({ default: Hls }) => {
       if (cancelled || !video) return;
       if (Hls.isSupported()) {
-        const instance = new Hls({ enableWorker: true });
+        // Bias hard toward the highest-quality rendition for a crystal-clear
+        // picture: don't cap to the element size and start on the top level.
+        const instance = new Hls({
+          enableWorker: true,
+          capLevelToPlayerSize: false,
+          startLevel: -1,
+          maxBufferLength: 30,
+          abrEwmaDefaultEstimate: 8_000_000,
+        });
+        instance.on(Hls.Events.MANIFEST_PARSED, () => {
+          const top = instance.levels.length - 1;
+          instance.startLevel = top;
+          instance.nextLevel = top;
+        });
         instance.loadSource(src);
         instance.attachMedia(video);
         hls = instance;

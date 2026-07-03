@@ -14,7 +14,7 @@ import { HlsVideo } from "@/components/directory/HlsVideo";
 const VIDEO_SRC =
   "https://stream.mux.com/6lYrz00u1JmCIor01AZCy2lftv8BNsE0101Ev28IHSt78G4.m3u8";
 const VIDEO_POSTER =
-  "https://image.mux.com/6lYrz00u1JmCIor01AZCy2lftv8BNsE0101Ev28IHSt78G4/thumbnail.jpg?width=1280&height=720&fit_mode=smartcrop";
+  "https://image.mux.com/6lYrz00u1JmCIor01AZCy2lftv8BNsE0101Ev28IHSt78G4/thumbnail.jpg?width=1920&height=1080&fit_mode=smartcrop";
 
 const TYPE_LABEL: Record<string, string> = {
   GOVERNMENT_BODY: "Government body",

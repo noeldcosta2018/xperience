@@ -1,0 +1,109 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Menu, X } from "lucide-react";
+import { signOutAction } from "@/lib/auth/actions";
+import { ThemeControls } from "./ThemeControls";
+
+const divider =
+  "border-b border-[color:color-mix(in_oklab,var(--nav-foreground)_12%,transparent)]";
+
+// Mobile navigation: a hamburger that opens a slide-in drawer with the nav
+// links, identity and controls. Shown below lg; the full bar is used above.
+export function MobileNav({
+  links,
+  entityName,
+  email,
+  roleName,
+}: {
+  links: { href: string; label: string }[];
+  entityName: string;
+  email: string;
+  roleName: string;
+}) {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  return (
+    <div className="lg:hidden">
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label="Open menu"
+        aria-expanded={open}
+        className="text-nav-foreground/80 hover:text-nav-foreground -ml-1 inline-flex h-9 w-9 items-center justify-center rounded-lg"
+      >
+        <Menu className="h-5 w-5" />
+      </button>
+
+      {open && (
+        <div className="fixed inset-0 z-50">
+          <button
+            aria-label="Close menu"
+            onClick={() => setOpen(false)}
+            className="absolute inset-0 bg-black/50 backdrop-blur-[1px]"
+          />
+          <div className="bg-nav text-nav-foreground absolute inset-y-0 left-0 flex w-80 max-w-[86%] flex-col gap-5 overflow-y-auto p-6 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <span className="text-turquoise-ink text-xs font-semibold tracking-[0.14em] uppercase">
+                Menu
+              </span>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close menu"
+                className="text-nav-foreground/70 hover:text-nav-foreground inline-flex h-9 w-9 items-center justify-center rounded-lg"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <nav className="flex flex-col">
+              {links.map((l) => (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  onClick={() => setOpen(false)}
+                  className={`text-nav-foreground/80 hover:text-nav-foreground py-3 text-[15px] font-medium ${divider}`}
+                >
+                  {l.label}
+                </Link>
+              ))}
+            </nav>
+
+            <div className="text-nav-foreground/55 mt-auto flex flex-col gap-1 text-xs">
+              <span className="text-turquoise-ink tracking-[0.12em] uppercase">{entityName}</span>
+              <span className="break-all">{email}</span>
+              <span>{roleName}</span>
+            </div>
+
+            <div className="flex items-center justify-between gap-3">
+              <ThemeControls />
+              <form action={signOutAction}>
+                <button
+                  type="submit"
+                  className="text-nav-foreground/80 hover:text-nav-foreground rounded-full border border-[color:color-mix(in_oklab,var(--nav-foreground)_22%,transparent)] px-3.5 py-1.5 text-sm font-medium"
+                >
+                  Sign out
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

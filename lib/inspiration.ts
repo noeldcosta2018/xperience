@@ -1,7 +1,11 @@
 // Curated "Inspiration" feed: real Qatar Foundation stories, linked back to the
-// source. Titles and links are QF's; teasers are short original summaries so we
-// point to the articles rather than republish them. Refreshed from
-// https://www.qf.org.qa/stories.
+// source. Titles and links are QF's (verified); teasers are short original
+// summaries so we point to the articles rather than republish them. Category
+// images are royalty-free Pexels stock (see public/inspiration).
+//
+// We use a hand-checked curated list rather than scraping the live page, because
+// the source markup mixes in list numbers and section tags that produce
+// malformed titles.
 
 export const INSPIRATION_SOURCE = "https://www.qf.org.qa/stories";
 
@@ -12,58 +16,16 @@ export type Story = {
   teaser: string;
 };
 
-// Live refresh: fetch the latest stories from qf.org.qa (cached hourly) and
-// merge in curated teasers/categories by URL. Falls back to the curated list on
-// any failure or if the page yields too few results, so the page is always good.
-export async function getStories(): Promise<Story[]> {
-  try {
-    const res = await fetch(INSPIRATION_SOURCE, {
-      next: { revalidate: 3600 },
-      headers: { "user-agent": "Mozilla/5.0 (compatible; XperienceBot/1.0)" },
-    });
-    if (!res.ok) return STORIES;
-    const html = await res.text();
-    const live = extractStories(html);
-    if (live.length < 3) return STORIES;
-    const curated = new Map(STORIES.map((s) => [s.href, s]));
-    return live.slice(0, 9).map((l) => {
-      const c = curated.get(l.href);
-      return {
-        title: c?.title ?? l.title,
-        href: l.href,
-        category: c?.category ?? "Story",
-        teaser: c?.teaser ?? "",
-      };
-    });
-  } catch {
-    return STORIES;
-  }
-}
+const CATEGORY_IMAGE: Record<string, string> = {
+  Research: "/inspiration/research.jpg",
+  Education: "/inspiration/education.jpg",
+  "Arts & Culture": "/inspiration/arts.jpg",
+  "Social Progress": "/inspiration/social.jpg",
+  Community: "/inspiration/community.jpg",
+};
 
-function extractStories(html: string): { title: string; href: string }[] {
-  const out: { title: string; href: string }[] = [];
-  const seen = new Set<string>();
-  const re = /<a[^>]+href="([^"]*\/stories\/[^"#?]+)"[^>]*>([\s\S]*?)<\/a>/gi;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(html)) !== null) {
-    let href = m[1];
-    if (href.startsWith("/")) href = `https://www.qf.org.qa${href}`;
-    // Only real article slugs: long, multi-word. Skips index + category pages
-    // like /stories/social-progress or /stories/education.
-    const slug = href.split("/stories/")[1]?.replace(/\/$/, "") ?? "";
-    if (slug.split("-").length < 4) continue;
-    const title = m[2]
-      .replace(/<[^>]+>/g, " ")
-      .replace(/&amp;/g, "&")
-      .replace(/&#\d+;|&[a-z]+;/gi, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-    if (title.length < 15 || title.length > 160) continue;
-    if (seen.has(href)) continue;
-    seen.add(href);
-    out.push({ title, href });
-  }
-  return out;
+export function storyImage(category: string): string {
+  return CATEGORY_IMAGE[category] ?? "/inspiration/education.jpg";
 }
 
 export const STORIES: Story[] = [
@@ -120,3 +82,7 @@ export const STORIES: Story[] = [
       "A three-year partnership uses sport to create safe, inclusive learning spaces for Palestinian children.",
   },
 ];
+
+export async function getStories(): Promise<Story[]> {
+  return STORIES;
+}

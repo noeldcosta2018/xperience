@@ -7,8 +7,8 @@ import { getStories } from "@/lib/inspiration";
 import { SearchControls } from "@/components/search/SearchControls";
 import { Portrait } from "@/components/directory/Portrait";
 import { OrgMonogram } from "@/components/directory/OrgMonogram";
-import { ExpertsMarquee } from "@/components/directory/ExpertsMarquee";
-import { StoriesScroller } from "@/components/directory/StoriesScroller";
+import { ExpertsCarousel } from "@/components/directory/ExpertsCarousel";
+import { StoriesGrid } from "@/components/directory/StoriesGrid";
 import { HlsVideo } from "@/components/directory/HlsVideo";
 
 const VIDEO_SRC =
@@ -136,7 +136,7 @@ export default async function DirectoryPage({
 
       {!active && (
         <div className="flex flex-col gap-14">
-          <ExpertsMarquee experts={experts} />
+          <ExpertsCarousel experts={experts} />
 
           <section aria-label="Qatar Foundation in motion">
             <div className="mb-5 flex items-center gap-2.5">
@@ -154,7 +154,7 @@ export default async function DirectoryPage({
             </div>
           </section>
 
-          <StoriesScroller stories={stories} />
+          <StoriesGrid stories={stories} />
         </div>
       )}
     </div>

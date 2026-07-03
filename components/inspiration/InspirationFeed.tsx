@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
-import type { Story } from "@/lib/inspiration";
+import { type Story, storyImage } from "@/lib/inspiration";
 
 const DOT: Record<string, string> = {
   Research: "bg-turquoise",
@@ -61,7 +61,7 @@ export function InspirationFeed({ stories }: { stories: Story[] }) {
         >
           <div
             className="relative aspect-[16/9] bg-cover bg-center sm:aspect-[16/7]"
-            style={{ backgroundImage: "url(/hero-campus.jpg)" }}
+            style={{ backgroundImage: `url(${storyImage(lead.category)})` }}
           >
             <div
               className="absolute inset-0"

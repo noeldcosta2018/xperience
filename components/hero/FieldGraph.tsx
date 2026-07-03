@@ -19,16 +19,6 @@ export function FieldGraph({ variant }: { variant: "base" | "reveal" }) {
       className="h-full w-full"
       aria-hidden
     >
-      <defs>
-        <filter id="xp-glow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation={reveal ? 5 : 2} result="b" />
-          <feMerge>
-            <feMergeNode in="b" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
-
       {/* faint institutional contours */}
       <g fill="none" stroke={TURQ} strokeWidth={1} opacity={reveal ? 0.14 : 0.07}>
         <path d="M -40 470 C 260 400, 520 520, 820 430 S 1240 360, 1260 380" />
@@ -65,8 +55,11 @@ export function FieldGraph({ variant }: { variant: "base" | "reveal" }) {
             return <circle key={n.id} cx={n.x} cy={n.y} r={n.big ? 3 : 2} fill={TURQ} opacity={0.4} />;
           }
           return (
-            <g key={n.id} filter="url(#xp-glow)">
-              <circle cx={n.x} cy={n.y} r={n.big ? 16 : 10} fill={color} opacity={0.14} />
+            <g key={n.id}>
+              {/* Soft glow via layered translucent halos — cheap to composite,
+                  unlike an SVG blur filter which froze the compositor. */}
+              <circle cx={n.x} cy={n.y} r={n.big ? 18 : 12} fill={color} opacity={0.1} />
+              <circle cx={n.x} cy={n.y} r={n.big ? 11 : 7} fill={color} opacity={0.18} />
               <circle cx={n.x} cy={n.y} r={n.big ? 5 : 3.5} fill={color} />
             </g>
           );

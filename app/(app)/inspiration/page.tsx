@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
-import { STORIES, INSPIRATION_SOURCE } from "@/lib/inspiration";
+import { getStories, INSPIRATION_SOURCE } from "@/lib/inspiration";
 
 export const metadata: Metadata = { title: "Inspiration · Xperience" };
 
@@ -13,7 +13,8 @@ const DOT: Record<string, string> = {
   Community: "bg-coral",
 };
 
-export default function InspirationPage() {
+export default async function InspirationPage() {
+  const stories = await getStories();
   return (
     <div className="flex flex-col gap-10">
       <header className="border-border flex flex-wrap items-end justify-between gap-4 border-b pb-6">
@@ -38,7 +39,7 @@ export default function InspirationPage() {
       </header>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {STORIES.map((s) => (
+        {stories.map((s) => (
           <a
             key={s.href}
             href={s.href}
@@ -55,7 +56,9 @@ export default function InspirationPage() {
             <h2 className="group-hover:text-coral-ink text-[17px] leading-snug font-medium transition-colors">
               {s.title}
             </h2>
-            <p className="text-muted-foreground text-sm leading-relaxed">{s.teaser}</p>
+            {s.teaser && (
+              <p className="text-muted-foreground text-sm leading-relaxed">{s.teaser}</p>
+            )}
             <span className="text-coral-ink mt-auto inline-flex items-center gap-1 pt-1 text-sm font-medium">
               Read on qf.org.qa
               <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />

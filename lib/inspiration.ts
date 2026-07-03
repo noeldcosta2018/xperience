@@ -12,6 +12,57 @@ export type Story = {
   teaser: string;
 };
 
+// Live refresh: fetch the latest stories from qf.org.qa (cached hourly) and
+// merge in curated teasers/categories by URL. Falls back to the curated list on
+// any failure or if the page yields too few results, so the page is always good.
+export async function getStories(): Promise<Story[]> {
+  try {
+    const res = await fetch(INSPIRATION_SOURCE, {
+      next: { revalidate: 3600 },
+      headers: { "user-agent": "Mozilla/5.0 (compatible; XperienceBot/1.0)" },
+    });
+    if (!res.ok) return STORIES;
+    const html = await res.text();
+    const live = extractStories(html);
+    if (live.length < 3) return STORIES;
+    const curated = new Map(STORIES.map((s) => [s.href, s]));
+    return live.slice(0, 9).map((l) => {
+      const c = curated.get(l.href);
+      return {
+        title: c?.title ?? l.title,
+        href: l.href,
+        category: c?.category ?? "Story",
+        teaser: c?.teaser ?? "",
+      };
+    });
+  } catch {
+    return STORIES;
+  }
+}
+
+function extractStories(html: string): { title: string; href: string }[] {
+  const out: { title: string; href: string }[] = [];
+  const seen = new Set<string>();
+  const re = /<a[^>]+href="([^"]*\/stories\/[^"#?]+)"[^>]*>([\s\S]*?)<\/a>/gi;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(html)) !== null) {
+    let href = m[1];
+    if (href.startsWith("/")) href = `https://www.qf.org.qa${href}`;
+    if (!/\/stories\/[a-z0-9-]{8,}/i.test(href)) continue; // skip the index link
+    const title = m[2]
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&#\d+;|&[a-z]+;/gi, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (title.length < 15 || title.length > 160) continue;
+    if (seen.has(href)) continue;
+    seen.add(href);
+    out.push({ title, href });
+  }
+  return out;
+}
+
 export const STORIES: Story[] = [
   {
     title:

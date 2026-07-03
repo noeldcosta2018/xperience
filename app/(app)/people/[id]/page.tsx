@@ -31,6 +31,7 @@ import { Badge } from "@/components/ui/badge";
 import { AffiliationForm } from "@/components/directory/AffiliationForm";
 import { InteractionForm } from "@/components/directory/InteractionForm";
 import { ProfileMediaEditor } from "@/components/directory/ProfileMediaEditor";
+import { ContactActions } from "@/components/directory/ContactActions";
 import { Mail, Phone, Link2 } from "lucide-react";
 
 function fmtDate(d: Date | null): string {
@@ -311,6 +312,18 @@ export default async function PersonProfilePage({
                 {person.phone ?? "Not set"}
               </p>
             </div>
+            {(person.primaryEmail || person.phone || person.linkedinUrl) && (
+              <div className="border-border mt-4 border-t pt-4">
+                <h3 className="text-muted-foreground mb-2.5 text-[11px] font-semibold tracking-wider uppercase">
+                  Reach out
+                </h3>
+                <ContactActions
+                  email={person.primaryEmail}
+                  phone={person.phone}
+                  linkedinUrl={person.linkedinUrl}
+                />
+              </div>
+            )}
           </section>
 
           {canEdit && !archived && (

@@ -264,15 +264,20 @@ async function main() {
   for (const persona of PERSONAS) {
     const fullName = `${persona.first} ${persona.last}`;
     const email = `${persona.first}.${persona.last}`.toLowerCase().replace(/[^a-z.]/g, "") + "@qcri-demo.qa";
+    const handle = `${persona.first}-${persona.last}`.toLowerCase().replace(/[^a-z]+/g, "-");
+    const phone = `+974 ${rand(30000000, 79999999)}`;
+    const linkedinUrl = `https://www.linkedin.com/in/${handle}`;
     const existing = await prisma.person.findFirst({ where: { primaryEmail: email } });
     if (existing) {
-      // keep re-runs idempotent,refresh the signal fields only
+      // keep re-runs idempotent, refresh the signal + contact fields
       await prisma.person.update({
         where: { id: existing.id },
         data: {
           publicationCount: persona.publicationCount,
           engagementCount: persona.engagementCount,
           openToEngage: persona.openToEngage,
+          phone: existing.phone ?? phone,
+          linkedinUrl: existing.linkedinUrl ?? linkedinUrl,
         },
       });
       await prisma.affiliation.updateMany({
@@ -289,6 +294,8 @@ async function main() {
         honorific: persona.honorific,
         gender: persona.gender,
         primaryEmail: email,
+        phone,
+        linkedinUrl,
         locationType,
         country: persona.country,
         region: persona.region,

@@ -60,6 +60,11 @@ export type MatchPerson = {
   engagementCount: number;
   openToEngage: boolean;
   inferredSkills: { name: string; confidence: number }[];
+  // Contact channels for reaching out (shown to authenticated users; never part
+  // of the matching signal).
+  email: string | null;
+  phone: string | null;
+  linkedinUrl: string | null;
 };
 
 export function toMatchPerson(p: CandidateRecord): MatchPerson {
@@ -81,6 +86,9 @@ export function toMatchPerson(p: CandidateRecord): MatchPerson {
     engagementCount: p.engagementCount,
     openToEngage: p.openToEngage,
     inferredSkills: p.inferredSkills.map((s) => ({ name: s.name, confidence: s.confidence })),
+    email: p.primaryEmail,
+    phone: p.phone,
+    linkedinUrl: p.linkedinUrl,
   };
 }
 

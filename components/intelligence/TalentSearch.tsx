@@ -14,6 +14,7 @@ import {
   Check,
 } from "lucide-react";
 import { Portrait } from "@/components/directory/Portrait";
+import { ContactActions } from "@/components/directory/ContactActions";
 import { XperienceButton } from "@/components/ui/xperience-button";
 
 type MatchPerson = {
@@ -30,6 +31,9 @@ type MatchPerson = {
   engagementCount: number;
   openToEngage: boolean;
   inferredSkills: { name: string; confidence: number }[];
+  email: string | null;
+  phone: string | null;
+  linkedinUrl: string | null;
 };
 
 type Match = {
@@ -401,8 +405,22 @@ function BriefingPanel({
         </div>
       </div>
 
-      {/* Executive briefing */}
       <div className="p-5">
+        {/* Reach out */}
+        {(person.email || person.phone || person.linkedinUrl) && (
+          <div className="border-border mb-5 border-b pb-5">
+            <h3 className="text-muted-foreground mb-2.5 text-[11px] font-semibold tracking-wider uppercase">
+              Reach out
+            </h3>
+            <ContactActions
+              email={person.email}
+              phone={person.phone}
+              linkedinUrl={person.linkedinUrl}
+            />
+          </div>
+        )}
+
+        {/* Executive briefing */}
         <h3 className="text-muted-foreground mb-2.5 text-[11px] font-semibold tracking-wider uppercase">
           Executive briefing
         </h3>

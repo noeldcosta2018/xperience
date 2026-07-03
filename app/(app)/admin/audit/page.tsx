@@ -60,7 +60,7 @@ export default async function AdminAuditPage({
             <tr key={r.id} data-testid="audit-row" className="border-t">
               <td className="text-muted-foreground p-2 text-xs">{fmt(r.createdAt)}</td>
               <td className="p-2">{r.userEmail}</td>
-              <td className="p-2"><Badge variant="secondary">{r.action}</Badge></td>
+              <td className="p-2"><Badge variant="secondary">{t(`admin.action${r.action}`)}</Badge></td>
               <td className="p-2 text-xs">{r.resourceType} · {r.resourceId.slice(0, 8)}</td>
             </tr>
           ))}

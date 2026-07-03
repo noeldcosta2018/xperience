@@ -49,7 +49,7 @@ export default async function PositionsPage() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <span className="font-medium">{p.title}</span>
-                  <Badge variant="secondary">{p.status}</Badge>
+                  <Badge variant="secondary">{t(`pos.status${p.status}`)}</Badge>
                 </div>
                 <div className="flex items-center gap-2 text-sm">
                   <Badge variant="outline">{TYPE_LABEL[p.type] ?? p.type}</Badge>

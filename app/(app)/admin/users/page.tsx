@@ -68,7 +68,13 @@ export default async function AdminUsersPage() {
                   <button type="submit" className="text-xs underline">{t("admin.users.save")}</button>
                 </form>
               </td>
-              <td className="p-2"><Badge variant="secondary">{u.status}</Badge></td>
+              <td className="p-2">
+                <Badge variant="secondary">
+                  {u.status === "ACTIVE"
+                    ? t("admin.users.statusActive")
+                    : t("admin.users.statusSuspended")}
+                </Badge>
+              </td>
             </tr>
           ))}
         </tbody>

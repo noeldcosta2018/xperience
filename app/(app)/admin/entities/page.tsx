@@ -47,7 +47,11 @@ export default async function AdminEntitiesPage() {
                 <option value="ACTIVE">{t("admin.entities.statusActive")}</option>
                 <option value="INACTIVE">{t("admin.entities.statusInactive")}</option>
               </select>
-              <Badge variant="secondary">{e.status}</Badge>
+              <Badge variant="secondary">
+                {e.status === "ACTIVE"
+                  ? t("admin.entities.statusActive")
+                  : t("admin.entities.statusInactive")}
+              </Badge>
               <Button type="submit" variant="outline" size="sm">{t("admin.entities.save")}</Button>
             </form>
           </li>

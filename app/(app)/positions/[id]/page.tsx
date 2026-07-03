@@ -69,7 +69,7 @@ export default async function PositionBoardPage({
           </h1>
           <p className="text-muted-foreground mt-2 flex flex-wrap items-center gap-2 text-sm">
             <Badge variant="outline">{TYPE_LABEL[position.type] ?? position.type}</Badge>
-            <Badge variant="secondary">{position.status}</Badge>
+            <Badge variant="secondary">{t(`pos.status${position.status}`)}</Badge>
             <span>{position.qfEntity.name}</span>
           </p>
           {position.criteria && (

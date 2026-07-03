@@ -15,6 +15,12 @@ export const positionsDict = {
     "pos.typeAdvisory": "Advisory",
     "pos.typeOther": "Other",
 
+    // Status labels (PositionStatus enum)
+    "pos.statusOPEN": "Open",
+    "pos.statusWATCHING": "Watching",
+    "pos.statusFILLED": "Filled",
+    "pos.statusCLOSED": "Closed",
+
     // Status labels (form select)
     "pos.statusOpen": "Open",
     "pos.statusWatching": "Watching",
@@ -72,6 +78,12 @@ export const positionsDict = {
     "pos.typeLeadership": "قيادة",
     "pos.typeAdvisory": "استشاري",
     "pos.typeOther": "أخرى",
+
+    // Status labels (PositionStatus enum)
+    "pos.statusOPEN": "مفتوح",
+    "pos.statusWATCHING": "قيد المتابعة",
+    "pos.statusFILLED": "مشغول",
+    "pos.statusCLOSED": "مغلق",
 
     // Status labels (form select)
     "pos.statusOpen": "مفتوح",

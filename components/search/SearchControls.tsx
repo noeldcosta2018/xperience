@@ -70,7 +70,7 @@ export function SearchControls({
           copy and search above it. Full-bleed to the container edges. */}
       <div className="xp-hero-bleed">
         <RelationshipField>
-          <div className="mx-auto min-h-[420px] max-w-6xl px-6 py-14 sm:py-16 lg:min-h-[460px] lg:py-20">
+          <div className="mx-auto flex min-h-[calc(100svh-60px)] max-w-6xl flex-col justify-center px-6 py-14 sm:min-h-[420px] sm:justify-start sm:py-16 lg:min-h-[460px] lg:py-20">
             <div className="max-w-3xl">
               <div className="flex items-center gap-2.5">
                 <span className="bg-coral h-2 w-2" aria-hidden />
@@ -80,7 +80,7 @@ export function SearchControls({
               </div>
               <h1 className="xp-hero-title mt-5 text-4xl leading-[1.06] font-medium text-balance text-[color:var(--hero-ink)] sm:text-5xl">
                 Build{" "}
-                <span className="bg-turquoise box-decoration-clone px-1.5 text-[#0c1f1a]">
+                <span className="bg-coral box-decoration-clone px-1.5 text-white">
                   <TypingText text="stronger boards" />
                 </span>{" "}
                 for Qatar. Keep experience within reach.

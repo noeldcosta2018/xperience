@@ -19,8 +19,14 @@ export function HlsVideo({
     const video = ref.current;
     if (!video) return;
 
+    // Autoplay is only allowed while muted; React's `muted` prop isn't reliably
+    // reflected onto the element, so pin it here before attempting to play.
+    video.muted = true;
+    const tryPlay = () => video.play().catch(() => {});
+
     if (video.canPlayType("application/vnd.apple.mpegurl")) {
       video.src = src;
+      tryPlay();
       return;
     }
 
@@ -42,12 +48,14 @@ export function HlsVideo({
           const top = instance.levels.length - 1;
           instance.startLevel = top;
           instance.nextLevel = top;
+          tryPlay();
         });
         instance.loadSource(src);
         instance.attachMedia(video);
         hls = instance;
       } else {
         video.src = src;
+        tryPlay();
       }
     });
 
@@ -61,8 +69,11 @@ export function HlsVideo({
     <video
       ref={ref}
       controls
+      autoPlay
+      muted
+      loop
       playsInline
-      preload="metadata"
+      preload="auto"
       poster={poster}
       className={className}
     />

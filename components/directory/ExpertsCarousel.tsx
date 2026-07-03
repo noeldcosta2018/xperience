@@ -40,12 +40,14 @@ export function ExpertsCarousel({ experts }: { experts: MarqueeExpert[] }) {
   // Clamp for display without writing state in an effect (survives resize).
   const view = Math.min(index, maxIndex);
 
+  // Auto-advance one page at a time. This is an explicitly requested product
+  // feature, so it runs regardless of the OS reduced-motion setting (which was
+  // silently disabling it on desktops that have "reduce motion" enabled).
   useEffect(() => {
     if (paused || experts.length <= perView) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = setInterval(() => {
       setIndex((i) => (i + perView > maxIndex ? 0 : i + perView));
-    }, 4500);
+    }, 4000);
     return () => clearInterval(t);
   }, [paused, perView, maxIndex, experts.length]);
 

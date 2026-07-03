@@ -18,7 +18,13 @@ import {
 // `inline` renders the theme cards directly (no trigger, no popover) for use
 // inside the mobile nav drawer, where an absolute popover would be pushed
 // off-screen and clipped by the drawer's overflow.
-export function ThemeControls({ inline = false }: { inline?: boolean }) {
+export function ThemeControls({
+  inline = false,
+  onSelected,
+}: {
+  inline?: boolean;
+  onSelected?: () => void;
+}) {
   const active = useSyncExternalStore(subscribeTheme, currentTheme, () => "classic" as ThemeId);
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -48,7 +54,13 @@ export function ThemeControls({ inline = false }: { inline?: boolean }) {
           Appearance
         </p>
         <div className="flex flex-col gap-1.5">
-          <ThemeCardList active={active} onSelect={applyTheme} />
+          <ThemeCardList
+            active={active}
+            onSelect={(id) => {
+              applyTheme(id);
+              onSelected?.();
+            }}
+          />
         </div>
       </div>
     );

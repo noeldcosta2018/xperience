@@ -87,7 +87,7 @@ export function MobileNav({
             </nav>
 
             <div className={`mt-auto pt-4 ${dividerTop}`}>
-              <ThemeControls inline />
+              <ThemeControls inline onSelected={() => setOpen(false)} />
             </div>
 
             <div className={`text-nav-foreground/55 flex flex-col gap-1 pt-4 text-xs ${dividerTop}`}>

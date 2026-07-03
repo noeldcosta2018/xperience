@@ -380,6 +380,13 @@
         #000 66%
       );
     }
+    /* The illuminated reveal layer is driven by the cursor mask, so it has no
+       purpose on touch devices. Its SVG blur-glow filters are the heaviest part
+       of the hero to composite; dropping them here keeps mobile (and iOS
+       Safari's whole-page re-composite on a theme switch) fast and stable. */
+    .xp-hero-reveal {
+      display: none;
+    }
   }
 
   .xp-signal-ring {

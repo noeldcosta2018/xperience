@@ -1,18 +1,13 @@
-import { initials } from "@/lib/avatar";
+import { QatarCrest } from "@/components/app/QatarCrest";
 
-// Organization avatar: a monogram (initials) in a turquoise-tinted tile.
+// Organization emblem. Every organization in the directory shares the Qatar
+// institutional crest (the org name provides the distinction). `name` is kept
+// for API compatibility with existing callers.
 export function OrgMonogram({
-  name,
   className = "h-10 w-10",
 }: {
   name: string;
   className?: string;
 }) {
-  return (
-    <span
-      className={`bg-turquoise/15 text-turquoise-ink inline-flex shrink-0 items-center justify-center rounded-lg text-xs font-semibold ${className}`}
-    >
-      {initials(name)}
-    </span>
-  );
+  return <QatarCrest className={className} />;
 }

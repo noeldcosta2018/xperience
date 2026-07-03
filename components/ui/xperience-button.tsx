@@ -41,13 +41,15 @@ export interface XperienceButtonProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "color">,
     VariantProps<typeof xperienceButtonVariants> {
   loading?: boolean;
+  /** Icon rendered before the label (icon-led buttons). */
+  leadingIcon?: React.ReactNode;
   /** Icon rendered after the label; shifts a little on hover. */
   trailingIcon?: React.ReactNode;
 }
 
 export const XperienceButton = React.forwardRef<HTMLButtonElement, XperienceButtonProps>(
   function XperienceButton(
-    { className, variant, size, pill, loading = false, trailingIcon, disabled, children, type, ...props },
+    { className, variant, size, pill, loading = false, leadingIcon, trailingIcon, disabled, children, type, ...props },
     ref,
   ) {
     return (
@@ -61,7 +63,11 @@ export const XperienceButton = React.forwardRef<HTMLButtonElement, XperienceButt
         style={{ touchAction: "manipulation" }}
         {...props}
       >
-        {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+        {loading ? (
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+        ) : (
+          leadingIcon && <span className="inline-flex">{leadingIcon}</span>
+        )}
         {children}
         {trailingIcon && !loading && (
           <span className="inline-flex transition-transform duration-200 motion-safe:group-hover/xbtn:translate-x-0.5">

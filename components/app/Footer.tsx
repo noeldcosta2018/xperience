@@ -18,6 +18,15 @@ const cols: { heading: string; links: { label: string; href: string }[] }[] = [
       { label: "Import", href: "/import" },
     ],
   },
+  {
+    heading: "Support & legal",
+    links: [
+      { label: "Help centre", href: "/help" },
+      { label: "Support", href: "/support" },
+      { label: "Terms", href: "/terms" },
+      { label: "Privacy", href: "/privacy" },
+    ],
+  },
 ];
 
 export function Footer() {
@@ -33,7 +42,7 @@ export function Footer() {
             memory of the people and organizations QF knows.
           </p>
         </div>
-        <nav className="flex gap-12">
+        <nav className="flex flex-wrap gap-x-12 gap-y-8">
           {cols.map((col) => (
             <div key={col.heading}>
               <p className="text-foreground-muted mb-3 text-xs font-semibold tracking-wider uppercase">

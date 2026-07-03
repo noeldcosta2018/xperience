@@ -1,8 +1,20 @@
+import Image from "next/image";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { AuthError } from "next-auth";
+import { LogIn, ShieldCheck, Users, Network } from "lucide-react";
 import { signIn } from "@/lib/auth";
 import { getEntityBySlug } from "@/lib/tenant/entity";
+import { XperienceButton } from "@/components/ui/xperience-button";
+import { QatarCrest } from "@/components/app/QatarCrest";
+import wordmark from "../../../public/xperience-logo.png";
+
+const VALUE_POINTS = [
+  { icon: Network, text: "One shared directory of the people and organizations QF knows." },
+  { icon: ShieldCheck, text: "Shared data, segmented access — you see what your role permits." },
+  { icon: Users, text: "Relationships, expertise and history, connected across every entity." },
+];
 
 export default async function LoginPage({
   searchParams,
@@ -23,50 +35,144 @@ export default async function LoginPage({
         redirectTo: "/",
       });
     } catch (err) {
-      // Auth failures redirect back with an error flag; the redirect thrown by
-      // a successful signIn must be rethrown to let Next perform it.
       if (err instanceof AuthError) redirect("/login?error=1");
       throw err;
     }
   }
 
+  const inputClass =
+    "border-border-strong bg-background text-foreground placeholder:text-foreground-muted focus-visible:border-accent-coral focus-visible:ring-accent-coral/30 h-11 w-full rounded-lg border px-3.5 text-sm outline-none transition focus-visible:ring-2";
+
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-6 p-8">
-      <div>
-        <h1 className="text-2xl font-semibold">Sign in</h1>
-        <p className="text-muted-foreground mt-1 text-sm" data-testid="entity-name">
-          {entity ? entity.name : "QF Talent Directory"}
-        </p>
+    <main className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
+      {/* Left — branding panel */}
+      <aside className="relative hidden overflow-hidden lg:block">
+        <Image src="/hero-campus.jpg" alt="" fill priority sizes="55vw" className="object-cover" />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(160deg, rgba(122,18,48,0.86) 0%, rgba(20,12,20,0.82) 55%, rgba(11,12,16,0.9) 100%)",
+          }}
+        />
+        <div className="relative flex h-full flex-col justify-between p-12 text-white">
+          <Image src={wordmark} alt="Xperience" width={150} height={28} className="h-7 w-auto" />
+          <div className="max-w-md">
+            <p className="text-xs font-semibold tracking-[0.22em] text-white/70 uppercase">
+              Relationship Intelligence
+            </p>
+            <h2 className="xp-serif mt-4 text-4xl leading-tight font-medium text-balance">
+              Protect the institutional memory of Qatar Foundation.
+            </h2>
+            <ul className="mt-8 flex flex-col gap-4">
+              {VALUE_POINTS.map((p) => (
+                <li key={p.text} className="flex items-start gap-3 text-sm text-white/85">
+                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
+                    <p.icon className="h-4 w-4" aria-hidden />
+                  </span>
+                  <span className="leading-relaxed">{p.text}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="flex items-center gap-3 text-xs text-white/60">
+            <QatarCrest className="h-9 w-9" />
+            <span>An institutional platform for Qatar Foundation entities.</span>
+          </div>
+        </div>
+      </aside>
+
+      {/* Right — sign-in */}
+      <div className="flex flex-col justify-center px-6 py-10 sm:px-12">
+        <div className="mx-auto w-full max-w-sm">
+          <div className="mb-8 lg:hidden">
+            <Image src={wordmark} alt="Xperience" width={130} height={24} className="h-6 w-auto" />
+          </div>
+
+          <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
+          <p className="text-muted-foreground mt-1.5 text-sm" data-testid="entity-name">
+            {entity ? `${entity.name} workspace` : "QF Talent Directory"}
+          </p>
+
+          {error && (
+            <p
+              className="border-destructive/30 bg-destructive/10 text-destructive mt-5 rounded-lg border px-3.5 py-2.5 text-sm"
+              data-testid="login-error"
+              role="alert"
+            >
+              Invalid email or password. Please try again.
+            </p>
+          )}
+
+          <form action={login} className="mt-6 flex flex-col gap-4">
+            <div className="grid gap-1.5">
+              <label htmlFor="email" className="text-foreground text-sm font-medium">
+                Work email
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                placeholder="you@qf.org.qa"
+                className={inputClass}
+              />
+            </div>
+            <div className="grid gap-1.5">
+              <label htmlFor="password" className="text-foreground text-sm font-medium">
+                Password
+              </label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                required
+                placeholder="••••••••"
+                className={inputClass}
+              />
+            </div>
+            <XperienceButton
+              type="submit"
+              variant="primary"
+              size="md"
+              leadingIcon={<LogIn className="h-4 w-4" />}
+              className="mt-1 w-full"
+            >
+              Sign in
+            </XperienceButton>
+          </form>
+
+          {/* Data-sharing disclaimer */}
+          <p className="text-muted-foreground bg-muted/60 border-border mt-6 rounded-lg border px-3.5 py-3 text-xs leading-relaxed">
+            Directory records are <strong className="text-foreground">shared across QF entities</strong>{" "}
+            to preserve institutional memory. Access is segmented by your role and grants. By signing
+            in you agree to handle this information responsibly and in line with QF policy.
+          </p>
+
+          <div className="text-muted-foreground mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+            <Link href="/help" className="hover:text-foreground transition-colors">
+              Help
+            </Link>
+            <Link href="/support" className="hover:text-foreground transition-colors">
+              Support
+            </Link>
+            <Link href="/terms" className="hover:text-foreground transition-colors">
+              Terms
+            </Link>
+            <Link href="/privacy" className="hover:text-foreground transition-colors">
+              Privacy
+            </Link>
+            <span className="text-muted-foreground/70 ml-auto">
+              Need access?{" "}
+              <a href="mailto:directory-support@qf.org.qa" className="text-coral-ink hover:underline">
+                Contact us
+              </a>
+            </span>
+          </div>
+        </div>
       </div>
-
-      {error && (
-        <p className="text-destructive text-sm" data-testid="login-error">
-          Invalid email or password.
-        </p>
-      )}
-
-      <form action={login} className="flex flex-col gap-3">
-        <input
-          name="email"
-          type="email"
-          required
-          placeholder="Email"
-          className="rounded-md border px-3 py-2 text-sm"
-        />
-        <input
-          name="password"
-          type="password"
-          required
-          placeholder="Password"
-          className="rounded-md border px-3 py-2 text-sm"
-        />
-        <button
-          type="submit"
-          className="bg-primary text-primary-foreground rounded-md px-4 py-2 text-sm font-medium"
-        >
-          Sign in
-        </button>
-      </form>
     </main>
   );
 }

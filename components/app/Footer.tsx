@@ -15,6 +15,7 @@ const cols: { heading: string; links: { label: string; href: string }[] }[] = [
     heading: "Programmes",
     links: [
       { label: "Positions", href: "/positions" },
+      { label: "Inspiration", href: "/inspiration" },
       { label: "Import", href: "/import" },
     ],
   },

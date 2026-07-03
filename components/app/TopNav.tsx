@@ -38,6 +38,9 @@ export function TopNav({
           <Link href="/positions" className={linkClass}>
             Positions
           </Link>
+          <Link href="/inspiration" className={linkClass}>
+            Inspiration
+          </Link>
           {canAccessAdmin(roleName) && (
             <>
               <Link href="/import" className={linkClass}>

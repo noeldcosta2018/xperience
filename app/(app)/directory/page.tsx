@@ -2,10 +2,19 @@ import Link from "next/link";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import { parseSearchParams, hasActiveFilters } from "@/lib/search/params";
 import { searchDirectory } from "@/lib/search/query";
-import { listExpertise, listActiveTagsGrouped } from "@/lib/directory/queries";
+import { listExpertise, listActiveTagsGrouped, listFeaturedExperts } from "@/lib/directory/queries";
+import { getStories } from "@/lib/inspiration";
 import { SearchControls } from "@/components/search/SearchControls";
 import { Portrait } from "@/components/directory/Portrait";
 import { OrgMonogram } from "@/components/directory/OrgMonogram";
+import { ExpertsMarquee } from "@/components/directory/ExpertsMarquee";
+import { StoriesScroller } from "@/components/directory/StoriesScroller";
+import { HlsVideo } from "@/components/directory/HlsVideo";
+
+const VIDEO_SRC =
+  "https://stream.mux.com/6lYrz00u1JmCIor01AZCy2lftv8BNsE0101Ev28IHSt78G4.m3u8";
+const VIDEO_POSTER =
+  "https://image.mux.com/6lYrz00u1JmCIor01AZCy2lftv8BNsE0101Ev28IHSt78G4/thumbnail.jpg?width=1280&height=720&fit_mode=smartcrop";
 
 const TYPE_LABEL: Record<string, string> = {
   GOVERNMENT_BODY: "Government body",
@@ -21,10 +30,12 @@ export default async function DirectoryPage({
   const filters = parseSearchParams(await searchParams);
   const active = hasActiveFilters(filters);
 
-  const [expertise, tagCategories, results] = await Promise.all([
+  const [expertise, tagCategories, results, experts, stories] = await Promise.all([
     listExpertise(),
     listActiveTagsGrouped(),
     active ? searchDirectory(filters) : Promise.resolve(null),
+    active ? Promise.resolve([]) : listFeaturedExperts(),
+    active ? Promise.resolve([]) : getStories(),
   ]);
 
   const total = results ? results.counts.people + results.counts.organizations : 0;
@@ -124,8 +135,26 @@ export default async function DirectoryPage({
       )}
 
       {!active && (
-        <div className="xp-empty border-border text-muted-foreground rounded-xl border border-dashed py-16 text-center text-sm">
-          Enter a search or pick filters to explore the directory.
+        <div className="flex flex-col gap-14">
+          <ExpertsMarquee experts={experts} />
+
+          <section aria-label="Qatar Foundation in motion">
+            <div className="mb-5 flex items-center gap-2.5">
+              <span className="bg-coral h-2 w-2" aria-hidden />
+              <h2 className="text-muted-foreground text-xs font-medium tracking-[0.18em] uppercase">
+                Qatar Foundation in motion
+              </h2>
+            </div>
+            <div className="border-border overflow-hidden rounded-2xl border bg-black shadow-lg">
+              <HlsVideo
+                src={VIDEO_SRC}
+                poster={VIDEO_POSTER}
+                className="aspect-video w-full bg-black"
+              />
+            </div>
+          </section>
+
+          <StoriesScroller stories={stories} />
         </div>
       )}
     </div>

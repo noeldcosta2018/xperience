@@ -48,7 +48,10 @@ function extractStories(html: string): { title: string; href: string }[] {
   while ((m = re.exec(html)) !== null) {
     let href = m[1];
     if (href.startsWith("/")) href = `https://www.qf.org.qa${href}`;
-    if (!/\/stories\/[a-z0-9-]{8,}/i.test(href)) continue; // skip the index link
+    // Only real article slugs: long, multi-word. Skips index + category pages
+    // like /stories/social-progress or /stories/education.
+    const slug = href.split("/stories/")[1]?.replace(/\/$/, "") ?? "";
+    if (slug.split("-").length < 4) continue;
     const title = m[2]
       .replace(/<[^>]+>/g, " ")
       .replace(/&amp;/g, "&")

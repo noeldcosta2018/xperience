@@ -17,9 +17,8 @@ const xperienceButtonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "xp-btn-primary shadow-sm",
-        secondary:
-          "border-border-strong text-foreground hover:bg-surface-muted border bg-transparent",
+        primary: "xp-btn-primary",
+        secondary: "xp-btn-secondary",
         ghost: "text-foreground hover:text-accent-coral bg-transparent",
         signal: "xp-btn-signal border border-transparent",
       },

@@ -156,56 +156,64 @@ export default async function PersonProfilePage({
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Left: the two separate timelines (never merged) */}
         <div className="flex flex-col gap-6 lg:col-span-2">
-          <section
-            data-testid="affiliation-history"
-            className="border-l-coral bg-card rounded-xl border border-l-4 p-6"
-          >
+          <section data-testid="affiliation-history" className="bg-card rounded-xl border p-6">
             <h2 className="xp-serif text-xl font-medium">Affiliation history</h2>
-            <p className="text-muted-foreground mt-1 mb-5 text-xs">Career roles over time.</p>
+            <p className="text-muted-foreground mt-1 mb-4 text-xs">Career roles over time.</p>
             {affiliations.length === 0 ? (
               <p className="text-muted-foreground text-sm">No affiliations yet.</p>
             ) : (
-              <ul className="flex flex-col">
-                {affiliations.map((a) => (
-                  <li
-                    key={a.id}
-                    className="border-border flex items-center justify-between gap-3 border-b py-3 first:pt-0 last:border-0 last:pb-0"
-                  >
-                    <div className="text-sm">
-                      <Link
-                        href={`/organizations/${a.organizationId}`}
-                        className="hover:text-coral-ink font-medium transition-colors"
-                      >
-                        {a.organization.name}
-                      </Link>
-                      <span className="text-muted-foreground">
-                        {" "}
-                        · {a.role} · {fmtDate(a.startDate)} to{" "}
-                        {a.endDate ? fmtDate(a.endDate) : "present"}
-                      </span>
-                    </div>
-                    {a.isCurrent ? (
-                      <div className="flex shrink-0 items-center gap-2">
-                        <Badge className="bg-coral text-ink">Current</Badge>
-                        {canEdit && !archived && (
-                          <form action={closeAffiliation.bind(null, a.id)}>
-                            <button
-                              type="submit"
-                              className={buttonVariants({ variant: "outline", size: "sm", className: "rounded-full" })}
-                            >
-                              Close
-                            </button>
-                          </form>
-                        )}
-                      </div>
-                    ) : (
-                      <Badge variant="secondary" className="shrink-0">
-                        Past
-                      </Badge>
-                    )}
-                  </li>
-                ))}
-              </ul>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-muted-foreground border-border border-b text-left text-[11px] tracking-wider uppercase">
+                      <th className="py-2.5 pr-3 font-medium">Organization</th>
+                      <th className="hidden px-3 py-2.5 font-medium sm:table-cell">Role</th>
+                      <th className="px-3 py-2.5 font-medium">Period</th>
+                      <th className="py-2.5 pl-3 text-right font-medium">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {affiliations.map((a) => (
+                      <tr key={a.id} className="border-border/60 border-b last:border-0">
+                        <td className="py-3 pr-3 align-middle">
+                          <Link
+                            href={`/organizations/${a.organizationId}`}
+                            className="hover:text-coral-ink font-medium transition-colors"
+                          >
+                            {a.organization.name}
+                          </Link>
+                          <span className="text-muted-foreground block text-xs sm:hidden">{a.role}</span>
+                        </td>
+                        <td className="text-muted-foreground hidden px-3 py-3 align-middle sm:table-cell">
+                          {a.role}
+                        </td>
+                        <td className="text-muted-foreground px-3 py-3 align-middle whitespace-nowrap tabular-nums">
+                          {fmtDate(a.startDate)} to {a.endDate ? fmtDate(a.endDate) : "present"}
+                        </td>
+                        <td className="py-3 pl-3 text-right align-middle">
+                          <span className="inline-flex items-center gap-2">
+                            {a.isCurrent ? (
+                              <Badge className="bg-coral text-white">Current</Badge>
+                            ) : (
+                              <Badge variant="secondary">Past</Badge>
+                            )}
+                            {a.isCurrent && canEdit && !archived && (
+                              <form action={closeAffiliation.bind(null, a.id)}>
+                                <button
+                                  type="submit"
+                                  className={buttonVariants({ variant: "outline", size: "sm", className: "rounded-full" })}
+                                >
+                                  Close
+                                </button>
+                              </form>
+                            )}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
             {canEdit && !archived && (
               <div className="border-border mt-5 border-t pt-5">
@@ -218,43 +226,53 @@ export default async function PersonProfilePage({
             )}
           </section>
 
-          <section
-            data-testid="interaction-history"
-            className="border-l-turquoise bg-card rounded-xl border border-l-4 p-6"
-          >
+          <section data-testid="interaction-history" className="bg-card rounded-xl border p-6">
             <h2 className="xp-serif text-xl font-medium">QF interaction history</h2>
-            <p className="text-muted-foreground mt-1 mb-5 text-xs">
+            <p className="text-muted-foreground mt-1 mb-4 text-xs">
               QF&apos;s own touchpoints, separate from career.
             </p>
             {interactions.length === 0 ? (
               <p className="text-muted-foreground text-sm">No interactions yet.</p>
             ) : (
-              <ul className="flex flex-col">
-                {interactions.map((i) => (
-                  <li
-                    key={i.id}
-                    className="border-border flex items-center justify-between gap-3 border-b py-3 first:pt-0 last:border-0 last:pb-0"
-                  >
-                    <div className="text-sm">
-                      <Badge variant="outline" className="border-turquoise/40 text-turquoise-ink">
-                        {i.type}
-                      </Badge>{" "}
-                      <span className="font-medium">{i.title}</span>
-                      <span className="text-muted-foreground"> · {fmtDate(i.startDate)}</span>
-                    </div>
-                    {canRemove && !archived && (
-                      <form action={softDeleteInteraction.bind(null, i.id)}>
-                        <button
-                          type="submit"
-                          className={buttonVariants({ variant: "outline", size: "sm", className: "rounded-full" })}
-                        >
-                          Remove
-                        </button>
-                      </form>
-                    )}
-                  </li>
-                ))}
-              </ul>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-muted-foreground border-border border-b text-left text-[11px] tracking-wider uppercase">
+                      <th className="py-2.5 pr-3 font-medium">Type</th>
+                      <th className="px-3 py-2.5 font-medium">Engagement</th>
+                      <th className="px-3 py-2.5 font-medium">Date</th>
+                      {canRemove && !archived && <th className="py-2.5 pl-3" />}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {interactions.map((i) => (
+                      <tr key={i.id} className="border-border/60 border-b last:border-0">
+                        <td className="py-3 pr-3 align-middle">
+                          <Badge variant="outline" className="border-turquoise/40 text-turquoise-ink">
+                            {i.type}
+                          </Badge>
+                        </td>
+                        <td className="px-3 py-3 align-middle font-medium">{i.title}</td>
+                        <td className="text-muted-foreground px-3 py-3 align-middle whitespace-nowrap tabular-nums">
+                          {fmtDate(i.startDate)}
+                        </td>
+                        {canRemove && !archived && (
+                          <td className="py-3 pl-3 text-right align-middle">
+                            <form action={softDeleteInteraction.bind(null, i.id)}>
+                              <button
+                                type="submit"
+                                className={buttonVariants({ variant: "outline", size: "sm", className: "rounded-full" })}
+                              >
+                                Remove
+                              </button>
+                            </form>
+                          </td>
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
             {canInteract && !archived && (
               <div className="border-border mt-5 border-t pt-5">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Building2, Users } from "lucide-react";
 import { listPositions } from "@/lib/succession/queries";
 import { getSessionContext } from "@/lib/auth/session";
 import { canRegisterPositions } from "@/lib/access/can";
@@ -39,20 +40,23 @@ export default async function PositionsPage() {
             <li key={p.id}>
               <Link
                 href={`/positions/${p.id}`}
-                className="bg-card hover:border-coral/50 flex flex-col gap-3 rounded-xl border p-5 transition-colors duration-200"
+                className="xp-result-card bg-card hover:border-coral/50 flex flex-col gap-3 rounded-xl border p-5 transition-colors duration-200"
               >
                 <div className="flex items-start justify-between gap-3">
                   <span className="font-medium">{p.title}</span>
                   <Badge variant="secondary">{p.status}</Badge>
                 </div>
-                <div className="text-muted-foreground flex items-center justify-between text-sm">
-                  <span className="flex items-center gap-2">
-                    <Badge variant="outline">{TYPE_LABEL[p.type] ?? p.type}</Badge>
-                    {p.qfEntity.name}
-                  </span>
-                  <span className="text-coral-ink font-medium">
+                <div className="flex items-center gap-2 text-sm">
+                  <Badge variant="outline">{TYPE_LABEL[p.type] ?? p.type}</Badge>
+                  <span className="text-coral-ink ml-auto inline-flex items-center gap-1.5 font-medium">
+                    <Users className="h-3.5 w-3.5" aria-hidden />
                     {p._count.mappings} candidate{p._count.mappings === 1 ? "" : "s"}
                   </span>
+                </div>
+                <div className="border-border text-muted-foreground flex items-center gap-1.5 border-t pt-3 text-xs">
+                  <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  Requested by
+                  <span className="text-foreground font-medium">{p.qfEntity.name}</span>
                 </div>
               </Link>
             </li>

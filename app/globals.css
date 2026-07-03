@@ -93,9 +93,9 @@
   --border: #2f2f34;
   --border-strong: #3d3d44;
   --accent-teal: #4fe3c1;
-  --accent-coral: #ff5a36;
-  --accent-coral-hover: #ff7355;
-  --focus-ring: #ff5a36;
+  --accent-coral: #a81d47;
+  --accent-coral-hover: #7f1233;
+  --focus-ring: #a81d47;
   --hero-overlay: #131315;
   --signal-line: color-mix(in oklab, #4fe3c1 20%, transparent);
 
@@ -106,7 +106,7 @@
   --ink-elevated: #1c1c20;
 
   /* adaptive accent text (deep on light, bright on dark) */
-  --coral-ink: #ff6a47;
+  --coral-ink: #dd7090;
   --turquoise-ink: #4fe3c1;
 
   /* hero surface tokens (so one hero DOM adapts per theme) */
@@ -124,7 +124,7 @@
 
   /* theme-specific literals */
   --destructive: #f2685f;
-  --primary-foreground: #131315;
+  --primary-foreground: #ffffff;
   --accent-foreground: #10201c;
   --chart-1: #ff5a36;
   --chart-2: #4fe3c1;
@@ -174,8 +174,8 @@
   --border: #232833;
   --border-strong: #333a48;
   --accent-teal: #45e0c4;
-  --accent-coral: #ff5a36;
-  --accent-coral-hover: #ff7355;
+  --accent-coral: #b52250;
+  --accent-coral-hover: #8a1538;
   --focus-ring: #45e0c4;
   --hero-overlay: #07080b;
   --signal-line: color-mix(in oklab, #45e0c4 22%, transparent);
@@ -185,11 +185,11 @@
   --ink: #0b0c10;
   --ink-elevated: #14161c;
 
-  --coral-ink: #ff6a47;
+  --coral-ink: #e57a97;
   --turquoise-ink: #45e0c4;
 
   --destructive: #f2685f;
-  --primary-foreground: #131315;
+  --primary-foreground: #ffffff;
   --accent-foreground: #06201c;
   --chart-1: #ff5a36;
   --chart-2: #45e0c4;
@@ -205,9 +205,9 @@
   --hero-search-focus: #45e0c4;
   --hero-search-ink: #f6f8fc;
   --hero-search-ph: rgba(238, 241, 246, 0.4);
-  --hero-display-family: var(--font-display), system-ui, sans-serif;
-  --hero-display-transform: uppercase;
-  --hero-display-tracking: 0.005em;
+  --hero-display-family: var(--font-serif), Georgia, serif;
+  --hero-display-transform: none;
+  --hero-display-tracking: -0.01em;
 }
 
 /* ===== SIGNAL LIGHT + HORIZON LIGHT (editorial ivory) ================= */
@@ -224,9 +224,9 @@
   --border: #e3e8f0;
   --border-strong: #cdd6e3;
   --accent-teal: #14bda3;
-  --accent-coral: #ff5a36;
-  --accent-coral-hover: #e8492a;
-  --focus-ring: #ff5a36;
+  --accent-coral: #8a1538;
+  --accent-coral-hover: #6f1029;
+  --focus-ring: #8a1538;
   --hero-overlay: #dfe6f2;
   --signal-line: color-mix(in oklab, #0f9d8a 26%, transparent);
 
@@ -235,11 +235,11 @@
   --ink: #eef2f8;
   --ink-elevated: #ffffff;
 
-  --coral-ink: #cc3d1c;
+  --coral-ink: #8a1538;
   --turquoise-ink: #0f9d8a;
 
   --destructive: #c23a20;
-  --primary-foreground: #131315;
+  --primary-foreground: #ffffff;
   --accent-foreground: #0c1f1a;
   --chart-1: #ff5a36;
   --chart-2: #0f9d8a;
@@ -255,9 +255,9 @@
   --hero-search-focus: #ff5a36;
   --hero-search-ink: #0f2038;
   --hero-search-ph: rgba(15, 32, 56, 0.45);
-  --hero-display-family: var(--font-display), system-ui, sans-serif;
-  --hero-display-transform: uppercase;
-  --hero-display-tracking: 0.005em;
+  --hero-display-family: var(--font-serif), Georgia, serif;
+  --hero-display-transform: none;
+  --hero-display-tracking: -0.01em;
 }
 
 /* ===== COBALT INTELLIGENCE (saturated cobalt) ========================== */
@@ -273,8 +273,8 @@
   --border: #2b3a6a;
   --border-strong: #3a4c82;
   --accent-teal: #5ce0cf;
-  --accent-coral: #ff6a47;
-  --accent-coral-hover: #ff8163;
+  --accent-coral: #c02a58;
+  --accent-coral-hover: #8a1538;
   --focus-ring: #5ce0cf;
   --hero-overlay: #0d1b4d;
   --signal-line: color-mix(in oklab, #5ce0cf 26%, transparent);
@@ -284,11 +284,11 @@
   --ink: #10205a;
   --ink-elevated: #16265f;
 
-  --coral-ink: #ff8566;
+  --coral-ink: #eb8299;
   --turquoise-ink: #5ce0cf;
 
   --destructive: #ff7d73;
-  --primary-foreground: #0a1020;
+  --primary-foreground: #ffffff;
   --accent-foreground: #06201c;
   --chart-1: #ff6a47;
   --chart-2: #5ce0cf;
@@ -304,9 +304,9 @@
   --hero-search-focus: #5ce0cf;
   --hero-search-ink: #ffffff;
   --hero-search-ph: rgba(234, 240, 251, 0.5);
-  --hero-display-family: var(--font-display), system-ui, sans-serif;
-  --hero-display-transform: uppercase;
-  --hero-display-tracking: 0.005em;
+  --hero-display-family: var(--font-serif), Georgia, serif;
+  --hero-display-transform: none;
+  --hero-display-tracking: -0.01em;
 }
 
 @layer base {
@@ -425,19 +425,58 @@
 
 @layer components {
   /* primary: coral -> warm-orange, strong but not neon */
+  /* Dimensional, glossy burgundy action button */
   .xp-btn-primary {
-    background-image: linear-gradient(135deg, var(--accent-coral) 0%, #ff7a2f 100%);
-    color: var(--primary-foreground);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28),
-      0 8px 22px -10px color-mix(in oklab, var(--accent-coral) 65%, transparent);
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--accent-coral) 82%, #ffffff 18%) 0%,
+      var(--accent-coral) 46%,
+      var(--accent-coral-hover) 100%
+    );
+    color: #ffffff;
+    border: 1px solid color-mix(in oklab, var(--accent-coral-hover) 72%, #000000 28%);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.22);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      inset 0 -1px 1px rgba(0, 0, 0, 0.18),
+      0 1px 2px rgba(0, 0, 0, 0.25),
+      0 10px 22px -10px color-mix(in oklab, var(--accent-coral) 55%, transparent);
   }
   .xp-btn-primary:hover:not(:disabled) {
-    filter: brightness(1.06);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32),
-      0 12px 28px -10px color-mix(in oklab, var(--accent-coral) 75%, transparent);
+    filter: brightness(1.05);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      inset 0 -1px 1px rgba(0, 0, 0, 0.2),
+      0 2px 4px rgba(0, 0, 0, 0.28),
+      0 14px 30px -10px color-mix(in oklab, var(--accent-coral) 65%, transparent);
   }
   .xp-btn-primary:active:not(:disabled) {
-    filter: brightness(0.97);
+    filter: brightness(0.95);
+    box-shadow:
+      inset 0 2px 3px rgba(0, 0, 0, 0.32),
+      0 1px 2px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Dimensional light/surface secondary button */
+  .xp-btn-secondary {
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--surface) 92%, #ffffff 8%) 0%,
+      var(--surface) 100%
+    );
+    color: var(--foreground);
+    border: 1px solid var(--border-strong);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 1px 2px rgba(0, 0, 0, 0.12),
+      0 6px 16px -12px rgba(0, 0, 0, 0.35);
+  }
+  .xp-btn-secondary:hover:not(:disabled) {
+    background-image: linear-gradient(180deg, var(--surface-muted) 0%, var(--surface) 100%);
+    border-color: color-mix(in oklab, var(--border-strong) 60%, var(--accent-coral) 40%);
+  }
+  .xp-btn-secondary:active:not(:disabled) {
+    box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.16);
   }
 
   /* signal: reserved high-value action; spectral border, animated on
@@ -529,16 +568,7 @@
   display: block;
 }
 
-/* Condensed uppercase display heading for every redesign theme */
-[data-theme="signal-dark"] .xp-hero-title,
-[data-theme="signal-light"] .xp-hero-title,
-[data-theme="cobalt"] .xp-hero-title,
-[data-theme="horizon-dark"] .xp-hero-title,
-[data-theme="horizon-light"] .xp-hero-title {
-  font-weight: 800;
-  font-size: clamp(2.6rem, 6.2vw, 4.6rem);
-  line-height: 0.94;
-}
+/* Hero heading uses the editorial serif in every theme (matches sign-in). */
 
 /* =========================================================
    SURFACE: GLASS  (Signal Dark, Horizon Dark)
@@ -676,13 +706,18 @@
 }
 /* Cobalt inverts the CTA: pale pill instead of coral fill */
 [data-surface="cobalt"] .xp-btn-primary {
-  background-image: none;
+  background-image: linear-gradient(180deg, #ffffff 0%, #dfe6f4 100%);
   background-color: #e6ecf8;
   color: #12205a;
+  border-color: rgba(255, 255, 255, 0.7);
+  text-shadow: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 8px 18px -10px rgba(0, 0, 0, 0.5);
 }
 [data-surface="cobalt"] .xp-btn-primary:hover:not(:disabled) {
-  background-color: #ffffff;
-  filter: none;
+  filter: brightness(1.03);
 }
 
 /* ---- Scope tabs: underlined (glass/editorial) vs pale-pill (cobalt) ---- */
@@ -926,6 +961,35 @@ select optgroup {
 }
 .xp-acc-body {
   padding: 0.25rem 0.25rem 1.1rem;
+}
+
+/* Auto-scrolling experts marquee */
+.xp-marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%);
+}
+.xp-marquee-track {
+  display: flex;
+  gap: 1rem;
+  width: max-content;
+  animation: xp-marquee 52s linear infinite;
+}
+.xp-marquee:hover .xp-marquee-track {
+  animation-play-state: paused;
+}
+@keyframes xp-marquee {
+  to {
+    transform: translateX(calc(-50% - 0.5rem));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xp-marquee-track {
+    animation: none;
+  }
+  .xp-marquee {
+    overflow-x: auto;
+  }
 }
 
 /* Footer */

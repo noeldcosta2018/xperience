@@ -93,6 +93,37 @@ export async function listExpertise() {
   return prisma.expertise.findMany({ orderBy: { name: "asc" } });
 }
 
+// Featured experts for the directory landing marquee: active people with a
+// current affiliation, with their current role + organization.
+export async function listFeaturedExperts() {
+  const rows = await prisma.person.findMany({
+    where: { deletedAt: null, affiliations: { some: { isCurrent: true } } },
+    select: {
+      id: true,
+      fullName: true,
+      honorific: true,
+      gender: true,
+      photoUrl: true,
+      affiliations: {
+        where: { isCurrent: true },
+        take: 1,
+        select: { role: true, organization: { select: { name: true } } },
+      },
+    },
+    orderBy: { updatedAt: "desc" },
+    take: 18,
+  });
+  return rows.map((p) => ({
+    id: p.id,
+    fullName: p.fullName,
+    honorific: p.honorific,
+    gender: p.gender as string | null,
+    photoUrl: p.photoUrl,
+    role: p.affiliations[0]?.role ?? "Expert",
+    org: p.affiliations[0]?.organization.name ?? "Qatar Foundation",
+  }));
+}
+
 export async function listEntities() {
   return prisma.qFEntity.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } });
 }

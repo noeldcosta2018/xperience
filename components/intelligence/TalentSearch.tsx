@@ -124,7 +124,7 @@ export function TalentSearch({ suggestions }: { suggestions: string[] }) {
               No strong matches. Try describing the need differently.
             </p>
           ) : (
-            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)]">
+            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)]">
               <ul className="flex flex-col gap-4">
                 {matches.map((m) => (
                   <li key={m.person.id}>
@@ -388,12 +388,15 @@ function BriefingPanel({
           </div>
         </div>
 
-        <div className="mt-5 flex items-end justify-between gap-3">
-          <div className="flex gap-6">
-            <Stat label="Entity" value={person.org ?? "—"} icon={<Building2 className="h-3.5 w-3.5" />} />
-            <Stat label="Publications" value={String(person.publicationCount)} />
-            <Stat label="Engagements" value={String(person.engagementCount)} />
-          </div>
+        <div className="mt-5 flex items-end gap-4">
+          <Stat
+            label="Entity"
+            value={person.org ?? "—"}
+            icon={<Building2 className="h-3.5 w-3.5 shrink-0" />}
+            className="min-w-0 flex-1"
+          />
+          <Stat label="Publications" value={String(person.publicationCount)} className="shrink-0" />
+          <Stat label="Engagements" value={String(person.engagementCount)} className="shrink-0" />
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {person.openToEngage && (
@@ -483,16 +486,18 @@ function Stat({
   label,
   value,
   icon,
+  className = "",
 }: {
   label: string;
   value: string;
   icon?: React.ReactNode;
+  className?: string;
 }) {
   return (
-    <div className="min-w-0">
-      <p className="flex items-center gap-1 truncate text-sm font-semibold text-white">
+    <div className={`min-w-0 ${className}`}>
+      <p className="flex items-center gap-1 text-sm font-semibold text-white">
         {icon}
-        {value}
+        <span className="truncate">{value}</span>
       </p>
       <p className="text-[11px] tracking-wide text-white/55 uppercase">{label}</p>
     </div>

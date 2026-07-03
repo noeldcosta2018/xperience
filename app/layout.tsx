@@ -34,10 +34,12 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">
-        {/* Apply the saved theme before paint (default: dark) to avoid a flash. */}
+        {/* Resolve + apply the theme before paint (data-theme + .dark) to avoid a
+            flash. First visit follows the OS preference (Obsidian or Dawn);
+            Midnight is only ever a deliberate choice. Legacy values migrate. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('xp-theme');var d=document.documentElement;if(t==='light'){d.classList.remove('dark')}else{d.classList.add('dark')}}catch(e){}})();`,
+            __html: `(function(){try{var s=localStorage.getItem('xp-theme');if(s==='light')s='dawn';else if(s==='dark')s='obsidian';var ok=s==='obsidian'||s==='dawn'||s==='midnight';var t=ok?s:((window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'dawn':'obsidian');var el=document.documentElement;el.setAttribute('data-theme',t);if(t==='dawn'){el.classList.remove('dark')}else{el.classList.add('dark')}}catch(e){document.documentElement.setAttribute('data-theme','obsidian');document.documentElement.classList.add('dark')}})();`,
           }}
         />
         {children}

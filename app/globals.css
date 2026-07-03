@@ -57,100 +57,166 @@
   --color-ink: var(--ink);
   --color-ink-elevated: var(--ink-elevated);
   --color-gold: var(--gold);
+  /* Semantic theme tokens (data-theme driven) */
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-muted: var(--surface-muted);
+  --color-foreground-muted: var(--foreground-muted);
+  --color-border-strong: var(--border-strong);
+  --color-accent-teal: var(--accent-teal);
+  --color-accent-coral: var(--accent-coral);
+  --color-accent-coral-hover: var(--accent-coral-hover);
+  --color-focus-ring: var(--focus-ring);
+  --color-signal-line: var(--signal-line);
 }
 
 /* Xperience — Qatar Foundation Relationship Intelligence Platform.
-   References: Qatar Foundation + DXC (not copied). Default theme is dark;
-   :root holds LIGHT, .dark holds DARK. Hero + brand accents are fixed. */
+   References: Qatar Foundation + DXC (not copied). One design system, three
+   themes selected via [data-theme]: obsidian (default dark), dawn (light),
+   midnight (cobalt dark). Semantic tokens are the source of truth; legacy
+   utility names (card / muted-foreground / coral / turquoise …) are aliased to
+   them so existing screens keep working. See docs/theme-plan.md. */
+
+/* ===== OBSIDIAN (default) + shared aliases ============================== */
 :root {
-  /* Fixed brand + hero surfaces (constant in both themes) */
-  --ink: #131315;
-  --ink-elevated: #1c1c20;
-  --coral: #ff5a36;
-  --turquoise: #4fe3c1;
+  color-scheme: dark;
+
+  /* semantic tokens */
+  --background: #131315;
+  --surface: #1c1c20;
+  --surface-raised: #232329;
+  --surface-muted: #232327;
+  --foreground: #f2f0ec;
+  --foreground-muted: #aeaba6;
+  --border: #2f2f34;
+  --border-strong: #3d3d44;
+  --accent-teal: #4fe3c1;
+  --accent-coral: #ff5a36;
+  --accent-coral-hover: #ff7355;
+  --focus-ring: #ff5a36;
+  --hero-overlay: #131315;
+  --signal-line: color-mix(in oklab, #4fe3c1 20%, transparent);
+
+  /* masthead + always-dark hero (tinted per theme) */
   --nav: #0d0d0f;
   --nav-foreground: #f2f0ec;
-  --gold: #4fe3c1;
+  --ink: #131315;
+  --ink-elevated: #1c1c20;
 
-  /* LIGHT theme */
-  --background: #f7f5f2;
-  --foreground: #1b1b1d;
-  --card: #ffffff;
-  --card-foreground: #1b1b1d;
-  --popover: #ffffff;
-  --popover-foreground: #1b1b1d;
-  --primary: #ff5a36;
-  --primary-foreground: #131315;
-  --secondary: #efeae4;
-  --secondary-foreground: #2a2a2c;
-  --muted: #efeae4;
-  --muted-foreground: #5c5a55;
-  --accent: #4fe3c1;
-  --accent-foreground: #10201c;
-  --destructive: #c23a20;
-  --border: #e5e0d9;
-  --input: #e5e0d9;
-  --ring: #ff5a36;
-
-  /* accent text tuned for the current surface (≥4.5:1) */
-  --coral-ink: #cc3d1c;
-  --turquoise-ink: #0c7d69;
-
-  --chart-1: #ff5a36;
-  --chart-2: #0c7d69;
-  --chart-3: #b58024;
-  --chart-4: #6b7079;
-  --chart-5: #c96f52;
-  --radius: 0.5rem;
-
-  --sidebar: #ffffff;
-  --sidebar-foreground: #1b1b1d;
-  --sidebar-primary: #ff5a36;
-  --sidebar-primary-foreground: #131315;
-  --sidebar-accent: #efeae4;
-  --sidebar-accent-foreground: #1b1b1d;
-  --sidebar-border: #e5e0d9;
-  --sidebar-ring: #ff5a36;
-}
-
-.dark {
-  /* DARK theme */
-  --background: #131315;
-  --foreground: #f2f0ec;
-  --card: #1c1c20;
-  --card-foreground: #f2f0ec;
-  --popover: #1c1c20;
-  --popover-foreground: #f2f0ec;
-  --primary: #ff5a36;
-  --primary-foreground: #131315;
-  --secondary: #26262b;
-  --secondary-foreground: #f2f0ec;
-  --muted: #232327;
-  --muted-foreground: #aeaba6;
-  --accent: #4fe3c1;
-  --accent-foreground: #10201c;
-  --destructive: #f2685f;
-  --border: #2f2f34;
-  --input: #34343a;
-  --ring: #ff5a36;
-
+  /* adaptive accent text (deep on light, bright on dark) */
   --coral-ink: #ff6a47;
   --turquoise-ink: #4fe3c1;
 
+  /* theme-specific literals */
+  --destructive: #f2685f;
+  --primary-foreground: #131315;
+  --accent-foreground: #10201c;
   --chart-1: #ff5a36;
   --chart-2: #4fe3c1;
   --chart-3: #e8b04b;
   --chart-4: #8a8f98;
   --chart-5: #c96f52;
 
-  --sidebar: #0d0d0f;
-  --sidebar-foreground: #f2f0ec;
-  --sidebar-primary: #ff5a36;
-  --sidebar-primary-foreground: #131315;
-  --sidebar-accent: #1c1c20;
-  --sidebar-accent-foreground: #f2f0ec;
-  --sidebar-border: #2f2f34;
-  --sidebar-ring: #ff5a36;
+  /* ---- aliases: legacy app/shadcn tokens -> semantic tokens (shared) ---- */
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--foreground);
+  --primary: var(--accent-coral);
+  --secondary: var(--surface-muted);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--surface-muted);
+  --muted-foreground: var(--foreground-muted);
+  --accent: var(--accent-teal);
+  --input: var(--border-strong);
+  --ring: var(--focus-ring);
+  --coral: var(--accent-coral);
+  --turquoise: var(--accent-teal);
+  --gold: var(--accent-teal);
+  --radius: 0.5rem;
+
+  --sidebar: var(--nav);
+  --sidebar-foreground: var(--nav-foreground);
+  --sidebar-primary: var(--accent-coral);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--surface);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--focus-ring);
+}
+
+/* ===== DAWN (light) ==================================================== */
+[data-theme="dawn"] {
+  color-scheme: light;
+
+  --background: #f7f5f2;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-muted: #eaeef3;
+  --foreground: #142033;
+  --foreground-muted: #55606f;
+  --border: #e2e2dd;
+  --border-strong: #cfd3d9;
+  --accent-teal: #14bda3;
+  --accent-coral: #ff5a36;
+  --accent-coral-hover: #e8492a;
+  --focus-ring: #ff5a36;
+  --hero-overlay: #131315;
+  --signal-line: color-mix(in oklab, #0c7d69 30%, transparent);
+
+  --nav: #14181f;
+  --nav-foreground: #f2f0ec;
+  --ink: #131315;
+  --ink-elevated: #1c1c20;
+
+  --coral-ink: #cc3d1c;
+  --turquoise-ink: #0c7d69;
+
+  --destructive: #c23a20;
+  --primary-foreground: #131315;
+  --accent-foreground: #0c1f1a;
+  --chart-1: #ff5a36;
+  --chart-2: #0c7d69;
+  --chart-3: #b58024;
+  --chart-4: #6b7079;
+  --chart-5: #c96f52;
+}
+
+/* ===== MIDNIGHT (cobalt dark) ========================================== */
+[data-theme="midnight"] {
+  color-scheme: dark;
+
+  --background: #0a1020;
+  --surface: #121a2e;
+  --surface-raised: #182238;
+  --surface-muted: #161f34;
+  --foreground: #eaf0fb;
+  --foreground-muted: #9aa8c4;
+  --border: #24304a;
+  --border-strong: #33436a;
+  --accent-teal: #5ce0cf;
+  --accent-coral: #ff5a36;
+  --accent-coral-hover: #ff7355;
+  --focus-ring: #ff6a47;
+  --hero-overlay: #0b1224;
+  --signal-line: color-mix(in oklab, #7fb6ff 26%, transparent);
+
+  --nav: #070c18;
+  --nav-foreground: #eaf0fb;
+  --ink: #0b1224;
+  --ink-elevated: #16203a;
+
+  --coral-ink: #ff7357;
+  --turquoise-ink: #5ce0cf;
+
+  --destructive: #f2685f;
+  --primary-foreground: #0a1020;
+  --accent-foreground: #06201c;
+  --chart-1: #ff5a36;
+  --chart-2: #5ce0cf;
+  --chart-3: #e8b04b;
+  --chart-4: #7fb6ff;
+  --chart-5: #c96f52;
 }
 
 @layer base {
@@ -257,5 +323,71 @@
   100% {
     transform: scale(5);
     opacity: 0;
+  }
+}
+
+/* XperienceButton treatments ---------------------------------------------- */
+@property --xp-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@layer components {
+  /* primary: coral -> warm-orange, strong but not neon */
+  .xp-btn-primary {
+    background-image: linear-gradient(135deg, var(--accent-coral) 0%, #ff7a2f 100%);
+    color: var(--primary-foreground);
+  }
+  .xp-btn-primary:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+  .xp-btn-primary:active:not(:disabled) {
+    filter: brightness(0.97);
+  }
+
+  /* signal: reserved high-value action; spectral border, animated on
+     interaction only, static under reduced-motion */
+  .xp-btn-signal {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--surface);
+    color: var(--foreground);
+  }
+  .xp-btn-signal::before {
+    content: "";
+    position: absolute;
+    inset: -1.5px;
+    z-index: -1;
+    border-radius: inherit;
+    background: conic-gradient(
+      from var(--xp-angle),
+      var(--accent-coral),
+      #ff9a3c,
+      var(--accent-teal),
+      #7fb6ff,
+      var(--accent-coral)
+    );
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+  .xp-btn-signal:hover::before,
+  .xp-btn-signal:focus-visible::before,
+  .xp-btn-signal:active::before {
+    opacity: 1;
+    animation: xp-spin 3s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .xp-btn-signal:hover::before,
+    .xp-btn-signal:focus-visible::before,
+    .xp-btn-signal:active::before {
+      animation: none;
+    }
+  }
+}
+
+@keyframes xp-spin {
+  to {
+    --xp-angle: 360deg;
   }
 }

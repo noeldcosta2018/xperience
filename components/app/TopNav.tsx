@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { signOutAction } from "@/lib/auth/actions";
 import { canAccessAdmin } from "@/lib/access/can";
-import { ThemeToggle } from "@/components/app/ThemeToggle";
+import { ThemeControls } from "@/components/app/ThemeControls";
 import wordmark from "../../public/xperience-logo.png";
 
 // Xperience top navigation: centred wordmark on a near-black institutional
@@ -72,7 +72,7 @@ export function TopNav({
           <span className="rounded-full border border-white/20 px-2.5 py-0.5 text-nav-foreground/80">
             {roleName}
           </span>
-          <ThemeToggle />
+          <ThemeControls />
           <form action={signOutAction}>
             <button
               type="submit"

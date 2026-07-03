@@ -2,7 +2,7 @@
 
 import { Search, ArrowRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { XperienceButton } from "@/components/ui/xperience-button";
 import { VoiceInput } from "@/components/voice/VoiceInput";
 import { RelationshipField } from "@/components/hero/RelationshipField";
 import type { SearchFilters } from "@/lib/search/params";
@@ -82,13 +82,15 @@ export function SearchControls({
                     <VoiceInput targetId="directory-q" />
                   </div>
                 </div>
-                <Button
+                <XperienceButton
                   type="submit"
-                  className="h-14 gap-2 rounded-full px-7 text-[15px] sm:h-auto sm:self-stretch"
+                  variant="primary"
+                  pill
+                  trailingIcon={<ArrowRight className="h-4 w-4" />}
+                  className="h-14 px-7 text-[15px] sm:self-stretch"
                 >
                   Search
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
+                </XperienceButton>
               </div>
             </div>
           </div>
@@ -245,15 +247,15 @@ export function SearchControls({
           </fieldset>
 
           <div className="border-border flex justify-end border-t pt-5">
-            <Button
+            <XperienceButton
               type="submit"
-              variant="outline"
+              variant="secondary"
               data-testid="apply-filters"
-              className="gap-2 rounded-full px-6"
+              trailingIcon={<ArrowRight className="h-4 w-4" />}
+              className="px-6"
             >
               Apply filters
-              <ArrowRight className="h-4 w-4" />
-            </Button>
+            </XperienceButton>
           </div>
         </div>
       </div>

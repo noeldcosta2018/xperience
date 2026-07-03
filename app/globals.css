@@ -380,11 +380,13 @@
         #000 66%
       );
     }
-    /* The illuminated reveal layer is driven by the cursor mask, so it has no
-       purpose on touch devices. Its SVG blur-glow filters are the heaviest part
-       of the hero to composite; dropping them here keeps mobile (and iOS
-       Safari's whole-page re-composite on a theme switch) fast and stable. */
-    .xp-hero-reveal {
+    /* The network field (two masked SVG layers) is cursor-driven, so it has no
+       purpose on touch devices — yet masked SVGs are expensive to composite and
+       can make a phone GPU stutter (dead-feeling taps/scroll, stalled repaints
+       on a theme change). Drop both layers on touch; keep the scrims so text
+       stays legible over the flat background or photo hero. */
+    .xp-hero-reveal,
+    .xp-field-base {
       display: none;
     }
   }

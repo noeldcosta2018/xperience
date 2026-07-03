@@ -46,7 +46,7 @@ export function MobileNav({
         onClick={() => setOpen(true)}
         aria-label="Open menu"
         aria-expanded={open}
-        className="text-nav-foreground/80 hover:text-nav-foreground -ml-1 inline-flex h-9 w-9 items-center justify-center rounded-lg"
+        className="text-nav-foreground/80 hover:text-nav-foreground -ml-1.5 inline-flex h-10 w-10 touch-manipulation items-center justify-center rounded-lg"
       >
         <Menu className="h-5 w-5" />
       </button>
@@ -58,7 +58,7 @@ export function MobileNav({
             onClick={() => setOpen(false)}
             className="absolute inset-0 bg-black/50 backdrop-blur-[1px]"
           />
-          <div className="bg-nav text-nav-foreground absolute inset-y-0 left-0 flex w-80 max-w-[86%] flex-col gap-5 overflow-y-auto p-6 shadow-2xl">
+          <div className="bg-nav text-nav-foreground absolute inset-y-0 left-0 flex w-80 max-w-[86%] flex-col gap-5 overflow-y-auto overscroll-contain p-6 shadow-2xl">
             <div className="flex items-center justify-between">
               <span className="text-turquoise-ink text-xs font-semibold tracking-[0.14em] uppercase">
                 Menu

@@ -380,6 +380,10 @@ model QFEntity {
   logoUrl      String?
   primaryColor String?
   status       QFEntityStatus @default(ACTIVE)
+  // Governance (R2): the accountable focal person (a User) and the data-quality
+  // SLA in days (target for reviewing / validating this entity's records).
+  focalUserId        String?
+  dataQualitySlaDays Int?
   users        User[]
   positions    Position[]
   interactions Interaction[]

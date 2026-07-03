@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, ArrowRight } from "lucide-react";
+import { Search, ArrowRight, ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { XperienceButton } from "@/components/ui/xperience-button";
 import { VoiceInput } from "@/components/voice/VoiceInput";
@@ -25,6 +25,32 @@ const controlOverlay = "absolute inset-0 cursor-pointer appearance-none opacity-
 const legend =
   "mb-2.5 text-[13px] font-medium tracking-wide text-muted-foreground";
 
+// Collapsible filter group. Uses a native <details> so it works without JS and
+// stays keyboard-accessible; inputs live inside and still serialize when closed.
+// Opens by default when the group already has an active selection.
+function AccSection({
+  title,
+  count,
+  children,
+}: {
+  title: string;
+  count: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <details className="xp-acc" open={count > 0}>
+      <summary>
+        <span>{title}</span>
+        <span className="text-foreground-muted ml-auto flex items-center gap-2 text-xs font-normal">
+          {count > 0 && <span>{count} selected</span>}
+          <ChevronDown className="xp-acc-chevron h-4 w-4" aria-hidden />
+        </span>
+      </summary>
+      <div className="xp-acc-body">{children}</div>
+    </details>
+  );
+}
+
 // A plain GET form: submitting serializes all controls into the URL, which the
 // server /directory page reads back via parseSearchParams. Voice search writes
 // into the query input by id.
@@ -41,9 +67,9 @@ export function SearchControls({
     <form action="/directory" method="get" className="flex flex-col gap-8">
       {/* Signature hero: the Relationship Intelligence Field, with the heading,
           copy and search above it. Full-bleed to the container edges. */}
-      <div className="-mx-6 -mt-6">
+      <div className="xp-hero-bleed">
         <RelationshipField>
-          <div className="min-h-[420px] px-6 py-14 sm:px-10 sm:py-16 lg:min-h-[460px] lg:py-20">
+          <div className="mx-auto min-h-[420px] max-w-6xl px-6 py-14 sm:py-16 lg:min-h-[460px] lg:py-20">
             <div className="max-w-3xl">
               <div className="flex items-center gap-2.5">
                 <span className="bg-coral h-2 w-2" aria-hidden />
@@ -148,103 +174,110 @@ export function SearchControls({
             </div>
           </div>
 
-          {expertise.length > 0 && (
-            <fieldset>
-              <legend className={legend}>Expertise</legend>
+          {/* Collapsible filter groups */}
+          <div className="border-border border-t">
+            {expertise.length > 0 && (
+              <AccSection title="Expertise" count={filters.expertiseIds.length}>
+                <div className="flex flex-wrap gap-2">
+                  {expertise.map((e) => (
+                    <label key={e.id} className={chip}>
+                      <input
+                        type="checkbox"
+                        name="expertise"
+                        value={e.id}
+                        defaultChecked={filters.expertiseIds.includes(e.id)}
+                        className={controlOverlay}
+                      />
+                      {e.name}
+                    </label>
+                  ))}
+                </div>
+              </AccSection>
+            )}
+
+            <AccSection title="Organization type" count={filters.orgTypes.length}>
               <div className="flex flex-wrap gap-2">
-                {expertise.map((e) => (
-                  <label key={e.id} className={chip}>
+                {ORG_TYPES.map((t) => (
+                  <label key={t.value} className={chip}>
                     <input
                       type="checkbox"
-                      name="expertise"
-                      value={e.id}
-                      defaultChecked={filters.expertiseIds.includes(e.id)}
+                      name="orgType"
+                      value={t.value}
+                      defaultChecked={filters.orgTypes.includes(t.value)}
                       className={controlOverlay}
                     />
-                    {e.name}
+                    {t.label}
                   </label>
                 ))}
               </div>
-            </fieldset>
-          )}
+            </AccSection>
 
-          <fieldset>
-            <legend className={legend}>Organization type</legend>
-            <div className="flex flex-wrap gap-2">
-              {ORG_TYPES.map((t) => (
-                <label key={t.value} className={chip}>
+            {tagCategories.some((c) => c.tags.length > 0) && (
+              <AccSection
+                title="Tags"
+                count={filters.categoryIds.length + filters.tagIds.length}
+              >
+                <div className="flex flex-col gap-3">
+                  {tagCategories
+                    .filter((c) => c.tags.length > 0)
+                    .map((c) => (
+                      <div key={c.id} className="flex flex-wrap items-center gap-2">
+                        <label className={chip + " border-turquoise/40"}>
+                          <input
+                            type="checkbox"
+                            name="category"
+                            value={c.id}
+                            defaultChecked={filters.categoryIds.includes(c.id)}
+                            className={controlOverlay}
+                          />
+                          {c.name}
+                        </label>
+                        {c.tags.map((t) => (
+                          <label key={t.id} className={chip}>
+                            <input
+                              type="checkbox"
+                              name="tag"
+                              value={t.id}
+                              defaultChecked={filters.tagIds.includes(t.id)}
+                              className={controlOverlay}
+                            />
+                            {t.name}
+                          </label>
+                        ))}
+                      </div>
+                    ))}
+                </div>
+              </AccSection>
+            )}
+
+            <AccSection
+              title="QF relationship"
+              count={(filters.currentAffiliation ? 1 : 0) + (filters.qfInvolvement ? 1 : 0)}
+            >
+              <div className="flex flex-wrap gap-2">
+                <label className={chip}>
                   <input
                     type="checkbox"
-                    name="orgType"
-                    value={t.value}
-                    defaultChecked={filters.orgTypes.includes(t.value)}
+                    name="current"
+                    value="1"
+                    defaultChecked={filters.currentAffiliation}
                     className={controlOverlay}
                   />
-                  {t.label}
+                  Has current affiliation
                 </label>
-              ))}
-            </div>
-          </fieldset>
-
-          {tagCategories.some((c) => c.tags.length > 0) && (
-            <fieldset className="flex flex-col gap-3">
-              <legend className={legend}>Tags</legend>
-              {tagCategories
-                .filter((c) => c.tags.length > 0)
-                .map((c) => (
-                  <div key={c.id} className="flex flex-wrap items-center gap-2">
-                    <label className={chip + " border-turquoise/40"}>
-                      <input
-                        type="checkbox"
-                        name="category"
-                        value={c.id}
-                        defaultChecked={filters.categoryIds.includes(c.id)}
-                        className={controlOverlay}
-                      />
-                      {c.name}
-                    </label>
-                    {c.tags.map((t) => (
-                      <label key={t.id} className={chip}>
-                        <input
-                          type="checkbox"
-                          name="tag"
-                          value={t.id}
-                          defaultChecked={filters.tagIds.includes(t.id)}
-                          className={controlOverlay}
-                        />
-                        {t.name}
-                      </label>
-                    ))}
-                  </div>
-                ))}
-            </fieldset>
-          )}
-
-          <fieldset>
-            <legend className={legend}>QF relationship</legend>
-            <div className="flex flex-wrap gap-2">
-              <label className={chip}>
-                <input
-                  type="checkbox"
-                  name="current"
-                  value="1"
-                  defaultChecked={filters.currentAffiliation}
-                  className={controlOverlay}
-                />
-                Has current affiliation
-              </label>
-              <label className={chip}>
-                <input
-                  type="checkbox"
-                  name="qf"
-                  value="1"
-                  defaultChecked={filters.qfInvolvement}
-                  className={controlOverlay}
-                />
-                Previous QF involvement
-              </label>
-            </div>
-          </fieldset>
+                <label className={chip}>
+                  <input
+                    type="checkbox"
+                    name="qf"
+                    value="1"
+                    defaultChecked={filters.qfInvolvement}
+                    className={controlOverlay}
+                  />
+                  Previous QF involvement
+                </label>
+              </div>
+            </AccSection>
+          </div>
 
           <div className="border-border flex justify-end border-t pt-5">
             <XperienceButton

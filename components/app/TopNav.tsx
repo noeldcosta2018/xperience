@@ -60,15 +60,15 @@ export function TopNav({
             src={wordmark}
             alt="Xperience"
             priority
-            sizes="140px"
-            className="xp-logo h-6 w-auto sm:h-7"
+            sizes="120px"
+            className="xp-logo h-[18px] w-auto sm:h-5"
           />
           <Image
             src={wordmarkInk}
             alt="Xperience"
             priority
-            sizes="140px"
-            className="xp-logo-ink h-6 w-auto sm:h-7"
+            sizes="120px"
+            className="xp-logo-ink h-[18px] w-auto sm:h-5"
           />
         </Link>
 

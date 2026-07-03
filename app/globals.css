@@ -428,9 +428,13 @@
   .xp-btn-primary {
     background-image: linear-gradient(135deg, var(--accent-coral) 0%, #ff7a2f 100%);
     color: var(--primary-foreground);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 8px 22px -10px color-mix(in oklab, var(--accent-coral) 65%, transparent);
   }
   .xp-btn-primary:hover:not(:disabled) {
     filter: brightness(1.06);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32),
+      0 12px 28px -10px color-mix(in oklab, var(--accent-coral) 75%, transparent);
   }
   .xp-btn-primary:active:not(:disabled) {
     filter: brightness(0.97);
@@ -554,9 +558,6 @@
   background: color-mix(in oklab, #0c0e13 60%, transparent);
   backdrop-filter: blur(14px);
   border-bottom-color: rgba(255, 255, 255, 0.08);
-}
-[data-surface="glass"] .xp-searchbar {
-  box-shadow: 0 10px 44px -22px rgba(0, 0, 0, 0.85);
 }
 [data-surface="glass"] .xp-result-card,
 [data-surface="glass"] .xp-filter-panel {
@@ -843,5 +844,103 @@
   [data-surface="editorial"] .xp-result-card:hover,
   [data-surface="cobalt"] .xp-result-card:hover {
     transform: none;
+  }
+}
+
+/* =======================================================================
+   UI polish — dropdowns, full-bleed hero, sophisticated search, accordion,
+   footer. Token-driven so all six themes inherit correctly.
+   ===================================================================== */
+
+/* Themed native dropdowns: dark popup on dark themes, light on editorial,
+   with explicit option colours for browsers that honour them. */
+select {
+  color-scheme: dark;
+}
+[data-surface="editorial"] select {
+  color-scheme: light;
+}
+select option,
+select optgroup {
+  background-color: var(--surface);
+  color: var(--foreground);
+}
+
+/* Full-bleed hero: the section spans the viewport; its content stays contained
+   by an inner max-w wrapper so the heading aligns with the results grid. */
+.xp-hero-bleed {
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  margin-top: -1.5rem;
+}
+
+/* Sophisticated search bar: soft depth at rest, an accent focus-glow on focus. */
+.xp-searchbar {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 12px 34px -22px rgba(0, 0, 0, 0.55);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+.xp-searchbar:focus-within {
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--hero-search-focus) 22%, transparent),
+    0 18px 46px -22px rgba(0, 0, 0, 0.6);
+}
+
+/* Filter accordion (native <details>, themed) */
+.xp-acc {
+  border-top: 1px solid var(--border);
+}
+.xp-acc > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  list-style: none;
+  padding: 0.9rem 0.25rem;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--foreground);
+  transition: color 150ms ease;
+}
+.xp-acc > summary:hover {
+  color: var(--accent-coral);
+}
+.xp-acc > summary::-webkit-details-marker {
+  display: none;
+}
+.xp-acc > summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.xp-acc-count {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--foreground-muted);
+}
+.xp-acc-chevron {
+  color: var(--foreground-muted);
+  transition: transform 200ms ease;
+}
+.xp-acc[open] > summary .xp-acc-chevron {
+  transform: rotate(180deg);
+}
+.xp-acc-body {
+  padding: 0.25rem 0.25rem 1.1rem;
+}
+
+/* Footer */
+.xp-footer {
+  border-top: 1px solid var(--border);
+  background: color-mix(in oklab, var(--surface) 55%, transparent);
+}
+[data-surface="editorial"] .xp-footer {
+  background: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-searchbar,
+  .xp-acc > summary,
+  .xp-acc-chevron {
+    transition: none;
   }
 }

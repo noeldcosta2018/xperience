@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getSessionContext } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
 import { TopNav } from "@/components/app/TopNav";
+import { Footer } from "@/components/app/Footer";
 
 // Authenticated app shell. Everything under (app) requires a session.
 export default async function AppLayout({
@@ -15,7 +16,7 @@ export default async function AppLayout({
   const entity = await prisma.qFEntity.findUnique({ where: { id: ctx.qfEntityId } });
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col overflow-x-clip">
       {/* Per-theme atmospheric background (gradients, network field, glows).
           Fixed behind all content; styled by [data-theme] in globals.css. */}
       <div className="xp-bg" aria-hidden />
@@ -25,6 +26,7 @@ export default async function AppLayout({
         roleName={ctx.roleName}
       />
       <div className="mx-auto w-full max-w-6xl flex-1 p-6">{children}</div>
+      <Footer />
     </div>
   );
 }

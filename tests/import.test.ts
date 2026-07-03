@@ -5,6 +5,8 @@ import {
   bestMatch,
   defaultResolution,
   validateRow,
+  normalizeRow,
+  normalizeLocationType,
   type ExistingPerson,
 } from "@/lib/import/mapping";
 
@@ -31,6 +33,24 @@ describe("mapping + validation + dedupe", () => {
     expect(validateRow({ fullName: "" })).toBe("Missing full name");
     expect(validateRow({ fullName: "A", primaryEmail: "nope" })).toBe("Invalid email");
     expect(validateRow({ fullName: "A", primaryEmail: "a@b.co" })).toBeNull();
+  });
+
+  it("validates the governed attributes (phone, location, linkedin)", () => {
+    expect(validateRow({ fullName: "A", phone: "12" })).toBe("Invalid phone");
+    expect(validateRow({ fullName: "A", phone: "+974 4400 1234" })).toBeNull();
+    expect(validateRow({ fullName: "A", locationType: "somewhere" })).toBe("Invalid location type");
+    expect(validateRow({ fullName: "A", locationType: "Domestic" })).toBeNull();
+    expect(validateRow({ fullName: "A", linkedinUrl: "example.com/x" })).toBe("Invalid LinkedIn URL");
+    expect(validateRow({ fullName: "A", linkedinUrl: "https://linkedin.com/in/a" })).toBeNull();
+  });
+
+  it("normalizes email casing and location synonyms", () => {
+    expect(normalizeLocationType("intl")).toBe("INTERNATIONAL");
+    expect(normalizeLocationType("Qatar")).toBe("LOCAL");
+    expect(normalizeLocationType("mars")).toBeNull();
+    const n = normalizeRow({ fullName: "A", primaryEmail: "A@B.CO", locationType: "Global" });
+    expect(n.primaryEmail).toBe("a@b.co");
+    expect(n.locationType).toBe("INTERNATIONAL");
   });
 
   const existing: ExistingPerson[] = [

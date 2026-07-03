@@ -14,6 +14,7 @@ import {
   bestMatch,
   defaultResolution,
   validateRow,
+  normalizeRow,
   type Mapping,
   type MappedRow,
 } from "./mapping";
@@ -170,7 +171,7 @@ export async function commitBatch(batchId: string) {
   const rows = await prisma.importRow.findMany({ where: { batchId } });
 
   for (const row of rows) {
-    const mapped = asRecord(row.mappedData);
+    const mapped = normalizeRow(asRecord(row.mappedData));
     if (row.resolution === "SKIP") continue;
 
     if (row.resolution === "LINK" && row.matchCandidateId) {
@@ -180,8 +181,10 @@ export async function commitBatch(batchId: string) {
       const data: Prisma.PersonUpdateInput = {};
       if (!person.primaryEmail && mapped.primaryEmail) data.primaryEmail = mapped.primaryEmail;
       if (!person.phone && mapped.phone) data.phone = mapped.phone;
+      if (!person.honorific && mapped.honorific) data.honorific = mapped.honorific;
       if (!person.country && mapped.country) data.country = mapped.country;
       if (!person.region && mapped.region) data.region = mapped.region;
+      if (!person.linkedinUrl && mapped.linkedinUrl) data.linkedinUrl = mapped.linkedinUrl;
       if (!person.bio && mapped.bio) data.bio = mapped.bio;
       if (Object.keys(data).length) {
         await prisma.person.update({ where: { id: person.id }, data });
@@ -199,12 +202,14 @@ export async function commitBatch(batchId: string) {
       const created = await prisma.person.create({
         data: {
           fullName: mapped.fullName,
+          honorific: mapped.honorific ?? null,
           primaryEmail: mapped.primaryEmail ?? null,
           phone: mapped.phone ?? null,
           country: mapped.country ?? null,
           region: mapped.region ?? null,
+          linkedinUrl: mapped.linkedinUrl ?? null,
           bio: mapped.bio ?? null,
-          locationType: "LOCAL",
+          locationType: mapped.locationType === "INTERNATIONAL" ? "INTERNATIONAL" : "LOCAL",
           createdById: ctx.userId,
           ownerEntityId: ctx.qfEntityId,
         },

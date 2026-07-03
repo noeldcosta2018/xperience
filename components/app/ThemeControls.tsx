@@ -14,7 +14,11 @@ import {
 // Header Appearance control: a popover listing the four Xperience themes as
 // preview cards. Selecting one swaps the active [data-theme]; the choice
 // persists. See docs/xperience-theme-redesign.md.
-export function ThemeControls() {
+//
+// `inline` renders the theme cards directly (no trigger, no popover) for use
+// inside the mobile nav drawer, where an absolute popover would be pushed
+// off-screen and clipped by the drawer's overflow.
+export function ThemeControls({ inline = false }: { inline?: boolean }) {
   const active = useSyncExternalStore(subscribeTheme, currentTheme, () => "classic" as ThemeId);
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -36,6 +40,19 @@ export function ThemeControls() {
   }, [open]);
 
   const activeLabel = THEMES.find((t) => t.id === active)?.label ?? "Theme";
+
+  if (inline) {
+    return (
+      <div>
+        <p className="text-nav-foreground/55 mb-2.5 text-[11px] font-semibold tracking-wider uppercase">
+          Appearance
+        </p>
+        <div className="flex flex-col gap-1.5">
+          <ThemeCardList active={active} onSelect={applyTheme} />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div ref={wrapRef} className="relative flex items-center">
@@ -62,37 +79,56 @@ export function ThemeControls() {
             Appearance
           </p>
           <div className="flex flex-col gap-1.5">
-            {THEMES.map((t) => {
-              const selected = t.id === active;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={selected}
-                  onClick={() => {
-                    applyTheme(t.id);
-                    setOpen(false);
-                  }}
-                  className={`flex items-center gap-3 rounded-lg border p-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
-                    selected
-                      ? "border-accent-coral/70 bg-surface-muted"
-                      : "border-border hover:bg-surface-muted"
-                  }`}
-                >
-                  <ThemeSwatch preview={t.preview} />
-                  <span className="min-w-0 flex-1">
-                    <span className="text-foreground block text-sm font-medium">{t.label}</span>
-                    <span className="text-foreground-muted block truncate text-xs">{t.blurb}</span>
-                  </span>
-                  {selected && <Check className="text-accent-coral h-4 w-4 shrink-0" aria-hidden />}
-                </button>
-              );
-            })}
+            <ThemeCardList
+              active={active}
+              onSelect={(id) => {
+                applyTheme(id);
+                setOpen(false);
+              }}
+            />
           </div>
         </div>
       )}
     </div>
+  );
+}
+
+// The four selectable theme cards, shared by the desktop popover and the
+// inline (mobile drawer) layout.
+function ThemeCardList({
+  active,
+  onSelect,
+}: {
+  active: ThemeId;
+  onSelect: (id: ThemeId) => void;
+}) {
+  return (
+    <>
+      {THEMES.map((t) => {
+        const selected = t.id === active;
+        return (
+          <button
+            key={t.id}
+            type="button"
+            role="menuitemradio"
+            aria-checked={selected}
+            onClick={() => onSelect(t.id)}
+            className={`flex items-center gap-3 rounded-lg border p-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
+              selected
+                ? "border-accent-coral/70 bg-surface-muted"
+                : "border-border hover:bg-surface-muted"
+            }`}
+          >
+            <ThemeSwatch preview={t.preview} />
+            <span className="min-w-0 flex-1">
+              <span className="text-foreground block text-sm font-medium">{t.label}</span>
+              <span className="text-foreground-muted block truncate text-xs">{t.blurb}</span>
+            </span>
+            {selected && <Check className="text-accent-coral h-4 w-4 shrink-0" aria-hidden />}
+          </button>
+        );
+      })}
+    </>
   );
 }
 

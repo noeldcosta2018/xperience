@@ -8,6 +8,8 @@ import { ThemeControls } from "./ThemeControls";
 
 const divider =
   "border-b border-[color:color-mix(in_oklab,var(--nav-foreground)_12%,transparent)]";
+const dividerTop =
+  "border-t border-[color:color-mix(in_oklab,var(--nav-foreground)_12%,transparent)]";
 
 // Mobile navigation: a hamburger that opens a slide-in drawer with the nav
 // links, identity and controls. Shown below lg; the full bar is used above.
@@ -84,23 +86,24 @@ export function MobileNav({
               ))}
             </nav>
 
-            <div className="text-nav-foreground/55 mt-auto flex flex-col gap-1 text-xs">
+            <div className={`mt-auto pt-4 ${dividerTop}`}>
+              <ThemeControls inline />
+            </div>
+
+            <div className={`text-nav-foreground/55 flex flex-col gap-1 pt-4 text-xs ${dividerTop}`}>
               <span className="text-turquoise-ink tracking-[0.12em] uppercase">{entityName}</span>
               <span className="break-all">{email}</span>
               <span>{roleName}</span>
             </div>
 
-            <div className="flex items-center justify-between gap-3">
-              <ThemeControls />
-              <form action={signOutAction}>
-                <button
-                  type="submit"
-                  className="text-nav-foreground/80 hover:text-nav-foreground rounded-full border border-[color:color-mix(in_oklab,var(--nav-foreground)_22%,transparent)] px-3.5 py-1.5 text-sm font-medium"
-                >
-                  Sign out
-                </button>
-              </form>
-            </div>
+            <form action={signOutAction}>
+              <button
+                type="submit"
+                className="text-nav-foreground/80 hover:text-nav-foreground w-full rounded-full border border-[color:color-mix(in_oklab,var(--nav-foreground)_22%,transparent)] px-3.5 py-2.5 text-sm font-medium"
+              >
+                Sign out
+              </button>
+            </form>
           </div>
         </div>
       )}

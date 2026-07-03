@@ -60,8 +60,8 @@ export function TopNav({
           />
         </Link>
 
-        {/* Desktop: primary navigation */}
-        <nav className="no-scrollbar hidden items-center gap-6 overflow-x-auto text-[13px] lg:flex">
+        {/* Desktop: primary navigation (fills the middle, scrolls if long) */}
+        <nav className="no-scrollbar hidden min-w-0 flex-1 items-center gap-6 overflow-x-auto text-[13px] lg:flex">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className={linkClass}>
               {l.label}
@@ -70,7 +70,7 @@ export function TopNav({
         </nav>
 
         {/* Desktop: identity + session */}
-        <div className="ml-auto hidden items-center gap-3 text-xs lg:flex">
+        <div className="hidden shrink-0 items-center gap-3 text-xs lg:flex">
           <span className="text-turquoise-ink hidden tracking-[0.12em] uppercase xl:inline">
             {entityName}
           </span>

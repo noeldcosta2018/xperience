@@ -35,6 +35,8 @@ import { ContactActions } from "@/components/directory/ContactActions";
 import { ValidationBadge } from "@/components/validation/ValidationBadge";
 import { validateProfile, flagProfile } from "@/lib/validation/actions";
 import { getEntityName } from "@/lib/validation/queries";
+import { getProjectsForPerson } from "@/lib/projects/queries";
+import { getTasksForSubject } from "@/lib/tasks/queries";
 import { canValidateProfiles } from "@/lib/access/can";
 import { Mail, Phone, Link2 } from "lucide-react";
 import { getI18n } from "@/lib/i18n/server";
@@ -69,6 +71,10 @@ export default async function PersonProfilePage({
   const canValidate = ctx ? canValidateProfiles(ctx.roleName) : false;
   const archived = person.deletedAt !== null;
   const validatorEntity = await getEntityName(person.validatedByEntityId);
+  const [personProjects, relatedTasks] = await Promise.all([
+    getProjectsForPerson(person.id),
+    getTasksForSubject("PERSON", person.id),
+  ]);
   const valLabels = {
     VERIFIED: t("validation.status.VERIFIED"),
     NEEDS_UPDATE: t("validation.status.NEEDS_UPDATE"),
@@ -434,6 +440,61 @@ export default async function PersonProfilePage({
           )}
         </aside>
       </div>
+
+      {/* Projects + cross-entity tasks (R1 Data + P2.4) */}
+      {(personProjects.length > 0 || relatedTasks.length > 0) && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          {personProjects.length > 0 && (
+            <section className="bg-card rounded-xl border p-6">
+              <h2 className="xp-serif text-xl font-medium">{t("proj.onProfile")}</h2>
+              <div className="mt-4 flex flex-col gap-2">
+                {personProjects.map((p) => (
+                  <Link
+                    key={p.id}
+                    href={`/projects/${p.id}`}
+                    className="border-border/60 hover:border-coral/40 flex items-center justify-between gap-3 rounded-lg border p-3 text-sm transition-colors"
+                  >
+                    <div>
+                      <span className="font-medium">{p.name}</span>
+                      <span className="text-muted-foreground block text-xs">
+                        {p.role || t("proj.roleUnset")} · {p.entityName}
+                      </span>
+                    </div>
+                    <Badge className="bg-muted text-muted-foreground shrink-0">
+                      {t(`proj.status.${p.status}`)}
+                    </Badge>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+          {relatedTasks.length > 0 && (
+            <section className="bg-card rounded-xl border p-6">
+              <h2 className="xp-serif text-xl font-medium">{t("people.relatedTasks")}</h2>
+              <p className="text-muted-foreground mt-1 mb-4 text-xs">{t("people.relatedTasksHint")}</p>
+              <div className="flex flex-col gap-2">
+                {relatedTasks.map((tk) => (
+                  <div
+                    key={tk.id}
+                    className="border-border/60 flex items-center justify-between gap-3 rounded-lg border p-3 text-sm"
+                  >
+                    <div>
+                      <span className="font-medium">{tk.title}</span>
+                      <span className="text-muted-foreground block text-xs">
+                        {tk.entityName}
+                        {tk.assigneeName ? ` · ${tk.assigneeName}` : ""}
+                      </span>
+                    </div>
+                    <Badge className="bg-muted text-muted-foreground shrink-0">
+                      {t(`tasks.status${tk.status}`)}
+                    </Badge>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      )}
     </div>
   );
 }

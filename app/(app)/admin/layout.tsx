@@ -20,6 +20,8 @@ export default async function AdminLayout({
   const links: { href: string; label: string; show: boolean }[] = [
     { href: "/admin/governance", label: t("admin.nav.governance"), show: true },
     { href: "/admin/validation", label: t("nav.validation"), show: true },
+    { href: "/admin/data-health", label: t("nav.dataHealth"), show: true },
+    { href: "/admin/reports", label: t("nav.reports"), show: true },
     { href: "/admin/integrations", label: t("nav.integrations"), show: true },
     { href: "/admin/entities", label: t("admin.nav.entities"), show: canManageEntities(ctx.roleName) },
     { href: "/admin/users", label: t("admin.nav.users"), show: true },

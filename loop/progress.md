@@ -160,3 +160,11 @@ Append one short entry per iteration: what you did, what you learned, anything t
 - P3.4 External integration + entity dashboards: getEntityDashboards + "By entity" section on /insights; /admin/integrations connector catalog (LinkedIn/ORCID/Crossref/Scopus/News, framework-off, honest copy).
 - P3.5 Mobile/PWA: app/manifest.ts + public/icon.svg + viewport themeColor + appleWebApp. App already responsive; now installable.
 - Bilingual EN/AR (dict/marketplace, decision, integrations + insights/validation additions). Gate green: typecheck, lint, 76 tests, build. Verified end-to-end in preview (marketplace matches, compare, appointment -> FILLED + audit, integrations, manifest).
+
+## Roadmap completion — Projects, assistant, cross-entity tasks, data-quality, reporting (2026-07-04)
+- F.2 Project entity: Project + ProjectMember (+ ProjectStatus enum); Interaction.projectId link (migration 20260704160000_projects). lib/projects/{queries,actions}, /projects list + new + detail (team management, edit panel, linked interactions). Nav link. Audited.
+- P2.4 Cross-entity task visibility: getTasksForSubject; person profile now shows Projects + Related tasks (all entities).
+- P2.5 Data-quality benchmarks: lib/quality/benchmarks.ts (targets: completeness 80, validation 60, email 90, freshness 70), /admin/data-health (benchmark cards w/ meets/below + target marker, completeness distribution, field coverage).
+- P3.6 Operating model + reporting standards: lib/reports/{format,csv}, /api/reports/[type] CSV export (people/engagements/succession/projects), /admin/reports (download templates + operating-model bullets).
+- F.1 Conversational assistant: lib/assistant/tools.ts (searchDirectory + directorySnapshot), /api/assistant (Claude tool-use loop, keyword fallback), components/assistant/Chat.tsx, /assistant. Nav link.
+- Bilingual EN/AR (dict/projects, quality, reports, assistant). Gate green: typecheck, lint, 79 tests, build. Verified in preview: projects board+detail, assistant reply, data-health benchmarks, CSV export (310 rows). FULL ROADMAP COMPLETE.

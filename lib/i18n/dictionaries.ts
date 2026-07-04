@@ -11,6 +11,10 @@ import { insightsDict } from "./dict/insights";
 import { marketplaceDict } from "./dict/marketplace";
 import { decisionDict } from "./dict/decision";
 import { integrationsDict } from "./dict/integrations";
+import { projectsDict } from "./dict/projects";
+import { qualityDict } from "./dict/quality";
+import { reportsDict } from "./dict/reports";
+import { assistantDict } from "./dict/assistant";
 
 // Shell / login / intelligence / hero strings. Area-specific strings live in
 // ./dict/* and are merged in below, so each screen area owns its own file.
@@ -244,6 +248,10 @@ export const DICTIONARIES: Record<Locale, Record<string, string>> = {
     ...marketplaceDict.en,
     ...decisionDict.en,
     ...integrationsDict.en,
+    ...projectsDict.en,
+    ...qualityDict.en,
+    ...reportsDict.en,
+    ...assistantDict.en,
   },
   ar: {
     ...BASE.ar,
@@ -259,6 +267,10 @@ export const DICTIONARIES: Record<Locale, Record<string, string>> = {
     ...marketplaceDict.ar,
     ...decisionDict.ar,
     ...integrationsDict.ar,
+    ...projectsDict.ar,
+    ...qualityDict.ar,
+    ...reportsDict.ar,
+    ...assistantDict.ar,
   },
 };
 

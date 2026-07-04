@@ -84,3 +84,40 @@ export async function listAssignableUsers() {
     orderBy: { name: "asc" },
   });
 }
+
+export type SubjectTask = {
+  id: string;
+  title: string;
+  status: TaskStatus;
+  priority: TaskPriority;
+  dueDate: Date | null;
+  entityName: string;
+  assigneeName: string | null;
+};
+
+// Tasks that reference a given subject, across every entity (P2.4 cross-entity
+// visibility). Used to surface related work on a person or org profile.
+export async function getTasksForSubject(
+  subjectType: "PERSON" | "ORGANIZATION" | "POSITION",
+  subjectId: string,
+): Promise<SubjectTask[]> {
+  const tasks = await prisma.task.findMany({
+    where: { subjectType, subjectId },
+    include: { qfEntity: { select: { name: true } } },
+    orderBy: [{ status: "asc" }, { dueDate: "asc" }],
+  });
+  const assigneeIds = [...new Set(tasks.map((t) => t.assigneeId).filter(Boolean) as string[])];
+  const users = assigneeIds.length
+    ? await prisma.user.findMany({ where: { id: { in: assigneeIds } }, select: { id: true, name: true } })
+    : [];
+  const uName = new Map(users.map((u) => [u.id, u.name]));
+  return tasks.map((t) => ({
+    id: t.id,
+    title: t.title,
+    status: t.status,
+    priority: t.priority,
+    dueDate: t.dueDate,
+    entityName: t.qfEntity.name,
+    assigneeName: t.assigneeId ? (uName.get(t.assigneeId) ?? null) : null,
+  }));
+}

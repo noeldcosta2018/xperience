@@ -1,0 +1,2 @@
+# Keep migration SQL byte-stable across platforms so Prisma checksums do not drift
+prisma/migrations/**/*.sql text eol=lf

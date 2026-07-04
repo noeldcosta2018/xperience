@@ -32,6 +32,12 @@ export function canDelete(role: string): boolean {
   return EDIT_ROLES.includes(role as RoleName);
 }
 
+// Confirm a profile as entity-validated, or flag it for update (R3). An
+// accountable sign-off, so editors and up. Which entity signs off is recorded.
+export function canValidateProfiles(role: string): boolean {
+  return EDIT_ROLES.includes(role as RoleName);
+}
+
 // Manage the shared taxonomies (tag categories + tags) in the admin module.
 export function canManageTaxonomies(role: string): boolean {
   return role === "SUPER_ADMIN" || role === "ENTITY_ADMIN";

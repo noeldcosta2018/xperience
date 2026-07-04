@@ -29,6 +29,7 @@ export async function TopNav({
     { href: "/intelligence", label: t("nav.intelligence") },
     { href: "/tasks", label: t("nav.tasks") },
     { href: "/themes", label: t("nav.themes") },
+    { href: "/insights", label: t("nav.insights") },
     { href: "/people", label: t("nav.people") },
     { href: "/organizations", label: t("nav.organizations") },
     { href: "/positions", label: t("nav.positions") },

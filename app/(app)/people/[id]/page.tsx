@@ -32,6 +32,10 @@ import { AffiliationForm } from "@/components/directory/AffiliationForm";
 import { InteractionForm } from "@/components/directory/InteractionForm";
 import { ProfileMediaEditor } from "@/components/directory/ProfileMediaEditor";
 import { ContactActions } from "@/components/directory/ContactActions";
+import { ValidationBadge } from "@/components/validation/ValidationBadge";
+import { validateProfile, flagProfile } from "@/lib/validation/actions";
+import { getEntityName } from "@/lib/validation/queries";
+import { canValidateProfiles } from "@/lib/access/can";
 import { Mail, Phone, Link2 } from "lucide-react";
 import { getI18n } from "@/lib/i18n/server";
 
@@ -62,7 +66,20 @@ export default async function PersonProfilePage({
   const canRemove = canEdit;
   const canTag = canInteract;
   const canGrant = ctx ? canManageGrants(ctx.roleName, level) : false;
+  const canValidate = ctx ? canValidateProfiles(ctx.roleName) : false;
   const archived = person.deletedAt !== null;
+  const validatorEntity = await getEntityName(person.validatedByEntityId);
+  const valLabels = {
+    VERIFIED: t("validation.status.VERIFIED"),
+    NEEDS_UPDATE: t("validation.status.NEEDS_UPDATE"),
+    UNVERIFIED: t("validation.status.UNVERIFIED"),
+  } as const;
+  const valNote =
+    person.validationStatus === "VERIFIED"
+      ? `${t("validation.verifiedBy")} ${validatorEntity ?? ""} ${t("validation.on")} ${fmtDate(person.validatedAt)}`
+      : person.validationStatus === "NEEDS_UPDATE"
+        ? t("validation.needsUpdateNote")
+        : t("validation.unverifiedNote");
   const [organizations, tagOptions, initiativeTags, entities] = await Promise.all([
     canEdit && !archived ? listOrganizationsForPicker() : Promise.resolve([]),
     canTag && !archived ? listActiveTagsGrouped() : Promise.resolve([]),
@@ -157,6 +174,40 @@ export default async function PersonProfilePage({
           </div>
         )}
       </div>
+
+      {/* Entity validation (R3): status, attribution, and confirm / flag controls */}
+      {!archived && (
+        <div className="border-border bg-muted/30 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <ValidationBadge status={person.validationStatus} labels={valLabels} />
+            <span className="text-muted-foreground text-xs">{valNote}</span>
+          </div>
+          {canValidate && (
+            <div className="flex gap-2">
+              {person.validationStatus !== "VERIFIED" && (
+                <form action={validateProfile.bind(null, person.id)}>
+                  <button
+                    type="submit"
+                    className={buttonVariants({ variant: "outline", size: "sm", className: "rounded-full" })}
+                  >
+                    {t("validation.verify")}
+                  </button>
+                </form>
+              )}
+              {person.validationStatus !== "NEEDS_UPDATE" && (
+                <form action={flagProfile.bind(null, person.id)}>
+                  <button
+                    type="submit"
+                    className={buttonVariants({ variant: "ghost", size: "sm", className: "rounded-full" })}
+                  >
+                    {t("validation.flag")}
+                  </button>
+                </form>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Left: the two separate timelines (never merged) */}

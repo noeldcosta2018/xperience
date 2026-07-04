@@ -144,3 +144,10 @@ Append one short entry per iteration: what you did, what you learned, anything t
 ---
 
 ## Build complete — Phases 0–8 all green, reviewed, committed.
+
+## Phase 2 (R3) — Analytics, decision-support, validated profiles (2026-07-04)
+- Fixed Phase 1 open issue: migration checksum drift. Pinned migration SQL to LF via .gitattributes, realigned recorded checksums (prisma/fix-checksums.mjs); `prisma migrate status` clean.
+- P2.3 Entity-validated profiles: Person.validationStatus (UNVERIFIED/VERIFIED/NEEDS_UPDATE) + validatedBy{Id,EntityId} + validatedAt (migration 20260704120000_person_validation). lib/validation/{score,queries,actions}. Profile validation strip + admin queue at /admin/validation. canValidateProfiles gate. Every change audited (resourceType PersonValidation).
+- P2.1 Operational analytics: lib/insights/queries.ts (getOperationalAnalytics) + /insights page (directory, engagement trend + by type, coverage, themes, expertise, succession pipeline, data quality).
+- P2.2 Chair/ED decision-support: streamed executive briefing (lib/insights/executive.ts, /api/insights/executive, components/insights/ExecutiveBriefing.tsx) — Haiku live + local fallback, bullet points.
+- Bilingual EN/AR (dict/insights.ts, dict/validation.ts). Gate green: typecheck, lint, 72 tests, build. Verified end-to-end in preview (validate action updates DB + writes audit).

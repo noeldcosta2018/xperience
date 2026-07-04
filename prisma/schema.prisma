@@ -71,6 +71,13 @@ model Person {
   openToEngage     Boolean @default(false)
   publicationCount Int     @default(0)
   engagementCount  Int     @default(0)
+  // Entity validation (R3): a profile is confirmed accurate by an accountable
+  // entity, or flagged as needing an update. validatedByEntityId records which
+  // QF entity signed it off. Institutional trust signal, distinct from soft-delete.
+  validationStatus   ValidationStatus @default(UNVERIFIED)
+  validatedById      String?
+  validatedByEntityId String?
+  validatedAt        DateTime?
   createdById  String
   // Owning QF entity (scalar ref to QFEntity). Owner gets FULL edit; others get
   // baseline VIEW unless an AccessGrant opens it up. See docs/access-control.md.
@@ -96,6 +103,7 @@ model Person {
   @@index([status])
   @@index([deletedAt])
   @@index([ownerEntityId])
+  @@index([validationStatus])
   @@index([searchVector], type: Gin)
   @@index([fullName(ops: raw("gin_trgm_ops"))], type: Gin, map: "person_fullname_trgm")
 }
@@ -506,6 +514,15 @@ enum OrgType {
 enum RecordStatus {
   ACTIVE
   ARCHIVED
+}
+
+// Entity validation state for a Person profile (R3 governed, entity-validated
+// profiles). UNVERIFIED = never signed off; VERIFIED = an entity confirmed it
+// accurate; NEEDS_UPDATE = flagged for review.
+enum ValidationStatus {
+  UNVERIFIED
+  VERIFIED
+  NEEDS_UPDATE
 }
 
 enum Gender {

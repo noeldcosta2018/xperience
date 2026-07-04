@@ -88,6 +88,7 @@ model Person {
   mappings       PositionMapping[]
   publications   Publication[]
   inferredSkills InferredSkill[]
+  opportunityMatches OpportunityMatch[]
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -204,6 +205,7 @@ model Expertise {
   name        String            @unique
   description String?
   people      PersonExpertise[]
+  opportunities OpportunityExpertise[]
   createdAt   DateTime          @default(now())
 }
 
@@ -321,6 +323,10 @@ model PositionMapping {
   status          MappingStatus @relation(fields: [statusId], references: [id])
   notes           String?
   mappedById      String
+  // Appointment workflow (R4 decision-support): when a candidate is appointed to
+  // the position, the mapping is stamped and the Position is marked FILLED.
+  appointedAt     DateTime?
+  appointedById   String?
   mappedAt        DateTime      @default(now())
   statusUpdatedAt DateTime      @updatedAt
 
@@ -396,6 +402,7 @@ model QFEntity {
   positions    Position[]
   interactions Interaction[]
   tasks        Task[]
+  opportunities Opportunity[]
   createdAt    DateTime       @default(now())
 }
 
@@ -636,4 +643,91 @@ enum TaskSubjectType {
   PERSON
   ORGANIZATION
   POSITION
+}
+
+// ===========================================================================
+// TALENT MARKETPLACE (R4): entities post opportunities; the directory is
+// matched against them. External talent do not log in, so matches are curated
+// by staff on their behalf (SUGGESTED by the matcher, then worked by a human).
+// ===========================================================================
+
+model Opportunity {
+  id          String            @id @default(uuid())
+  title       String
+  type        OpportunityType
+  description String?
+  commitment  String? // e.g. "2 days / month", "6-month project"
+  qfEntityId  String
+  qfEntity    QFEntity          @relation(fields: [qfEntityId], references: [id])
+  status      OpportunityStatus @default(OPEN)
+  startDate   DateTime?         @db.Date
+  endDate     DateTime?         @db.Date
+  createdById String
+
+  expertise OpportunityExpertise[]
+  matches   OpportunityMatch[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime? // Soft-delete only.
+
+  @@index([qfEntityId])
+  @@index([status])
+  @@index([type])
+  @@index([deletedAt])
+}
+
+// The expertise an opportunity calls for. Drives candidate matching.
+model OpportunityExpertise {
+  id            String      @id @default(uuid())
+  opportunityId String
+  expertiseId   String
+  opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  expertise     Expertise   @relation(fields: [expertiseId], references: [id])
+
+  @@unique([opportunityId, expertiseId])
+  @@index([expertiseId])
+}
+
+// A directory person matched to an opportunity. Score + rationale from the
+// matcher; status is worked by staff (shortlist, contact, place, decline).
+model OpportunityMatch {
+  id            String                 @id @default(uuid())
+  opportunityId String
+  personId      String
+  opportunity   Opportunity            @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  person        Person                 @relation(fields: [personId], references: [id])
+  score         Int                    @default(0)
+  rationale     String?
+  status        OpportunityMatchStatus @default(SUGGESTED)
+  createdById   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([opportunityId, personId])
+  @@index([opportunityId])
+  @@index([personId])
+  @@index([status])
+}
+
+enum OpportunityType {
+  GIG
+  PROJECT
+  MENTORING
+  ADVISORY
+}
+
+enum OpportunityStatus {
+  OPEN
+  CLOSED
+  FILLED
+}
+
+enum OpportunityMatchStatus {
+  SUGGESTED
+  SHORTLISTED
+  CONTACTED
+  PLACED
+  DECLINED
 }

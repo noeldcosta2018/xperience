@@ -1,0 +1,51 @@
+// Decision-support layer (R4): candidate comparison + appointment workflow.
+export const decisionDict = {
+  en: {
+    "compare.title": "Compare candidates",
+    "compare.intro":
+      "Side-by-side on the signals that matter for a decision: readiness, expertise, QF history and reachability.",
+    "compare.pickHint": "Select at least two people to compare.",
+    "compare.readiness": "Readiness",
+    "compare.best": "Top",
+    "compare.roleOrg": "Current role",
+    "compare.region": "Region",
+    "compare.expertise": "Expertise",
+    "compare.validation": "Validation",
+    "compare.completeness": "Completeness",
+    "compare.engagements": "QF engagements",
+    "compare.publications": "Publications",
+    "compare.openToEngage": "Open to engage",
+    "compare.contact": "Reach out",
+    "compare.yes": "Yes",
+    "compare.no": "No",
+
+    "pos.compareCandidates": "Compare candidates",
+    "pos.appoint": "Appoint",
+    "pos.appointed": "Appointed",
+    "pos.unappoint": "Reverse appointment",
+  },
+  ar: {
+    "compare.title": "مقارنة المرشحين",
+    "compare.intro":
+      "جنبًا إلى جنب على الإشارات المهمة للقرار: الجاهزية والخبرة وتاريخ المؤسسة وسهولة التواصل.",
+    "compare.pickHint": "اختر شخصين على الأقل للمقارنة.",
+    "compare.readiness": "الجاهزية",
+    "compare.best": "الأعلى",
+    "compare.roleOrg": "الدور الحالي",
+    "compare.region": "المنطقة",
+    "compare.expertise": "الخبرة",
+    "compare.validation": "التحقق",
+    "compare.completeness": "الاكتمال",
+    "compare.engagements": "تعاملات المؤسسة",
+    "compare.publications": "المنشورات",
+    "compare.openToEngage": "متاح للتواصل",
+    "compare.contact": "تواصل",
+    "compare.yes": "نعم",
+    "compare.no": "لا",
+
+    "pos.compareCandidates": "مقارنة المرشحين",
+    "pos.appoint": "تعيين",
+    "pos.appointed": "مُعيَّن",
+    "pos.unappoint": "التراجع عن التعيين",
+  },
+} as const;

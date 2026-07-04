@@ -5,7 +5,13 @@ import { getSessionContext } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
 import { activeFilter } from "@/lib/directory/constants";
 import { groupMappingsByStatus } from "@/lib/succession/status";
-import { mapCandidate, removeMapping, setMappingStatus } from "@/lib/succession/actions";
+import {
+  mapCandidate,
+  removeMapping,
+  setMappingStatus,
+  appointCandidate,
+  unappointCandidate,
+} from "@/lib/succession/actions";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { SuggestionsPanel } from "@/components/succession/SuggestionsPanel";
@@ -45,6 +51,7 @@ export default async function PositionBoardPage({
   const activeColumns = columns.filter((c) => !c.status.isTerminal);
   const terminalColumns = columns.filter((c) => c.status.isTerminal);
   const mappedIds = new Set(position.mappings.map((m) => m.personId));
+  const mappedPersonIds = [...new Set(position.mappings.map((m) => m.person.id))];
 
   const query = (q ?? "").trim();
   const candidates =
@@ -79,14 +86,24 @@ export default async function PositionBoardPage({
             </p>
           )}
         </div>
-        {canManage && (
-          <Link
-            href={`/positions/${position.id}/edit`}
-            className={buttonVariants({ variant: "outline", className: "rounded-full" })}
-          >
-            {t("pos.edit")}
-          </Link>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {mappedPersonIds.length >= 2 && (
+            <Link
+              href={`/compare?ids=${mappedPersonIds.join(",")}`}
+              className={buttonVariants({ variant: "outline", className: "rounded-full" })}
+            >
+              {t("pos.compareCandidates")}
+            </Link>
+          )}
+          {canManage && (
+            <Link
+              href={`/positions/${position.id}/edit`}
+              className={buttonVariants({ variant: "outline", className: "rounded-full" })}
+            >
+              {t("pos.edit")}
+            </Link>
+          )}
+        </div>
       </div>
 
       {/* Board: candidates grouped by status */}
@@ -129,6 +146,28 @@ export default async function PositionBoardPage({
                     <p className="text-muted-foreground mt-2 text-xs">
                       {aff.role} · {aff.organization.name}
                     </p>
+                  )}
+                  {m.appointedAt && (
+                    <span className="bg-coral/12 text-coral-ink mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium">
+                      ★ {t("pos.appointed")}
+                    </span>
+                  )}
+                  {canManage && (
+                    <div className="mt-2">
+                      {m.appointedAt ? (
+                        <form action={unappointCandidate.bind(null, m.id)}>
+                          <button type="submit" className="text-muted-foreground text-xs hover:underline">
+                            {t("pos.unappoint")}
+                          </button>
+                        </form>
+                      ) : (
+                        <form action={appointCandidate.bind(null, m.id)}>
+                          <button type="submit" className="text-coral-ink text-xs font-medium hover:underline">
+                            {t("pos.appoint")}
+                          </button>
+                        </form>
+                      )}
+                    </div>
                   )}
                   {canManage && (
                     <div className="border-border mt-3 flex items-center gap-2 border-t pt-3">

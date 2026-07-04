@@ -8,6 +8,9 @@ import { tasksDict } from "./dict/tasks";
 import { themesDict } from "./dict/themes";
 import { validationDict } from "./dict/validation";
 import { insightsDict } from "./dict/insights";
+import { marketplaceDict } from "./dict/marketplace";
+import { decisionDict } from "./dict/decision";
+import { integrationsDict } from "./dict/integrations";
 
 // Shell / login / intelligence / hero strings. Area-specific strings live in
 // ./dict/* and are merged in below, so each screen area owns its own file.
@@ -238,6 +241,9 @@ export const DICTIONARIES: Record<Locale, Record<string, string>> = {
     ...themesDict.en,
     ...validationDict.en,
     ...insightsDict.en,
+    ...marketplaceDict.en,
+    ...decisionDict.en,
+    ...integrationsDict.en,
   },
   ar: {
     ...BASE.ar,
@@ -250,6 +256,9 @@ export const DICTIONARIES: Record<Locale, Record<string, string>> = {
     ...themesDict.ar,
     ...validationDict.ar,
     ...insightsDict.ar,
+    ...marketplaceDict.ar,
+    ...decisionDict.ar,
+    ...integrationsDict.ar,
   },
 };
 

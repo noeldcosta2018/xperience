@@ -148,3 +148,56 @@ export async function removeMapping(mappingId: string) {
   });
   revalidatePath(`/positions/${before.positionId}`);
 }
+
+// Appointment workflow (R4 decision-support): appoint a candidate to the
+// position. Stamps the mapping and marks the position FILLED. Audited.
+export async function appointCandidate(mappingId: string) {
+  const ctx = await requireSession();
+  const before = await prisma.positionMapping.findUnique({ where: { id: mappingId } });
+  if (!before) return;
+  await assertCanManagePosition(ctx, before.positionId);
+
+  await prisma.$transaction([
+    prisma.positionMapping.update({
+      where: { id: mappingId },
+      data: { appointedAt: new Date(), appointedById: ctx.userId },
+    }),
+    prisma.position.update({ where: { id: before.positionId }, data: { status: "FILLED" } }),
+  ]);
+  await writeAudit({
+    userId: ctx.userId,
+    qfEntityId: ctx.qfEntityId,
+    action: "STATUS_CHANGE",
+    resourceType: "PositionMapping",
+    resourceId: mappingId,
+    before: toJsonSafe(before),
+    after: { appointed: true, positionStatus: "FILLED" },
+  });
+  revalidatePath(`/positions/${before.positionId}`);
+}
+
+// Reverse an appointment: clear the stamp and reopen the position.
+export async function unappointCandidate(mappingId: string) {
+  const ctx = await requireSession();
+  const before = await prisma.positionMapping.findUnique({ where: { id: mappingId } });
+  if (!before) return;
+  await assertCanManagePosition(ctx, before.positionId);
+
+  await prisma.$transaction([
+    prisma.positionMapping.update({
+      where: { id: mappingId },
+      data: { appointedAt: null, appointedById: null },
+    }),
+    prisma.position.update({ where: { id: before.positionId }, data: { status: "OPEN" } }),
+  ]);
+  await writeAudit({
+    userId: ctx.userId,
+    qfEntityId: ctx.qfEntityId,
+    action: "STATUS_CHANGE",
+    resourceType: "PositionMapping",
+    resourceId: mappingId,
+    before: toJsonSafe(before),
+    after: { appointed: false, positionStatus: "OPEN" },
+  });
+  revalidatePath(`/positions/${before.positionId}`);
+}

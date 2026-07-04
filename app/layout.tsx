@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Newsreader, Archivo, IBM_Plex_Sans_Arabic } from "next/font/google";
 import "./globals.css";
 import { getI18n } from "@/lib/i18n/server";
@@ -36,6 +36,11 @@ export const metadata: Metadata = {
   title: "Xperience · QF Relationship Intelligence",
   description:
     "Qatar Foundation's relationship intelligence platform: the people and organizations QF knows.",
+  appleWebApp: { capable: true, title: "Xperience", statusBarStyle: "black-translucent" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#8a1538",
 };
 
 export default async function RootLayout({

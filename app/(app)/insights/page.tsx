@@ -1,5 +1,7 @@
 import { getI18n } from "@/lib/i18n/server";
 import { getOperationalAnalytics } from "@/lib/insights/queries";
+import { getPortfolioGaps } from "@/lib/insights/gaps";
+import { getEntityDashboards } from "@/lib/insights/entities";
 import { ExecutiveBriefing } from "@/components/insights/ExecutiveBriefing";
 import type { NamedCount } from "@/lib/insights/queries";
 
@@ -57,7 +59,12 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export default async function InsightsPage() {
-  const [{ t }, a] = await Promise.all([getI18n(), getOperationalAnalytics()]);
+  const [{ t }, a, gaps, entities] = await Promise.all([
+    getI18n(),
+    getOperationalAnalytics(),
+    getPortfolioGaps(),
+    getEntityDashboards(),
+  ]);
 
   const attention: { key: string; value: number }[] = [
     { key: "insights.attn.unverified", value: a.attention.unverified },
@@ -188,6 +195,99 @@ export default async function InsightsPage() {
           </div>
         </Section>
       </div>
+
+      {/* Portfolio gaps (skill-gap analysis) */}
+      <Section title={t("insights.gapsTitle")}>
+        <p className="text-muted-foreground -mt-1 text-xs">{t("insights.gapsIntro")}</p>
+        {gaps.themeGaps.length === 0 && gaps.expertiseGaps.length === 0 ? (
+          <p className="text-muted-foreground text-sm">{t("insights.noGaps")}</p>
+        ) : (
+          <div className="grid gap-6 sm:grid-cols-2">
+            <div className="flex flex-col gap-2">
+              <p className="text-muted-foreground mb-1 text-xs">{t("insights.thinThemes")}</p>
+              {gaps.themeGaps.length === 0 ? (
+                <p className="text-muted-foreground text-sm">{t("insights.noGaps")}</p>
+              ) : (
+                gaps.themeGaps.map((g) => (
+                  <div
+                    key={g.name}
+                    className="border-border flex items-center justify-between gap-3 rounded-lg border p-2.5"
+                  >
+                    <span className="truncate text-sm" title={g.name}>
+                      {g.name}
+                    </span>
+                    <span className="flex shrink-0 items-center gap-2">
+                      <span className="text-muted-foreground text-xs tabular-nums">
+                        {g.experts} {t("insights.experts")}
+                      </span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                          g.severity === "high"
+                            ? "bg-red-600/10 text-red-700"
+                            : "bg-amber-600/10 text-amber-700"
+                        }`}
+                      >
+                        {g.severity === "high" ? t("insights.severityHigh") : t("insights.severityMedium")}
+                      </span>
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+            <div className="flex flex-col gap-2">
+              <p className="text-muted-foreground mb-1 text-xs">{t("insights.thinExpertise")}</p>
+              {gaps.expertiseGaps.length === 0 ? (
+                <p className="text-muted-foreground text-sm">{t("insights.noGaps")}</p>
+              ) : (
+                <div className="flex flex-wrap gap-1.5">
+                  {gaps.expertiseGaps.map((g) => (
+                    <span
+                      key={g.name}
+                      className="border-border text-foreground/80 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs"
+                    >
+                      {g.name}
+                      <span className="text-muted-foreground tabular-nums">{g.experts}</span>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </Section>
+
+      {/* Per-entity dashboards */}
+      <Section title={t("insights.byEntityTitle")}>
+        <p className="text-muted-foreground -mt-1 text-xs">{t("insights.byEntityIntro")}</p>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-muted-foreground border-border border-b text-start text-[11px] tracking-wider uppercase">
+                <th className="p-3 font-medium">{t("insights.entity")}</th>
+                <th className="p-3 text-end font-medium">{t("insights.teamCol")}</th>
+                <th className="p-3 text-end font-medium">{t("insights.engagementsCol")}</th>
+                <th className="p-3 text-end font-medium">{t("insights.opportunitiesCol")}</th>
+                <th className="p-3 text-end font-medium">{t("insights.positionsCol")}</th>
+                <th className="p-3 text-end font-medium">{t("insights.tasksCol")}</th>
+                <th className="p-3 font-medium">{t("insights.focalCol")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {entities.map((e) => (
+                <tr key={e.id} className="border-border/60 border-b last:border-0">
+                  <td className="p-3 font-medium">{e.name}</td>
+                  <td className="p-3 text-end tabular-nums">{e.users}</td>
+                  <td className="p-3 text-end tabular-nums">{e.interactions}</td>
+                  <td className="p-3 text-end tabular-nums">{e.opportunities}</td>
+                  <td className="p-3 text-end tabular-nums">{e.positions}</td>
+                  <td className="p-3 text-end tabular-nums">{e.tasks}</td>
+                  <td className="text-muted-foreground p-3">{e.focalUserName ?? "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Section>
     </div>
   );
 }

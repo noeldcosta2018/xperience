@@ -151,3 +151,12 @@ Append one short entry per iteration: what you did, what you learned, anything t
 - P2.1 Operational analytics: lib/insights/queries.ts (getOperationalAnalytics) + /insights page (directory, engagement trend + by type, coverage, themes, expertise, succession pipeline, data quality).
 - P2.2 Chair/ED decision-support: streamed executive briefing (lib/insights/executive.ts, /api/insights/executive, components/insights/ExecutiveBriefing.tsx) — Haiku live + local fallback, bullet points.
 - Bilingual EN/AR (dict/insights.ts, dict/validation.ts). Gate green: typecheck, lint, 72 tests, build. Verified end-to-end in preview (validate action updates DB + writes audit).
+
+## Phase 3 (R4) — Marketplace, skill-gap, decision-support, integrations, PWA (2026-07-04)
+- Schema: Opportunity + OpportunityExpertise + OpportunityMatch (+ 3 enums); PositionMapping.appointedAt/appointedById (migration 20260704140000_marketplace_appointments). migrate status clean.
+- P3.1 Skill-gap: lib/insights/gaps.ts (getPortfolioGaps) + Portfolio-gaps section on /insights (under-covered themes w/ severity, thin expertise areas).
+- P3.2 Talent marketplace: deterministic matcher (lib/marketplace/matching.ts, unit-tested), lib/marketplace/{queries,actions}, /marketplace board + /marketplace/new (post + auto-match) + /marketplace/[id] (ranked candidates, fit %, rationale, contact, stage pipeline, re-run). Audited.
+- P3.3 Decision-support: lib/decision/compare.ts (readiness heuristic) + /compare (side-by-side, Top badge); appointCandidate/unappointCandidate in succession/actions (position -> FILLED, audited); Appoint + Compare on position detail.
+- P3.4 External integration + entity dashboards: getEntityDashboards + "By entity" section on /insights; /admin/integrations connector catalog (LinkedIn/ORCID/Crossref/Scopus/News, framework-off, honest copy).
+- P3.5 Mobile/PWA: app/manifest.ts + public/icon.svg + viewport themeColor + appleWebApp. App already responsive; now installable.
+- Bilingual EN/AR (dict/marketplace, decision, integrations + insights/validation additions). Gate green: typecheck, lint, 76 tests, build. Verified end-to-end in preview (marketplace matches, compare, appointment -> FILLED + audit, integrations, manifest).

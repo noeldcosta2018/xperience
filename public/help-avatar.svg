@@ -1,0 +1,38 @@
+<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Support assistant">
+  <defs>
+    <clipPath id="hb-badge"><circle cx="64" cy="64" r="63"/></clipPath>
+  </defs>
+  <circle cx="64" cy="64" r="63" fill="#E3E3E3"/>
+  <g clip-path="url(#hb-badge)" stroke="#171819" stroke-linejoin="round" stroke-linecap="round">
+    <!-- shoulders / body -->
+    <path d="M2 134 C2 104 26 92 64 92 C102 92 126 104 126 134 Z" fill="#2B2E31" stroke-width="3"/>
+    <!-- hijab / head wrap -->
+    <path d="M28 104 C18 60 30 12 64 12 C98 12 110 60 100 104 Z" fill="#24272A" stroke-width="3"/>
+    <!-- deep fold shadow (right) -->
+    <path d="M94 102 C102 64 99 32 86 20 C100 36 103 70 100 102 Z" fill="#1A1C1E" stroke="none"/>
+    <!-- collar fold under chin -->
+    <path d="M40 96 C46 84 82 84 88 96 C80 92 48 92 40 96 Z" fill="#1A1C1E" stroke="none"/>
+    <!-- face -->
+    <ellipse cx="64" cy="59" rx="24" ry="28" fill="#EAB18E" stroke="#191A1B" stroke-width="3"/>
+    <!-- hair fringe, centre parting -->
+    <path d="M42 44 C45 31 58 29 64 37 C70 29 83 31 86 44 C80 37 71 37 64 42 C57 37 48 37 42 44 Z" fill="#1E1B1A" stroke="none"/>
+    <!-- cheeks -->
+    <ellipse cx="47" cy="69" rx="6" ry="4" fill="#E5A07F" opacity="0.55" stroke="none"/>
+    <ellipse cx="81" cy="69" rx="6" ry="4" fill="#E5A07F" opacity="0.55" stroke="none"/>
+    <!-- eyes (behind glasses) -->
+    <circle cx="50" cy="57" r="3" fill="#161718" stroke="none"/>
+    <circle cx="78" cy="57" r="3" fill="#161718" stroke="none"/>
+    <path d="M45 52.5 L42 50.5 M83 52.5 L86 50.5" stroke="#161718" stroke-width="1.6"/>
+    <!-- nose -->
+    <path d="M64 59 C62 65 62 68 65 69" fill="none" stroke="#161718" stroke-width="2"/>
+    <!-- mouth -->
+    <path d="M57 75 C61 80 67 80 71 75" fill="none" stroke="#A9504A" stroke-width="3"/>
+    <!-- glasses -->
+    <rect x="30" y="43" width="35" height="31" rx="10" fill="rgba(242,188,157,0.18)" stroke="#151617" stroke-width="5"/>
+    <rect x="63" y="43" width="35" height="31" rx="10" fill="rgba(242,188,157,0.18)" stroke="#151617" stroke-width="5"/>
+    <rect x="60" y="52" width="8" height="5" rx="2" fill="#151617" stroke="none"/>
+    <!-- scarf tail (right) with teardrop tip -->
+    <path d="M97 82 C110 86 112 100 105 110 C107 100 102 91 93 89 Z" fill="#24272A" stroke-width="3"/>
+    <circle cx="105" cy="110" r="3.4" fill="#24272A" stroke-width="3"/>
+  </g>
+</svg>

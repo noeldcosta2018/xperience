@@ -6,25 +6,11 @@ import { useT } from "@/components/i18n/I18nProvider";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
-// Original, brand-neutral assistant avatar. Swap the inner SVG for the QF
-// chatbot avatar asset when available (drop it in /public and use next/image).
+// Friendly support-assistant avatar (see public/help-avatar.svg).
 function BotAvatar({ size = 40 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden role="img">
-      <defs>
-        <radialGradient id="botg" cx="0.35" cy="0.3" r="0.9">
-          <stop offset="0" stopColor="#ff9d76" />
-          <stop offset="0.55" stopColor="#e0567f" />
-          <stop offset="1" stopColor="#a81d47" />
-        </radialGradient>
-      </defs>
-      <circle cx="32" cy="32" r="30" fill="url(#botg)" />
-      <circle cx="24" cy="29" r="3.4" fill="#fff" />
-      <circle cx="40" cy="29" r="3.4" fill="#fff" />
-      <path d="M23 39c3 4 15 4 18 0" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="32" cy="9.5" r="2.4" fill="#fff" opacity="0.9" />
-      <path d="M32 12v4" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity="0.9" />
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src="/help-avatar.svg" width={size} height={size} alt="" aria-hidden className="rounded-full" />
   );
 }
 

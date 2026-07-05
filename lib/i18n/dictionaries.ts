@@ -15,6 +15,7 @@ import { projectsDict } from "./dict/projects";
 import { qualityDict } from "./dict/quality";
 import { reportsDict } from "./dict/reports";
 import { assistantDict } from "./dict/assistant";
+import { helpDict } from "./dict/help";
 
 // Shell / login / intelligence / hero strings. Area-specific strings live in
 // ./dict/* and are merged in below, so each screen area owns its own file.
@@ -260,6 +261,7 @@ export const DICTIONARIES: Record<Locale, Record<string, string>> = {
     ...qualityDict.en,
     ...reportsDict.en,
     ...assistantDict.en,
+    ...helpDict.en,
   },
   ar: {
     ...BASE.ar,
@@ -279,6 +281,7 @@ export const DICTIONARIES: Record<Locale, Record<string, string>> = {
     ...qualityDict.ar,
     ...reportsDict.ar,
     ...assistantDict.ar,
+    ...helpDict.ar,
   },
 };
 

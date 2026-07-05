@@ -3,6 +3,7 @@ import { getSessionContext } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
 import { TopNav } from "@/components/app/TopNav";
 import { Footer } from "@/components/app/Footer";
+import { HelpBot } from "@/components/chatbot/HelpBot";
 
 // Authenticated app shell. Everything under (app) requires a session.
 export default async function AppLayout({
@@ -27,6 +28,7 @@ export default async function AppLayout({
       />
       <div className="mx-auto w-full max-w-6xl flex-1 p-6">{children}</div>
       <Footer />
+      <HelpBot />
     </div>
   );
 }

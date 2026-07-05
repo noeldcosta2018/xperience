@@ -47,7 +47,17 @@ export default async function TasksPage({
   const pillOff = "text-muted-foreground hover:text-foreground";
 
   return (
-    <div className="flex flex-col gap-6">
+    // A kanban wants width. Break out of the app's max-w-6xl to a wider,
+    // centred container (capped) so columns get room and card titles stop
+    // wrapping to five lines. Full-bleed via the same margin trick as
+    // .xp-hero-bleed; the app shell's overflow-x-clip prevents any scroll.
+    <div
+      className="flex flex-col gap-6"
+      style={{
+        marginInline: "calc(50% - 50vw)",
+        paddingInline: "max(1.5rem, calc((100vw - 88rem) / 2))",
+      }}
+    >
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="xp-serif text-3xl font-medium tracking-tight">{t("tasks.title")}</h1>
@@ -94,13 +104,16 @@ export default async function TasksPage({
                       key={`${task.id}-${task.status}`}
                       className="bg-card border-border rounded-xl border p-4"
                     >
-                      <div className="flex items-start justify-between gap-2">
-                        <p className="text-sm leading-snug font-medium">{task.title}</p>
+                      {/* flow-root contains the float; the priority chip floats
+                          to the top-right so only the first title line flows
+                          around it and the rest use the full card width. */}
+                      <div className="flow-root">
                         <span
-                          className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${PRIORITY_CLASS[task.priority]}`}
+                          className={`float-end ms-2 rounded-full px-2 py-0.5 text-[11px] font-medium ${PRIORITY_CLASS[task.priority]}`}
                         >
                           {t(`tasks.priority${task.priority}`)}
                         </span>
+                        <p className="text-sm leading-snug font-medium text-pretty">{task.title}</p>
                       </div>
                       {task.description && (
                         <p className="text-muted-foreground mt-1.5 line-clamp-2 text-xs leading-relaxed">
@@ -129,7 +142,7 @@ export default async function TasksPage({
                             {fmtDate(task.dueDate)}
                           </span>
                         )}
-                        <span className="text-muted-foreground/70">{task.entityName}</span>
+                        <span className="text-muted-foreground">{task.entityName}</span>
                       </div>
                       <div className="mt-3">
                         <StatusSelect taskId={task.id} status={task.status} />

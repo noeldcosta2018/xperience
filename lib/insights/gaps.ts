@@ -7,6 +7,7 @@ export type ExpertiseGap = { name: string; experts: number };
 export type PortfolioGaps = {
   themeGaps: ThemeGap[];
   expertiseGaps: ExpertiseGap[];
+  leastCoveredThemes: { name: string; count: number }[];
 };
 
 // Skill-gap analysis across the portfolio (R4). Two lenses: strategic themes
@@ -34,5 +35,11 @@ export async function getPortfolioGaps(): Promise<PortfolioGaps> {
     .sort((a, b) => a.experts - b.experts)
     .slice(0, 10);
 
-  return { themeGaps, expertiseGaps };
+  // Least-covered strategic themes (ascending), for a coverage-depth chart.
+  const leastCoveredThemes = themes
+    .map((th) => ({ name: th.name, count: th.people }))
+    .sort((a, b) => a.count - b.count)
+    .slice(0, 8);
+
+  return { themeGaps, expertiseGaps, leastCoveredThemes };
 }

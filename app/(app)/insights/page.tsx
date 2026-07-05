@@ -2,8 +2,16 @@ import { getI18n } from "@/lib/i18n/server";
 import { getOperationalAnalytics } from "@/lib/insights/queries";
 import { getPortfolioGaps } from "@/lib/insights/gaps";
 import { getEntityDashboards } from "@/lib/insights/entities";
+import { getOperationalBreakdowns } from "@/lib/insights/operational";
 import { ExecutiveBriefing } from "@/components/insights/ExecutiveBriefing";
-import { EngagementArea, RankBars, CoverageDonut, RingGauge } from "@/components/insights/Charts";
+import {
+  EngagementArea,
+  RankBars,
+  CoverageDonut,
+  RingGauge,
+  StatusDonut,
+  EntityRadar,
+} from "@/components/insights/Charts";
 
 export const metadata = { title: "Insights · Xperience" };
 
@@ -31,12 +39,28 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export default async function InsightsPage() {
-  const [{ t }, a, gaps, entities] = await Promise.all([
+  const [{ t }, a, gaps, entities, ops] = await Promise.all([
     getI18n(),
     getOperationalAnalytics(),
     getPortfolioGaps(),
     getEntityDashboards(),
+    getOperationalBreakdowns(),
   ]);
+
+  // Entity radar: normalize each metric to its own max so a large axis
+  // (engagements) does not flatten the others.
+  const radarMetrics: { label: string; get: (e: (typeof entities)[number]) => number }[] = [
+    { label: t("insights.teamCol"), get: (e) => e.users },
+    { label: t("insights.engagementsCol"), get: (e) => e.interactions },
+    { label: t("insights.opportunitiesCol"), get: (e) => e.opportunities },
+    { label: t("insights.positionsCol"), get: (e) => e.positions },
+    { label: t("insights.tasksCol"), get: (e) => e.tasks },
+  ];
+  const radarIndicators = radarMetrics.map((m) => ({
+    name: m.label,
+    max: Math.max(1, ...entities.map(m.get)),
+  }));
+  const radarSeries = entities.map((e) => ({ name: e.name, values: radarMetrics.map((m) => m.get(e)) }));
 
   const attention: { key: string; value: number }[] = [
     { key: "insights.attn.unverified", value: a.attention.unverified },
@@ -160,43 +184,78 @@ export default async function InsightsPage() {
         </Section>
       </div>
 
+      {/* Operational areas: tasks, marketplace, projects */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Section title={t("insights.tasksTitle")}>
+          <div className="flex items-baseline gap-2">
+            <span className="text-2xl font-semibold tabular-nums">{ops.tasks.total}</span>
+            <span className="text-muted-foreground text-xs">{t("insights.totalTasks")}</span>
+          </div>
+          <div>
+            <p className="text-muted-foreground mb-1 text-xs">{t("insights.byStatus")}</p>
+            <StatusDonut
+              segments={ops.tasks.byStatus
+                .filter((s) => s.count > 0)
+                .map((s) => ({ name: t(`tasks.status${s.key}`), value: s.count }))}
+            />
+          </div>
+          <div>
+            <p className="text-muted-foreground mb-2 text-xs">{t("insights.byPriority")}</p>
+            <RankBars
+              rows={ops.tasks.byPriority.map((s) => ({ name: t(`tasks.priority${s.key}`), count: s.count }))}
+              empty={t("insights.noTasks")}
+            />
+          </div>
+        </Section>
+
+        <Section title={t("insights.marketplaceTitle")}>
+          <div className="grid grid-cols-2 gap-3">
+            <Stat label={t("insights.openOpps")} value={ops.marketplace.open} />
+            <Stat label={t("insights.candidatesMatched")} value={ops.marketplace.candidates} />
+          </div>
+          <div>
+            <p className="text-muted-foreground mb-1 text-xs">{t("insights.byOppType")}</p>
+            <StatusDonut
+              segments={ops.marketplace.byType
+                .filter((s) => s.count > 0)
+                .map((s) => ({ name: t(`mkt.type.${s.key}`), value: s.count }))}
+            />
+          </div>
+          <div>
+            <p className="text-muted-foreground mb-2 text-xs">{t("insights.matchPipeline")}</p>
+            <RankBars
+              rows={ops.marketplace.byStage.map((s) => ({ name: t(`mkt.matchStatus.${s.key}`), count: s.count }))}
+              empty={t("insights.noOpps")}
+            />
+          </div>
+        </Section>
+
+        <Section title={t("insights.projectsTitle")}>
+          <div className="grid grid-cols-2 gap-3">
+            <Stat label={t("insights.activeProjects")} value={ops.projects.active} />
+            <Stat label={t("insights.totalProjects")} value={ops.projects.total} />
+          </div>
+          <div>
+            <p className="text-muted-foreground mb-1 text-xs">{t("insights.byStatus")}</p>
+            <StatusDonut
+              segments={ops.projects.byStatus
+                .filter((s) => s.count > 0)
+                .map((s) => ({ name: t(`proj.status.${s.key}`), value: s.count }))}
+            />
+          </div>
+        </Section>
+      </div>
+
       {/* Portfolio gaps (skill-gap analysis) */}
       <Section title={t("insights.gapsTitle")}>
         <p className="text-muted-foreground -mt-1 text-xs">{t("insights.gapsIntro")}</p>
-        {gaps.themeGaps.length === 0 && gaps.expertiseGaps.length === 0 ? (
+        {gaps.leastCoveredThemes.length === 0 && gaps.expertiseGaps.length === 0 ? (
           <p className="text-muted-foreground text-sm">{t("insights.noGaps")}</p>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2">
             <div className="flex flex-col gap-2">
-              <p className="text-muted-foreground mb-1 text-xs">{t("insights.thinThemes")}</p>
-              {gaps.themeGaps.length === 0 ? (
-                <p className="text-muted-foreground text-sm">{t("insights.noGaps")}</p>
-              ) : (
-                gaps.themeGaps.map((g) => (
-                  <div
-                    key={g.name}
-                    className="border-border flex items-center justify-between gap-3 rounded-lg border p-2.5"
-                  >
-                    <span className="truncate text-sm" title={g.name}>
-                      {g.name}
-                    </span>
-                    <span className="flex shrink-0 items-center gap-2">
-                      <span className="text-muted-foreground text-xs tabular-nums">
-                        {g.experts} {t("insights.experts")}
-                      </span>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                          g.severity === "high"
-                            ? "bg-red-600/10 text-red-700"
-                            : "bg-amber-600/10 text-amber-700"
-                        }`}
-                      >
-                        {g.severity === "high" ? t("insights.severityHigh") : t("insights.severityMedium")}
-                      </span>
-                    </span>
-                  </div>
-                ))
-              )}
+              <p className="text-muted-foreground mb-1 text-xs">{t("insights.leastCovered")}</p>
+              <RankBars rows={gaps.leastCoveredThemes} empty={t("insights.noData")} />
             </div>
             <div className="flex flex-col gap-2">
               <p className="text-muted-foreground mb-1 text-xs">{t("insights.thinExpertise")}</p>
@@ -220,36 +279,11 @@ export default async function InsightsPage() {
         )}
       </Section>
 
-      {/* Per-entity dashboards */}
+      {/* Per-entity comparison */}
       <Section title={t("insights.byEntityTitle")}>
-        <p className="text-muted-foreground -mt-1 text-xs">{t("insights.byEntityIntro")}</p>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-muted-foreground border-border border-b text-start text-[11px] tracking-wider uppercase">
-                <th className="p-3 font-medium">{t("insights.entity")}</th>
-                <th className="p-3 text-end font-medium">{t("insights.teamCol")}</th>
-                <th className="p-3 text-end font-medium">{t("insights.engagementsCol")}</th>
-                <th className="p-3 text-end font-medium">{t("insights.opportunitiesCol")}</th>
-                <th className="p-3 text-end font-medium">{t("insights.positionsCol")}</th>
-                <th className="p-3 text-end font-medium">{t("insights.tasksCol")}</th>
-                <th className="p-3 font-medium">{t("insights.focalCol")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {entities.map((e) => (
-                <tr key={e.id} className="border-border/60 border-b last:border-0">
-                  <td className="p-3 font-medium">{e.name}</td>
-                  <td className="p-3 text-end tabular-nums">{e.users}</td>
-                  <td className="p-3 text-end tabular-nums">{e.interactions}</td>
-                  <td className="p-3 text-end tabular-nums">{e.opportunities}</td>
-                  <td className="p-3 text-end tabular-nums">{e.positions}</td>
-                  <td className="p-3 text-end tabular-nums">{e.tasks}</td>
-                  <td className="text-muted-foreground p-3">{e.focalUserName ?? "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <p className="text-muted-foreground -mt-1 text-xs">{t("insights.compareEntities")}</p>
+        <div className="mx-auto w-full max-w-xl">
+          <EntityRadar indicators={radarIndicators} series={radarSeries} />
         </div>
       </Section>
     </div>

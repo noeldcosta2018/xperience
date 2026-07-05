@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { init, use as registerEcharts, graphic, type ECharts } from "echarts/core";
-import { LineChart, BarChart, PieChart, GaugeChart } from "echarts/charts";
-import { GridComponent, TooltipComponent, LegendComponent } from "echarts/components";
+import { LineChart, BarChart, PieChart, GaugeChart, RadarChart } from "echarts/charts";
+import { GridComponent, TooltipComponent, LegendComponent, RadarComponent } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
 import type { EChartsOption } from "echarts";
 
@@ -12,9 +12,11 @@ registerEcharts([
   BarChart,
   PieChart,
   GaugeChart,
+  RadarChart,
   GridComponent,
   TooltipComponent,
   LegendComponent,
+  RadarComponent,
   CanvasRenderer,
 ]);
 
@@ -241,6 +243,94 @@ export function CoverageDonut({
     [segments],
   );
   return <EChart build={build} height={200} />;
+}
+
+// ---- Status donut: a coral ramp across several segments --------------------
+export function StatusDonut({ segments }: { segments: { name: string; value: number }[] }) {
+  const build = useCallback(
+    (c: ChartColors): EChartsOption => {
+      const n = Math.max(1, segments.length - 1);
+      return {
+        tooltip: { trigger: "item", ...tooltip(c) },
+        legend: {
+          bottom: 0,
+          type: "scroll",
+          icon: "circle",
+          itemWidth: 8,
+          itemHeight: 8,
+          textStyle: { color: c.muted, fontSize: 11 },
+        },
+        series: [
+          {
+            type: "pie",
+            radius: ["57%", "80%"],
+            center: ["50%", "42%"],
+            avoidLabelOverlap: false,
+            itemStyle: { borderColor: "transparent", borderWidth: 3 },
+            label: { show: false },
+            labelLine: { show: false },
+            data: segments.map((s, i) => ({
+              value: s.value,
+              name: s.name,
+              itemStyle: { color: hexToRgba(c.accent, Math.max(0.32, 0.95 - (i * 0.62) / n)) },
+            })),
+          },
+        ],
+      };
+    },
+    [segments],
+  );
+  if (!segments.some((s) => s.value > 0)) return <p className="text-muted-foreground text-sm">—</p>;
+  return <EChart build={build} height={210} />;
+}
+
+// ---- Entity radar: compare entities across normalized dimensions -----------
+export function EntityRadar({
+  indicators,
+  series,
+}: {
+  indicators: { name: string; max: number }[];
+  series: { name: string; values: number[] }[];
+}) {
+  const build = useCallback(
+    (c: ChartColors): EChartsOption => ({
+      tooltip: { ...tooltip(c) },
+      legend: {
+        bottom: 0,
+        icon: "circle",
+        itemWidth: 8,
+        itemHeight: 8,
+        textStyle: { color: c.muted, fontSize: 11 },
+      },
+      radar: {
+        indicator: indicators.map((i) => ({ name: i.name, max: i.max })),
+        radius: "64%",
+        center: ["50%", "47%"],
+        axisName: { color: c.muted, fontSize: 10 },
+        splitLine: { lineStyle: { color: c.grid } },
+        splitArea: { show: false },
+        axisLine: { lineStyle: { color: c.grid } },
+      },
+      series: [
+        {
+          type: "radar",
+          data: series.map((s, i) => {
+            const color = i === 0 ? c.accent : c.neutral;
+            return {
+              name: s.name,
+              value: s.values,
+              symbolSize: 4,
+              lineStyle: { color, width: 2 },
+              itemStyle: { color },
+              areaStyle: { color: i === 0 ? hexToRgba(c.accent, 0.16) : "rgba(140,143,160,0.12)" },
+            };
+          }),
+        },
+      ],
+    }),
+    [indicators, series],
+  );
+  return <EChart build={build} height={280} />;
 }
 
 // ---- Ring gauge for a single percentage ------------------------------------

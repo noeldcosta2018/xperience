@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { getI18n } from "@/lib/i18n/server";
 import { getOperationalAnalytics } from "@/lib/insights/queries";
 import { getPortfolioGaps } from "@/lib/insights/gaps";
 import { getEntityDashboards } from "@/lib/insights/entities";
+import { getEntityRelationships } from "@/lib/insights/relationships";
 import { getOperationalBreakdowns } from "@/lib/insights/operational";
 import { ExecutiveBriefing } from "@/components/insights/ExecutiveBriefing";
 import {
@@ -39,12 +41,13 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export default async function InsightsPage() {
-  const [{ t }, a, gaps, entities, ops] = await Promise.all([
+  const [{ t }, a, gaps, entities, ops, rels] = await Promise.all([
     getI18n(),
     getOperationalAnalytics(),
     getPortfolioGaps(),
     getEntityDashboards(),
     getOperationalBreakdowns(),
+    getEntityRelationships(),
   ]);
 
   // Entity radar: normalize each metric to its own max so a large axis
@@ -284,6 +287,74 @@ export default async function InsightsPage() {
         <p className="text-muted-foreground -mt-1 text-xs">{t("insights.compareEntities")}</p>
         <div className="mx-auto w-full max-w-xl">
           <EntityRadar indicators={radarIndicators} series={radarSeries} />
+        </div>
+      </Section>
+
+      {/* Relationships: which orgs + experts each entity is connected to */}
+      <Section title={t("insights.relTitle")}>
+        <p className="text-muted-foreground -mt-1 text-xs">{t("insights.relIntro")}</p>
+        <div className="grid gap-4 lg:grid-cols-2">
+          {rels.map((e) => (
+            <div key={e.id} className="border-border flex flex-col gap-4 rounded-xl border p-4">
+              <h3 className="text-sm font-semibold">{e.name}</h3>
+
+              <div>
+                <p className="text-muted-foreground mb-1.5 text-[11px] tracking-wider uppercase">
+                  {t("insights.orgsEngaged")}
+                </p>
+                {e.organizations.length ? (
+                  <div className="flex flex-col gap-0.5">
+                    {e.organizations.map((o) => (
+                      <Link
+                        key={o.id}
+                        href={`/organizations/${o.id}`}
+                        className="hover:bg-surface-muted flex items-center justify-between gap-2 rounded-md px-2 py-1 text-sm transition-colors"
+                      >
+                        <span className="truncate">{o.name}</span>
+                        <span className="text-muted-foreground shrink-0 text-xs tabular-nums">{o.count}</span>
+                      </Link>
+                    ))}
+                    {e.orgCount > e.organizations.length && (
+                      <span className="text-muted-foreground px-2 pt-1 text-xs">
+                        +{e.orgCount - e.organizations.length} {t("insights.moreCount")}
+                      </span>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground text-sm">{t("insights.noRelYet")}</p>
+                )}
+              </div>
+
+              <div>
+                <p className="text-muted-foreground mb-1.5 text-[11px] tracking-wider uppercase">
+                  {t("insights.expertsConnected")}
+                </p>
+                {e.experts.length ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {e.experts.map((x) => (
+                      <Link
+                        key={x.id}
+                        href={`/people/${x.id}`}
+                        className="border-border hover:border-coral/40 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors"
+                      >
+                        {x.name}
+                        <span className="text-coral-ink/70 text-[10px]">
+                          {t(`insights.via${x.via.charAt(0).toUpperCase()}${x.via.slice(1)}`)}
+                        </span>
+                      </Link>
+                    ))}
+                    {e.expertCount > e.experts.length && (
+                      <span className="text-muted-foreground inline-flex items-center px-1 text-xs">
+                        +{e.expertCount - e.experts.length} {t("insights.moreCount")}
+                      </span>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground text-sm">{t("insights.noRelYet")}</p>
+                )}
+              </div>
+            </div>
+          ))}
         </div>
       </Section>
     </div>

@@ -121,6 +121,9 @@ export default async function ImportBatchPage({
             <span>{batch.newCount} {t("admin.import.new")}</span>
             <span>{batch.duplicateCount} {t("admin.import.duplicatesToResolve")}</span>
           </div>
+          <p className="border-coral/25 bg-coral/[0.05] text-foreground/80 rounded-lg border p-2.5 text-xs">
+            {t("admin.import.crossEntityNote")}
+          </p>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-muted-foreground text-start text-xs uppercase">
@@ -138,9 +141,24 @@ export default async function ImportBatchPage({
                     <td className="p-2">{field(row.mappedData, "fullName") || t("admin.import.notSet")}</td>
                     <td className="p-2">{field(row.mappedData, "primaryEmail") || t("admin.import.notSet")}</td>
                     <td className="p-2">
-                      {row.matchConfidence
-                        ? `${Math.round(row.matchConfidence * 100)}${t("admin.import.matchSuffix")}`
-                        : t("admin.import.rowNew")}
+                      {row.matchConfidence ? (
+                        <div className="flex flex-col gap-0.5">
+                          <span className="text-coral-ink font-medium">
+                            {Math.round(row.matchConfidence * 100)}
+                            {t("admin.import.matchSuffix")}
+                          </span>
+                          {row.match && (
+                            <span className="text-muted-foreground text-[11px]">
+                              {row.match.name}
+                              {row.match.entityName && (
+                                <span className="bg-muted ms-1 rounded px-1 py-0.5">{row.match.entityName}</span>
+                              )}
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        t("admin.import.rowNew")
+                      )}
                     </td>
                     <td className="p-2">
                       {row.error ? <span className="text-destructive">{row.error}</span> : t("admin.import.ok")}

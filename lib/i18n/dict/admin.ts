@@ -65,6 +65,8 @@ export const adminDict = {
     "admin.import.matched": "matched",
     "admin.import.new": "new",
     "admin.import.duplicatesToResolve": "duplicates to resolve",
+    "admin.import.crossEntityNote":
+      "Rows are matched against the shared directory across every QF entity, so you link to a profile another entity already added instead of creating a duplicate.",
     "admin.import.colName": "Name",
     "admin.import.colEmail": "Email",
     "admin.import.colMatch": "Match",
@@ -263,6 +265,8 @@ export const adminDict = {
     "admin.import.matched": "مطابَق",
     "admin.import.new": "جديد",
     "admin.import.duplicatesToResolve": "تكرارات بحاجة إلى حسم",
+    "admin.import.crossEntityNote":
+      "تُطابَق الصفوف مع الدليل المشترك عبر كل كيانات مؤسسة قطر، لتربطها بملف أضافه كيان آخر بدلًا من إنشاء نسخة مكررة.",
     "admin.import.colName": "الاسم",
     "admin.import.colEmail": "البريد الإلكتروني",
     "admin.import.colMatch": "المطابقة",

@@ -172,7 +172,7 @@ export function RankBars({
     (c: ChartColors): EChartsOption => {
       const data = [...rows].reverse();
       return {
-        grid: { left: 2, right: 34, top: 4, bottom: 2, containLabel: true },
+        grid: { left: 2, right: 40, top: 6, bottom: 4, containLabel: true },
         tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, ...tooltip(c) },
         xAxis: { type: "value", show: false, max: "dataMax" },
         yAxis: {
@@ -180,7 +180,9 @@ export function RankBars({
           data: data.map((d) => d.name),
           axisLine: { show: false },
           axisTick: { show: false },
-          axisLabel: { color: c.text, fontSize: 12, width: 118, overflow: "truncate" },
+          // Wrap long labels instead of clipping them (skill: prefer wrapping
+          // over truncation). containLabel reserves the room they need.
+          axisLabel: { color: c.text, fontSize: 12, width: 150, overflow: "break", lineHeight: 15 },
         },
         series: [
           {
@@ -196,7 +198,7 @@ export function RankBars({
                 { offset: 1, color: c.accentBright },
               ]),
             },
-            label: { show: true, position: "right", color: c.muted, fontSize: 11, formatter: "{c}" },
+            label: { show: true, position: "right", distance: 6, color: c.muted, fontSize: 11, formatter: "{c}" },
           },
         ],
       };
@@ -204,7 +206,7 @@ export function RankBars({
     [rows],
   );
   if (!rows.length) return <p className="text-muted-foreground text-sm">{empty}</p>;
-  return <EChart build={build} height={height ?? Math.max(120, rows.length * 34)} />;
+  return <EChart build={build} height={height ?? Math.max(130, rows.length * 42)} />;
 }
 
 // ---- Coverage donut --------------------------------------------------------
@@ -304,9 +306,10 @@ export function EntityRadar({
       },
       radar: {
         indicator: indicators.map((i) => ({ name: i.name, max: i.max })),
-        radius: "64%",
-        center: ["50%", "47%"],
-        axisName: { color: c.muted, fontSize: 10 },
+        radius: "58%",
+        center: ["50%", "48%"],
+        // Give axis names room so labels like "Opportunities" are not clipped.
+        axisName: { color: c.muted, fontSize: 10, overflow: "break", width: 78, lineHeight: 12 },
         splitLine: { lineStyle: { color: c.grid } },
         splitArea: { show: false },
         axisLine: { lineStyle: { color: c.grid } },

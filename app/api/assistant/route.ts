@@ -2,7 +2,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { getSessionContext } from "@/lib/auth/session";
 import { getAnthropic, MATCH_MODEL } from "@/lib/ai/anthropic";
 import { getLocale } from "@/lib/i18n/server";
-import { searchDirectory, directorySnapshot } from "@/lib/assistant/tools";
+import { searchDirectory, directorySnapshot, type DirectoryHit } from "@/lib/assistant/tools";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -55,24 +55,38 @@ export async function POST(req: Request) {
   const locale = await getLocale();
   const client = getAnthropic();
 
+  // People surfaced by the search tool this turn, deduped, to render as cards.
+  const found = new Map<string, DirectoryHit>();
+  const collect = (out: unknown) => {
+    if (Array.isArray(out)) {
+      for (const h of out as DirectoryHit[]) if (h && h.id && !found.has(h.id)) found.set(h.id, h);
+    }
+  };
+  const people = () => [...found.values()].slice(0, 6);
+
   // Fallback: keyword search on the last user message.
   if (!client) {
     const last = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
     const hits = await searchDirectory(last);
+    collect(hits);
     const reply = hits.length
-      ? "People in the directory that match:\n" +
-        hits
-          .map((h) => `• ${h.name}${h.expertise.length ? `: ${h.expertise.slice(0, 3).join(", ")}` : ""}`)
-          .join("\n")
+      ? `Found ${hits.length} ${hits.length === 1 ? "person" : "people"} in the directory. The closest matches are below.`
       : "I could not find a match in the directory. Try naming an expertise, region, or topic.";
-    return Response.json({ reply });
+    return Response.json({ reply, people: people() });
   }
 
   const system =
-    "You are the Xperience assistant for Qatar Foundation staff. Answer questions about the talent directory " +
-    "using the tools provided. Be concise and specific, and name people when relevant. If you cannot find " +
-    "something, say so plainly. Never use em dashes; use commas or periods. Do not use or infer demographic " +
-    "attributes." + (locale === "ar" ? " Reply in Modern Standard Arabic." : "");
+    "You are the Xperience assistant for Qatar Foundation staff, working over the shared talent directory. " +
+    "Use the tools to answer. The people you find are ALSO shown to the user as linked cards beneath your " +
+    "message, so do not print a numbered roster or repeat each person's full details. Instead:\n" +
+    "- Open with a direct one-sentence answer.\n" +
+    "- Then add at most 2 or 3 short lines of genuine insight that help the reader act: who to approach first " +
+    "and why (for example, a validated profile that is open to engage), any notable concentration or gap, or a " +
+    "sensible next step.\n" +
+    "- Reference people by name sparingly; the cards carry the roster and links.\n" +
+    "- No filler, no restating the question, no closing pleasantries. If nothing matches, say so and suggest a " +
+    "sharper query. Never use em dashes; use commas or periods. Do not use or infer demographic attributes." +
+    (locale === "ar" ? " Reply in Modern Standard Arabic." : "");
 
   const convo: Anthropic.MessageParam[] = messages.map((m) => ({ role: m.role, content: m.content }));
 
@@ -80,7 +94,7 @@ export async function POST(req: Request) {
     for (let i = 0; i < 4; i++) {
       const res = await client.messages.create({
         model: MATCH_MODEL,
-        max_tokens: 800,
+        max_tokens: 700,
         system,
         tools: TOOLS,
         messages: convo,
@@ -92,6 +106,7 @@ export async function POST(req: Request) {
         for (const block of res.content) {
           if (block.type === "tool_use") {
             const output = await runTool(block.name, block.input);
+            if (block.name === "search_directory") collect(output);
             results.push({
               type: "tool_result",
               tool_use_id: block.id,
@@ -108,11 +123,11 @@ export async function POST(req: Request) {
         .map((b) => b.text)
         .join("")
         .trim();
-      return Response.json({ reply: text || "…" });
+      return Response.json({ reply: text || "…", people: people() });
     }
-    return Response.json({ reply: "The assistant took too long to answer. Please try again." });
+    return Response.json({ reply: "The assistant took too long to answer. Please try again.", people: people() });
   } catch (err) {
     console.error("[assistant] failed:", err);
-    return Response.json({ reply: "The assistant could not answer just now. Please try again." });
+    return Response.json({ reply: "The assistant could not answer just now. Please try again.", people: [] });
   }
 }

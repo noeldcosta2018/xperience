@@ -3,40 +3,12 @@ import { getOperationalAnalytics } from "@/lib/insights/queries";
 import { getPortfolioGaps } from "@/lib/insights/gaps";
 import { getEntityDashboards } from "@/lib/insights/entities";
 import { ExecutiveBriefing } from "@/components/insights/ExecutiveBriefing";
-import type { NamedCount } from "@/lib/insights/queries";
+import { EngagementArea, RankBars, CoverageDonut, RingGauge } from "@/components/insights/Charts";
 
 export const metadata = { title: "Insights · Xperience" };
 
 function titleCase(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
-}
-
-// A labelled horizontal bar in a ranked list.
-function Bar({ label, value, max }: { label: string; value: number; max: number }) {
-  const pct = max > 0 ? Math.round((value / max) * 100) : 0;
-  return (
-    <div className="flex items-center gap-3">
-      <span className="w-32 shrink-0 truncate text-sm" title={label}>
-        {label}
-      </span>
-      <div className="bg-muted relative h-2 flex-1 overflow-hidden rounded-full">
-        <div className="bg-coral h-full rounded-full" style={{ width: `${Math.max(pct, 4)}%` }} />
-      </div>
-      <span className="text-muted-foreground w-8 shrink-0 text-end text-xs tabular-nums">{value}</span>
-    </div>
-  );
-}
-
-function BarList({ rows, empty }: { rows: NamedCount[]; empty: string }) {
-  if (!rows.length) return <p className="text-muted-foreground text-sm">{empty}</p>;
-  const max = Math.max(...rows.map((r) => r.count));
-  return (
-    <div className="flex flex-col gap-2.5">
-      {rows.map((r) => (
-        <Bar key={r.name} label={r.name} value={r.count} max={max} />
-      ))}
-    </div>
-  );
 }
 
 function Stat({ label, value, sub }: { label: string; value: number | string; sub?: string }) {
@@ -72,8 +44,6 @@ export default async function InsightsPage() {
     { key: "insights.attn.missingContact", value: a.attention.missingContact },
     { key: "insights.attn.openPositions", value: a.attention.openPositions },
   ].filter((x) => x.value > 0);
-
-  const monthMax = Math.max(1, ...a.engagement.months.map((m) => m.count));
 
   return (
     <div className="flex flex-col gap-8">
@@ -126,21 +96,12 @@ export default async function InsightsPage() {
             <span className="text-muted-foreground text-xs">{t("insights.totalEngagements")}</span>
           </div>
           <div>
-            <p className="text-muted-foreground mb-2 text-xs">{t("insights.last12Months")}</p>
-            <div className="flex h-20 items-end gap-1" aria-hidden>
-              {a.engagement.months.map((m) => (
-                <div
-                  key={m.ym}
-                  title={`${m.ym}: ${m.count}`}
-                  className="bg-coral/70 hover:bg-coral min-h-[2px] flex-1 rounded-t transition-colors"
-                  style={{ height: `${Math.round((m.count / monthMax) * 100)}%` }}
-                />
-              ))}
-            </div>
+            <p className="text-muted-foreground mb-1 text-xs">{t("insights.last12Months")}</p>
+            <EngagementArea months={a.engagement.months} />
           </div>
           <div>
             <p className="text-muted-foreground mb-2 text-xs">{t("insights.byType")}</p>
-            <BarList
+            <RankBars
               rows={a.engagement.byType.map((r) => ({ name: titleCase(r.name), count: r.count }))}
               empty={t("insights.noEngagement")}
             />
@@ -150,28 +111,27 @@ export default async function InsightsPage() {
         {/* Coverage */}
         <Section title={t("insights.coverageTitle")}>
           <div>
-            <p className="text-muted-foreground mb-2 text-xs">{t("insights.byLocation")}</p>
-            <BarList
-              rows={[
-                { name: t("insights.local"), count: a.coverage.local },
-                { name: t("insights.international"), count: a.coverage.international },
+            <p className="text-muted-foreground mb-1 text-xs">{t("insights.byLocation")}</p>
+            <CoverageDonut
+              segments={[
+                { name: t("insights.local"), value: a.coverage.local },
+                { name: t("insights.international"), value: a.coverage.international },
               ]}
-              empty={t("insights.noData")}
             />
           </div>
           <div>
             <p className="text-muted-foreground mb-2 text-xs">{t("insights.topRegions")}</p>
-            <BarList rows={a.coverage.topRegions} empty={t("insights.noData")} />
+            <RankBars rows={a.coverage.topRegions} empty={t("insights.noData")} />
           </div>
         </Section>
 
         {/* Themes + expertise */}
         <Section title={t("insights.topThemes")}>
-          <BarList rows={a.coverage.topThemes} empty={t("insights.noData")} />
+          <RankBars rows={a.coverage.topThemes} empty={t("insights.noData")} />
         </Section>
 
         <Section title={t("insights.topExpertise")}>
-          <BarList rows={a.coverage.topExpertise} empty={t("insights.noData")} />
+          <RankBars rows={a.coverage.topExpertise} empty={t("insights.noData")} />
         </Section>
       </div>
 
@@ -184,14 +144,18 @@ export default async function InsightsPage() {
           </div>
           <div>
             <p className="text-muted-foreground mb-2 text-xs">{t("insights.pipelineByStage")}</p>
-            <BarList rows={a.succession.byStage} empty={t("insights.noPositions")} />
+            <RankBars rows={a.succession.byStage} empty={t("insights.noPositions")} />
           </div>
         </Section>
 
         <Section title={t("insights.qualityTitle")}>
           <div className="grid grid-cols-2 gap-3">
-            <Stat label={t("insights.avgCompleteness")} value={`${a.quality.avgCompleteness}%`} />
-            <Stat label={t("insights.validatedShare")} value={`${a.quality.verifiedPct}%`} />
+            <div className="border-border rounded-xl border p-2">
+              <RingGauge value={a.quality.avgCompleteness} label={t("insights.avgCompleteness")} />
+            </div>
+            <div className="border-border rounded-xl border p-2">
+              <RingGauge value={a.quality.verifiedPct} label={t("insights.validatedShare")} />
+            </div>
           </div>
         </Section>
       </div>

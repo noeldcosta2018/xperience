@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db/prisma";
 
 export type DirectoryHit = {
+  id: string;
   name: string;
   expertise: string[];
   region: string | null;
@@ -36,6 +37,7 @@ export async function searchDirectory(query: string, limit = 8): Promise<Directo
   });
 
   return people.map((p) => ({
+    id: p.id,
     name: p.fullName,
     expertise: p.expertise.map((e) => e.expertise.name),
     region: p.region,

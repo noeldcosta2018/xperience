@@ -6,11 +6,23 @@ import { useT } from "@/components/i18n/I18nProvider";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
-// Friendly support-assistant avatar (see public/help-avatar.svg).
+// Friendly support-assistant avatar (public/help-avatar.png), center-cropped to
+// a circle so only the portrait shows.
 function BotAvatar({ size = 40 }: { size?: number }) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src="/help-avatar.svg" width={size} height={size} alt="" aria-hidden className="rounded-full" />
+    <span
+      className="block shrink-0 overflow-hidden rounded-full bg-[#e6e6e6]"
+      style={{ width: size, height: size }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/help-avatar.png"
+        alt=""
+        aria-hidden
+        className="h-full w-full object-cover"
+        style={{ objectPosition: "50% 32%" }}
+      />
+    </span>
   );
 }
 

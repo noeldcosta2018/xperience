@@ -2,6 +2,22 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* GT Standard — the DXC display typeface (self-hosted, used by the DXC theme). */
+@font-face {
+  font-family: "GT Standard";
+  src: url("/fonts/GT-Standard-L-Extended-Bold.otf") format("opentype");
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "GT Standard";
+  src: url("/fonts/GT-Standard-L-Extended-Medium.otf") format("opentype");
+  font-weight: 400 550;
+  font-style: normal;
+  font-display: swap;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -307,6 +323,56 @@
   --hero-display-family: var(--font-serif), Georgia, serif;
   --hero-display-transform: none;
   --hero-display-tracking: -0.01em;
+}
+
+/* ===== DXC (warm cream, brand gradient, GT Standard display) =========== */
+[data-theme="dxc"] {
+  color-scheme: light;
+
+  --background: #f3f0ea;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-muted: #ece7de;
+  --foreground: #17162b;
+  --foreground-muted: #55556a;
+  --border: #e2ddd3;
+  --border-strong: #d0cabd;
+  --accent-teal: #6399f0;
+  --accent-coral: #ff7e51;
+  --accent-coral-hover: #e85f2a;
+  --focus-ring: #3f6fd8;
+  --hero-overlay: #e9e3d8;
+  --signal-line: color-mix(in oklab, #6399f0 28%, transparent);
+
+  --nav: #f3f0ea;
+  --nav-foreground: #17162b;
+  --ink: #f3f0ea;
+  --ink-elevated: #ffffff;
+
+  --coral-ink: #d8531f;
+  --turquoise-ink: #3f6fd8;
+
+  --destructive: #d64545;
+  --primary: #141329;
+  --primary-foreground: #ffffff;
+  --accent-foreground: #ffffff;
+  --chart-1: #ff7e51;
+  --chart-2: #6399f0;
+  --chart-3: #ffb87e;
+  --chart-4: #b88a99;
+  --chart-5: #ffa962;
+
+  --hero-ink: #17162b;
+  --hero-ink-muted: rgba(23, 22, 43, 0.66);
+  --hero-eyebrow: #d8531f;
+  --hero-search-bg: #ffffff;
+  --hero-search-border: #e2ddd3;
+  --hero-search-focus: #6399f0;
+  --hero-search-ink: #17162b;
+  --hero-search-ph: rgba(23, 22, 43, 0.42);
+  --hero-display-family: "GT Standard", "Arial Narrow", system-ui, sans-serif;
+  --hero-display-transform: uppercase;
+  --hero-display-tracking: -0.005em;
 }
 
 @layer base {
@@ -727,6 +793,73 @@
 }
 [data-surface="cobalt"] .xp-btn-primary:hover:not(:disabled) {
   filter: brightness(1.03);
+}
+
+/* =========================================================
+   SURFACE: DXC  (cream canvas, brand gradient, navy pill CTAs)
+   ========================================================= */
+/* Co-brand mark stays hidden unless the DXC theme is active. */
+.xp-dxc-mark {
+  display: none;
+}
+[data-surface="dxc"] body {
+  background-color: #f3f0ea;
+}
+[data-surface="dxc"] .xp-bg {
+  background:
+    radial-gradient(34% 26% at 4% 28%, color-mix(in oklab, var(--accent-coral) 13%, transparent), transparent 70%),
+    radial-gradient(36% 30% at 98% 44%, color-mix(in oklab, var(--accent-teal) 15%, transparent), transparent 72%),
+    radial-gradient(120% 70% at 50% -6%, #ffffff 0%, transparent 52%),
+    linear-gradient(180deg, #f5f2ec 0%, #efeae0 100%);
+}
+[data-surface="dxc"] .xp-header {
+  background: color-mix(in oklab, #f3f0ea 82%, transparent);
+  backdrop-filter: saturate(140%) blur(14px);
+  border-bottom-color: #e2ddd3;
+}
+/* Co-brand logos: dark Xperience wordmark left, DXC gradient mark right. */
+[data-surface="dxc"] .xp-logo {
+  display: none;
+}
+[data-surface="dxc"] .xp-logo-ink {
+  display: block;
+}
+[data-surface="dxc"] .xp-dxc-mark {
+  display: block;
+}
+[data-surface="dxc"] .xp-result-card,
+[data-surface="dxc"] .xp-filter-panel {
+  background: #ffffff;
+  border-color: transparent;
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(20, 19, 41, 0.05), 0 16px 40px -22px rgba(20, 19, 41, 0.16);
+}
+[data-surface="dxc"] .xp-filter-panel {
+  padding: 1.75rem;
+}
+[data-surface="dxc"] .xp-result-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 2px 4px rgba(20, 19, 41, 0.07), 0 26px 50px -20px rgba(20, 19, 41, 0.26);
+}
+[data-surface="dxc"] .xp-empty {
+  background: #ffffff;
+  border-style: solid;
+  border-color: transparent;
+  box-shadow: 0 14px 34px -22px rgba(20, 19, 41, 0.16);
+}
+/* DXC CTA: solid navy pill (flat, no coral gloss). */
+[data-surface="dxc"] .xp-btn-primary {
+  background-image: none;
+  background-color: #141329;
+  color: #f5f3ee;
+  border-color: #141329;
+  border-radius: 999px;
+  text-shadow: none;
+  box-shadow: 0 1px 2px rgba(20, 19, 41, 0.18), 0 10px 22px -12px rgba(20, 19, 41, 0.5);
+}
+[data-surface="dxc"] .xp-btn-primary:hover:not(:disabled) {
+  background-color: #1f1d3d;
+  transform: translateY(-1px);
 }
 
 /* ---- Scope tabs: underlined (glass/editorial) vs pale-pill (cobalt) ---- */

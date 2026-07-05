@@ -10,7 +10,8 @@ export type ThemeId =
   | "signal-light"
   | "cobalt"
   | "horizon-dark"
-  | "horizon-light";
+  | "horizon-light"
+  | "dxc";
 
 export type ThemePreview = {
   bg: string;
@@ -23,7 +24,7 @@ export type ThemePreview = {
   image?: string; // photo-hero themes show a thumbnail instead of a flat bg
 };
 
-export type Surface = "classic" | "glass" | "editorial" | "cobalt";
+export type Surface = "classic" | "glass" | "editorial" | "cobalt" | "dxc";
 
 export const SURFACE: Record<ThemeId, Surface> = {
   classic: "classic",
@@ -32,6 +33,7 @@ export const SURFACE: Record<ThemeId, Surface> = {
   cobalt: "cobalt",
   "horizon-dark": "glass",
   "horizon-light": "editorial",
+  dxc: "dxc",
 };
 
 export const THEMES: {
@@ -103,15 +105,25 @@ export const THEMES: {
       image: "/hero-campus.jpg",
     },
   },
+  {
+    id: "dxc",
+    label: "DXC",
+    dark: false,
+    blurb: "Cream canvas, brand gradient",
+    preview: {
+      bg: "#f3f0ea", surface: "#ffffff", surfaceBorder: "#e2ddd3",
+      text: "#17162b", teal: "#6399f0", action: "#141329", actionInk: "#ffffff",
+    },
+  },
 ];
 
 const KEY = "xp-theme";
 const VALID: ThemeId[] = [
-  "classic", "signal-dark", "signal-light", "cobalt", "horizon-dark", "horizon-light",
+  "classic", "signal-dark", "signal-light", "cobalt", "horizon-dark", "horizon-light", "dxc",
 ];
 
 export function isDarkTheme(id: ThemeId): boolean {
-  return id !== "signal-light" && id !== "horizon-light";
+  return id !== "signal-light" && id !== "horizon-light" && id !== "dxc";
 }
 
 export function currentTheme(): ThemeId {

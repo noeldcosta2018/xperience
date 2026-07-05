@@ -4,6 +4,7 @@ import { signOutAction } from "@/lib/auth/actions";
 import { canAccessAdmin } from "@/lib/access/can";
 import { ThemeControls } from "@/components/app/ThemeControls";
 import { MobileNav } from "@/components/app/MobileNav";
+import { NavMenu, type NavGroup } from "@/components/app/NavMenu";
 import { LanguageToggle } from "@/components/i18n/LanguageToggle";
 import { getI18n } from "@/lib/i18n/server";
 import wordmark from "../../public/xperience-logo.png";
@@ -21,35 +22,56 @@ export async function TopNav({
   roleName: string;
 }) {
   const { t } = await getI18n();
-  const linkClass =
-    "whitespace-nowrap text-nav-foreground/60 transition-colors duration-200 hover:text-nav-foreground";
+  const admin = canAccessAdmin(roleName);
 
-  const links = [
-    { href: "/directory", label: t("nav.directory") },
-    { href: "/intelligence", label: t("nav.intelligence") },
-    { href: "/assistant", label: t("nav.assistant") },
-    { href: "/tasks", label: t("nav.tasks") },
-    { href: "/projects", label: t("nav.projects") },
-    { href: "/themes", label: t("nav.themes") },
-    { href: "/insights", label: t("nav.insights") },
-    { href: "/marketplace", label: t("nav.marketplace") },
-    { href: "/people", label: t("nav.people") },
-    { href: "/organizations", label: t("nav.organizations") },
-    { href: "/positions", label: t("nav.positions") },
-    { href: "/inspiration", label: t("nav.inspiration") },
-    ...(canAccessAdmin(roleName)
-      ? [
-          { href: "/import", label: t("nav.import") },
-          { href: "/admin/tags", label: t("nav.admin") },
-        ]
-      : []),
+  // Primary navigation grouped into structured block menus (see NavMenu). Groups
+  // keep the bar to a few clear categories instead of a long, clipped strip.
+  const groups: NavGroup[] = [
+    {
+      label: t("nav.grp.directory"),
+      items: [
+        { href: "/directory", label: t("nav.directory") },
+        { href: "/people", label: t("nav.people") },
+        { href: "/organizations", label: t("nav.organizations") },
+      ],
+    },
+    {
+      label: t("nav.grp.intelligence"),
+      items: [
+        { href: "/intelligence", label: t("nav.intelligence") },
+        { href: "/assistant", label: t("nav.assistant") },
+        { href: "/insights", label: t("nav.insights") },
+        { href: "/themes", label: t("nav.themes") },
+      ],
+    },
+    {
+      label: t("nav.grp.talent"),
+      items: [
+        { href: "/marketplace", label: t("nav.marketplace") },
+        { href: "/positions", label: t("nav.positions") },
+        { href: "/projects", label: t("nav.projects") },
+        { href: "/tasks", label: t("nav.tasks") },
+      ],
+    },
+    {
+      label: t("nav.grp.more"),
+      items: [
+        { href: "/inspiration", label: t("nav.inspiration") },
+        ...(admin
+          ? [
+              { href: "/import", label: t("nav.import") },
+              { href: "/admin/tags", label: t("nav.admin") },
+            ]
+          : []),
+      ],
+    },
   ];
 
   return (
     <header className="xp-header bg-nav text-nav-foreground sticky top-0 z-40 border-b border-white/10">
       <div className="mx-auto flex max-w-6xl items-center gap-3 px-5 py-3.5 sm:px-6 lg:gap-7 lg:py-4">
         {/* Mobile: hamburger */}
-        <MobileNav links={links} entityName={entityName} email={email} roleName={roleName} />
+        <MobileNav groups={groups} entityName={entityName} email={email} roleName={roleName} />
 
         {/* Wordmark — left aligned */}
         <Link href="/" aria-label="Xperience home" className="shrink-0 leading-none">
@@ -69,14 +91,9 @@ export async function TopNav({
           />
         </Link>
 
-        {/* Desktop: primary navigation (fills the middle, scrolls if long) */}
-        <nav className="no-scrollbar hidden min-w-0 flex-1 items-center gap-6 overflow-x-auto text-[13px] lg:flex">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} className={linkClass}>
-              {l.label}
-            </Link>
-          ))}
-        </nav>
+        {/* Desktop: primary navigation as grouped block menus */}
+        <NavMenu groups={groups} />
+        <div className="flex-1" />
 
         {/* Desktop: identity + session */}
         <div className="hidden shrink-0 items-center gap-3 text-xs lg:flex">
@@ -98,6 +115,11 @@ export async function TopNav({
             </button>
           </form>
         </div>
+
+        {/* DXC co-brand mark — Xperience wordmark sits on the left; this shows on
+            the right, but only when the DXC theme is active (toggled via CSS). */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/dxc-logo.svg" alt="DXC" className="xp-dxc-mark ms-auto h-4 w-[57px] shrink-0 sm:h-[18px] sm:w-16" />
       </div>
     </header>
   );

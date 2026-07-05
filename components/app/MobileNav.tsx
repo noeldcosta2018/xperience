@@ -6,23 +6,22 @@ import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { signOutAction } from "@/lib/auth/actions";
 import { ThemeControls } from "./ThemeControls";
+import { type NavGroup } from "./NavMenu";
 import { LanguageToggle } from "@/components/i18n/LanguageToggle";
 import { useT } from "@/components/i18n/I18nProvider";
 
-const divider =
-  "border-b border-[color:color-mix(in_oklab,var(--nav-foreground)_12%,transparent)]";
 const dividerTop =
   "border-t border-[color:color-mix(in_oklab,var(--nav-foreground)_12%,transparent)]";
 
-// Mobile navigation: a hamburger that opens a slide-in drawer with the nav
-// links, identity and controls. Shown below lg; the full bar is used above.
+// Mobile navigation: a hamburger that opens a slide-in drawer with the grouped
+// nav, identity and controls. Shown below lg; the block menu is used above.
 export function MobileNav({
-  links,
+  groups,
   entityName,
   email,
   roleName,
 }: {
-  links: { href: string; label: string }[];
+  groups: NavGroup[];
   entityName: string;
   email: string;
   roleName: string;
@@ -83,16 +82,25 @@ export function MobileNav({
               </button>
             </div>
 
-            <nav className="flex flex-col">
-              {links.map((l) => (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  onClick={() => setOpen(false)}
-                  className={`text-nav-foreground/80 hover:text-nav-foreground py-3 text-[15px] font-medium ${divider}`}
-                >
-                  {l.label}
-                </Link>
+            <nav className="flex flex-col gap-5">
+              {groups.map((g) => (
+                <div key={g.label}>
+                  <p className="text-nav-foreground/45 mb-1.5 text-[11px] font-semibold tracking-wider uppercase">
+                    {g.label}
+                  </p>
+                  <div className="flex flex-col">
+                    {g.items.map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setOpen(false)}
+                        className="text-nav-foreground/85 hover:text-nav-foreground py-2 text-[15px] font-medium"
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
               ))}
             </nav>
 

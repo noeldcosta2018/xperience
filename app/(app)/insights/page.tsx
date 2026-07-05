@@ -6,6 +6,7 @@ import { getEntityDashboards } from "@/lib/insights/entities";
 import { getEntityRelationships } from "@/lib/insights/relationships";
 import { getOperationalBreakdowns } from "@/lib/insights/operational";
 import { ExecutiveBriefing } from "@/components/insights/ExecutiveBriefing";
+import { ScrollReveal } from "@/components/insights/ScrollReveal";
 import {
   EngagementArea,
   RankBars,
@@ -33,7 +34,7 @@ function Stat({ label, value, sub }: { label: string; value: number | string; su
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="bg-card border-border flex flex-col gap-4 rounded-2xl border p-5 sm:p-6">
+    <section className="xp-reveal bg-card border-border flex flex-col gap-4 rounded-2xl border p-5 sm:p-6">
       <h2 className="text-sm font-semibold">{title}</h2>
       {children}
     </section>
@@ -357,6 +358,8 @@ export default async function InsightsPage() {
           ))}
         </div>
       </Section>
+
+      <ScrollReveal />
     </div>
   );
 }

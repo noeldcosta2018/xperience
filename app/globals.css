@@ -1216,3 +1216,32 @@ html[dir="rtl"] {
     transition: none;
   }
 }
+
+/* =======================================================================
+   Scroll reveal for dashboard cards. Content is visible by default; the
+   ScrollReveal client component adds .xp-reveal-prep only to elements below
+   the fold, then swaps to .xp-in as they enter the viewport. No-JS stays
+   visible, so nothing is ever hidden without the reveal running.
+   ===================================================================== */
+.xp-reveal {
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 0.61, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.xp-reveal-prep {
+  opacity: 0;
+  transform: translateY(18px);
+}
+.xp-reveal.xp-in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .xp-reveal,
+  .xp-reveal-prep,
+  .xp-reveal.xp-in {
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+}

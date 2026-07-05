@@ -80,21 +80,54 @@ function EChart({
     if (!el) return;
     const chart: ECharts = init(el, null, { renderer: "canvas" });
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const apply = () => {
+    let revealed = false;
+    // Render (and animate) the chart. Only the first render animates, so the
+    // graph "comes to life" when it scrolls into view; later re-renders (theme
+    // change) just recolor without replaying the animation.
+    const render = (animate: boolean) => {
       chart.setOption(
-        { animation: !reduce, animationDuration: 850, animationEasing: "cubicOut", ...build(readColors()) },
+        {
+          animation: animate && !reduce,
+          animationDuration: 950,
+          animationEasing: "cubicOut",
+          ...build(readColors()),
+        },
         true,
       );
     };
-    apply();
+
     const ro = new ResizeObserver(() => chart.resize());
     ro.observe(el);
-    const mo = new MutationObserver(apply);
+    const mo = new MutationObserver(() => {
+      if (revealed) render(false);
+    });
     mo.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["class", "data-theme", "data-surface"],
     });
+
+    let io: IntersectionObserver | null = null;
+    if (reduce || typeof IntersectionObserver === "undefined") {
+      revealed = true;
+      render(false);
+    } else {
+      io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting && !revealed) {
+              revealed = true;
+              render(true);
+              io?.disconnect();
+            }
+          }
+        },
+        { threshold: 0.25, rootMargin: "0px 0px -8% 0px" },
+      );
+      io.observe(el);
+    }
+
     return () => {
+      io?.disconnect();
       ro.disconnect();
       mo.disconnect();
       chart.dispose();
@@ -199,6 +232,9 @@ export function RankBars({
               ]),
             },
             label: { show: true, position: "right", distance: 6, color: c.muted, fontSize: 11, formatter: "{c}" },
+            // Cascade the bars in from bottom to top for a lively reveal.
+            animationDelay: (idx: number) => idx * 80,
+            animationDuration: 700,
           },
         ],
       };

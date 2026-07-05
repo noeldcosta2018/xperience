@@ -9,6 +9,14 @@ import { StatusSelect } from "@/components/tasks/StatusSelect";
 export const metadata = { title: "Tasks · Xperience" };
 
 const COLUMNS = ["TODO", "IN_PROGRESS", "IN_REVIEW", "BLOCKED", "DONE"] as const;
+// Each status column gets a distinct, theme-adaptive hue (see .xp-col* in globals.css).
+const COLUMN_CLASS: Record<(typeof COLUMNS)[number], string> = {
+  TODO: "xp-col-todo",
+  IN_PROGRESS: "xp-col-progress",
+  IN_REVIEW: "xp-col-review",
+  BLOCKED: "xp-col-blocked",
+  DONE: "xp-col-done",
+};
 const PRIORITY_CLASS: Record<string, string> = {
   HIGH: "bg-coral/12 text-coral-ink",
   MEDIUM: "bg-[#fbf1de] text-[#7c5410]",
@@ -63,74 +71,78 @@ export default async function TasksPage({
           {t("tasks.noneAll")}
         </p>
       ) : (
-        <div className="overflow-x-auto pb-2">
-          <div className="grid grid-cols-[repeat(5,minmax(220px,1fr))] items-start gap-4">
-            {COLUMNS.map((col) => {
-              const items = tasks.filter((task) => task.status === col);
-              return (
-                <section key={col}>
-                  <div className="mb-3 flex items-center justify-between px-0.5">
-                    <h2 className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
-                      {t(`tasks.status${col}`)}
-                    </h2>
-                    <span className="text-muted-foreground text-xs tabular-nums">{items.length}</span>
-                  </div>
-                  <div className="flex flex-col gap-3">
-                    {items.map((task) => (
-                      <article
-                        key={`${task.id}-${task.status}`}
-                        className="bg-card border-border rounded-xl border p-4"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <p className="text-sm leading-snug font-medium">{task.title}</p>
-                          <span
-                            className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${PRIORITY_CLASS[task.priority]}`}
-                          >
-                            {t(`tasks.priority${task.priority}`)}
+        <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          {COLUMNS.map((col) => {
+            const items = tasks.filter((task) => task.status === col);
+            return (
+              <section
+                key={col}
+                className={`xp-col ${COLUMN_CLASS[col]} flex flex-col gap-3 rounded-2xl p-3`}
+              >
+                <div className="flex items-center justify-between px-1 pt-0.5">
+                  <h2 className="xp-col-head flex items-center gap-2 text-xs font-semibold tracking-wider uppercase">
+                    <span className="xp-col-dot h-2 w-2 rounded-full" aria-hidden />
+                    {t(`tasks.status${col}`)}
+                  </h2>
+                  <span className="xp-col-badge rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums">
+                    {items.length}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-3">
+                  {items.map((task) => (
+                    <article
+                      key={`${task.id}-${task.status}`}
+                      className="bg-card border-border rounded-xl border p-4"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-sm leading-snug font-medium">{task.title}</p>
+                        <span
+                          className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${PRIORITY_CLASS[task.priority]}`}
+                        >
+                          {t(`tasks.priority${task.priority}`)}
+                        </span>
+                      </div>
+                      {task.description && (
+                        <p className="text-muted-foreground mt-1.5 line-clamp-2 text-xs leading-relaxed">
+                          {task.description}
+                        </p>
+                      )}
+                      {task.subjectHref && task.subjectLabel && (
+                        <Link
+                          href={task.subjectHref}
+                          className="text-coral-ink mt-2 inline-flex items-center gap-1 text-xs hover:underline"
+                        >
+                          <Link2 className="h-3 w-3" aria-hidden />
+                          {task.subjectLabel}
+                        </Link>
+                      )}
+                      <div className="text-muted-foreground mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                        {task.assigneeName && (
+                          <span className="inline-flex items-center gap-1">
+                            <User2 className="h-3 w-3" aria-hidden />
+                            {task.assigneeName}
                           </span>
-                        </div>
-                        {task.description && (
-                          <p className="text-muted-foreground mt-1.5 line-clamp-2 text-xs leading-relaxed">
-                            {task.description}
-                          </p>
                         )}
-                        {task.subjectHref && task.subjectLabel && (
-                          <Link
-                            href={task.subjectHref}
-                            className="text-coral-ink mt-2 inline-flex items-center gap-1 text-xs hover:underline"
-                          >
-                            <Link2 className="h-3 w-3" aria-hidden />
-                            {task.subjectLabel}
-                          </Link>
+                        {task.dueDate && (
+                          <span className="inline-flex items-center gap-1 tabular-nums">
+                            <Calendar className="h-3 w-3" aria-hidden />
+                            {fmtDate(task.dueDate)}
+                          </span>
                         )}
-                        <div className="text-muted-foreground mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                          {task.assigneeName && (
-                            <span className="inline-flex items-center gap-1">
-                              <User2 className="h-3 w-3" aria-hidden />
-                              {task.assigneeName}
-                            </span>
-                          )}
-                          {task.dueDate && (
-                            <span className="inline-flex items-center gap-1 tabular-nums">
-                              <Calendar className="h-3 w-3" aria-hidden />
-                              {fmtDate(task.dueDate)}
-                            </span>
-                          )}
-                          <span className="text-muted-foreground/70">{task.entityName}</span>
-                        </div>
-                        <div className="mt-3">
-                          <StatusSelect taskId={task.id} status={task.status} />
-                        </div>
-                      </article>
-                    ))}
-                    {items.length === 0 && (
-                      <p className="text-muted-foreground/60 px-0.5 text-xs">{t("tasks.noTasks")}</p>
-                    )}
-                  </div>
-                </section>
-              );
-            })}
-          </div>
+                        <span className="text-muted-foreground/70">{task.entityName}</span>
+                      </div>
+                      <div className="mt-3">
+                        <StatusSelect taskId={task.id} status={task.status} />
+                      </div>
+                    </article>
+                  ))}
+                  {items.length === 0 && (
+                    <p className="text-muted-foreground/60 px-0.5 text-xs">{t("tasks.noTasks")}</p>
+                  )}
+                </div>
+              </section>
+            );
+          })}
         </div>
       )}
     </div>

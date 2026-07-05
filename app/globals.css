@@ -1218,6 +1218,47 @@ html[dir="rtl"] {
 }
 
 /* =======================================================================
+   Task board — status columns. Each status carries a distinct hue that
+   adapts to every theme: the column tint and border are translucent
+   color-mixes of the status colour, and the label/badge text mixes the hue
+   with the theme foreground so contrast holds on both light and dark
+   surfaces. The status label text is always present, so colour is never the
+   only signal. Cards keep bg-card so they stand out against the tint.
+   ===================================================================== */
+.xp-col {
+  background: color-mix(in oklab, var(--sc) 13%, transparent);
+  border: 1px solid color-mix(in oklab, var(--sc) 32%, transparent);
+  /* Colored cap bar along the top edge, clipped to the rounded corners. */
+  box-shadow: inset 0 3px 0 color-mix(in oklab, var(--sc) 62%, transparent);
+}
+.xp-col-todo {
+  --sc: #64748b;
+}
+.xp-col-progress {
+  --sc: #3b82f6;
+}
+.xp-col-review {
+  --sc: #8b5cf6;
+}
+.xp-col-blocked {
+  --sc: #ef4444;
+}
+.xp-col-done {
+  --sc: #22c55e;
+}
+.xp-col-dot {
+  background: var(--sc);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--sc) 22%, transparent);
+}
+.xp-col-head {
+  color: color-mix(in oklab, var(--sc) 66%, var(--foreground));
+}
+.xp-col-badge {
+  background: color-mix(in oklab, var(--sc) 20%, transparent);
+  color: color-mix(in oklab, var(--sc) 70%, var(--foreground));
+}
+
+/* =======================================================================
    Scroll reveal for dashboard cards. Content is visible by default; the
    ScrollReveal client component adds .xp-reveal-prep only to elements below
    the fold, then swaps to .xp-in as they enter the viewport. No-JS stays

@@ -4,46 +4,22 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import {
-  ChevronDown,
-  LayoutGrid,
-  Users,
-  Building2,
-  Sparkles,
-  Bot,
-  BarChart3,
-  Shapes,
-  Store,
-  Target,
-  FolderKanban,
-  ListChecks,
-  Lightbulb,
-  Upload,
-  Settings,
-  type LucideIcon,
-} from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { DXC_NAV_ICONS } from "@/components/app/dxcIcons";
 
 export type NavItem = { href: string; label: string };
 export type NavGroup = { label: string; items: NavItem[] };
 
-// Icon per destination (kept here, in the client component, since icon
-// components are not serializable across the server -> client boundary).
-const ICONS: Record<string, LucideIcon> = {
-  "/directory": LayoutGrid,
-  "/people": Users,
-  "/organizations": Building2,
-  "/intelligence": Sparkles,
-  "/assistant": Bot,
-  "/insights": BarChart3,
-  "/themes": Shapes,
-  "/marketplace": Store,
-  "/positions": Target,
-  "/projects": FolderKanban,
-  "/tasks": ListChecks,
-  "/inspiration": Lightbulb,
-  "/import": Upload,
-  "/admin/tags": Settings,
-};
+// A DXC brand-icon glyph for a destination (single-path SVG, currentColor).
+function GlyphIcon({ href, className }: { href: string; className?: string }) {
+  const g = DXC_NAV_ICONS[href];
+  if (!g) return null;
+  return (
+    <svg viewBox={g.vb} className={className} fill="currentColor" aria-hidden focusable="false">
+      <path d={g.d} />
+    </svg>
+  );
+}
 
 const PANEL_W = 264;
 
@@ -164,7 +140,6 @@ export function NavMenu({ groups }: { groups: NavGroup[] }) {
             </p>
             <div className="flex flex-col">
               {activeGroup.items.map((item) => {
-                const Icon = ICONS[item.href] ?? LayoutGrid;
                 const active = itemActive(item.href);
                 return (
                   <Link
@@ -178,9 +153,9 @@ export function NavMenu({ groups }: { groups: NavGroup[] }) {
                         : "text-foreground hover:bg-surface-muted"
                     }`}
                   >
-                    <Icon
-                      className={`h-4 w-4 shrink-0 ${active ? "text-coral-ink" : "text-foreground-muted"}`}
-                      aria-hidden
+                    <GlyphIcon
+                      href={item.href}
+                      className={`h-[18px] w-[18px] shrink-0 ${active ? "text-coral-ink" : "text-foreground-muted"}`}
                     />
                     {item.label}
                   </Link>

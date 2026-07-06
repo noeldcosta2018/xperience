@@ -58,3 +58,77 @@ Resolved answers to the open questions, plus design choices for the build.
 ## Still unconfirmed
 - The exact public-vs-sensitive field split is moot for v1 (gating off) but keep the markers so it's ready.
 - "antigravity skill" scaffolding is unknown here; if it scaffolds the repo, reconcile Phase 0 against it.
+
+---
+
+## Entity re-architecture (2026-07-07) — client-directed
+
+The client reframed the core tenancy model. These decisions **override** the earlier
+"external organizations do not log in" model (CLAUDE.md / Reading B) and parts of resolved
+questions #2 and #3 above. Recorded here because this file is higher priority than docs.
+
+1. **Organization and Entity are the same concept.** An organization is an entity: a
+   consumer that can request experts. Every organization is an entity, not just WISE and
+   QF R&D. `QFEntity` gains `organizationId` (unique, 1:1 to the Organization it represents)
+   and `isMain`. Seed creates one entity per organization (79) plus the parent.
+   - Overrides CLAUDE.md ("external organizations are records in the directory; they do not
+     log in; they are the data, not the users").
+
+2. **Qatar Foundation is the single main entity** (`isMain = true`) and holds the super
+   admin (`super@qf.test`). All other entities are non-main.
+
+3. **Each entity has its own login, entity admin, and users.** Interim mechanism: one
+   `ENTITY_ADMIN` email/password login per entity (`admin.<slug>@qf.test / Passw0rd!`).
+   **SSO (Microsoft Entra ID) is the production mechanism** and the auth layer is built for
+   it; it is deferred until the client provisions an identity provider. The login-page
+   "factoring" lands with SSO, so no entity picker or subdomain was built as a throwaway.
+
+4. **Entity-scoped visibility of experts.** An expert (Person) is visible only to entities
+   it is linked to via the `PersonEntity` many-to-many. SUPER_ADMIN sees all. A per-profile
+   `AccessGrant` still reveals a specific expert to another entity. Organizations stay
+   shared (only people are scoped). A new entity sees **nothing until an expert is linked**
+   to it (via the profile Entities manager or an approved request).
+   - **Overrides resolved question #2** for experts: read is no longer open to all
+     authenticated users. It is entity-scoped. Field gating within a *visible* profile
+     stays off.
+   - Enforced in `lib/access/visibility.ts` (a raw-SQL predicate + a Prisma where + a
+     per-record check) applied across: directory search, people list, featured experts, the
+     person profile route (404 if hidden), org-profile affiliated people, the intelligence
+     NL search, the help and assistant chatbots, candidate compare, and the admin data
+     pages (users, governance, validation, data-health; audit was already scoped).
+
+5. **Expert-request workflow.** Discovery is a **limited catalogue** (`/catalog`): all
+   experts with name, region, and expertise only (no contact, bio, or history). An entity
+   requests access; the request routes to Qatar Foundation (super admin) on
+   `/admin/requests`; **approve links the expert to the entity** (creates `PersonEntity`,
+   unlocking the full profile), decline closes it. `ExpertRequest` model
+   (PENDING/APPROVED/DECLINED), every action audited.
+
+6. **The marketplace belongs to Qatar Foundation only** (the main entity). Non-main entities
+   are redirected from `/marketplace` and do not see it in the nav.
+   - Refines resolved question #3: positions stay shared, but the marketplace is QF-only.
+
+7. **Admin module hierarchy.** Super admin (QF) manages everything. An entity admin manages
+   only its own entity. Global config is super-only, hidden from entity admins and guarded
+   by `requireSuperAdmin`: entities, roles, the shared taxonomies (tags, expertise,
+   succession statuses), integrations, settings, reports, access grants, and expert
+   requests. Users, governance, validation, and data-health are scoped to the entity admin's
+   own entity and its visible experts.
+   - **Overrides** the earlier design choice that `canManageTaxonomies` includes ENTITY_ADMIN:
+     the shared taxonomies are now super-only.
+
+### Other product changes this session
+- **Inferred skills.** Granular, scored skills per person (`InferredSkill`, confidence 0-100)
+  inferred from expertise and role (`lib/intelligence/skills.ts`, 52 expertise areas mapped),
+  shown on the profile with a confidence bar. Distinct from the broad Expertise taxonomy;
+  crafted persona skills preserved so the NL search does not regress.
+- **UI/theming (cosmetic).** Interactive cards and selected top-nav items invert to the
+  theme's primary colour on hover/active. Tasks board colour-coded by status and fitted to
+  the page. Insights charts animate as they scroll into view (reduced-motion respected).
+
+### Still to do on the entity model
+- Live SSO once the client provides an Entra ID app registration (or a central IdP with
+  per-entity mapping). Then retire or fold in the interim per-entity credential logins and
+  factor the login page.
+- Super-admin views that list all 82 entities (governance focal-persons table, insights
+  "by entity") get long. Add search/pagination. Not broken, just unpolished.

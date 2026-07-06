@@ -168,3 +168,54 @@ Append one short entry per iteration: what you did, what you learned, anything t
 - P3.6 Operating model + reporting standards: lib/reports/{format,csv}, /api/reports/[type] CSV export (people/engagements/succession/projects), /admin/reports (download templates + operating-model bullets).
 - F.1 Conversational assistant: lib/assistant/tools.ts (searchDirectory + directorySnapshot), /api/assistant (Claude tool-use loop, keyword fallback), components/assistant/Chat.tsx, /assistant. Nav link.
 - Bilingual EN/AR (dict/projects, quality, reports, assistant). Gate green: typecheck, lint, 79 tests, build. Verified in preview: projects board+detail, assistant reply, data-health benchmarks, CSV export (310 rows). FULL ROADMAP COMPLETE.
+
+---
+
+## Entity re-architecture + inferred skills (2026-07-07)
+
+Client-directed reframe: organization == entity (a consumer that can request experts). See
+`loop/decisions.md` "Entity re-architecture" (overrides the "orgs don't log in" model and
+resolved question #2's read-open rule).
+
+**Did (shipped, each phase migrated + seeded + verified end-to-end via Playwright, gate green
+79 tests + build, deployed to Vercel prod):**
+- **Inferred skills** (commit 2398bf2): `lib/intelligence/skills.ts` maps 52 expertise areas to
+  granular skills + role skills, deterministic confidence. `prisma/skills-seed.ts` backfilled
+  all 310 people (avg 8), preserving crafted persona skills. Profile sidebar "Inferred skills"
+  card (name + % + coral bar), EN/AR.
+- **UI/theming** (commits c8f42b7, 6314412, 8c42657, 7d1b19b): card + selected-nav invert to
+  `--primary` on hover/active (globals.css + NavMenu); tasks board colour-coded per status and
+  fitted (full-bleed 88rem, floated priority chip); insights charts animate on scroll-in
+  (IntersectionObserver, reduced-motion safe).
+- **PersonEntity many-to-many** (commit 91028c8, migration 20260706184953): expert visible only
+  to linked entities. `lib/access/visibility.ts` (raw-SQL predicate + Prisma where + canSeePerson)
+  applied to search, people list, featured, profile route (404), org affiliated people,
+  intelligence, help/assistant chatbots, compare. Profile "Entities" manager (link/unlink,
+  owner-admin/super). `prisma/entity-links-seed.ts` backfilled from interactions + owner.
+- **Org == entity** (commit 913da40, migration 20260706190000): `QFEntity.organizationId` + `isMain`.
+  `prisma/entities-from-orgs-seed.ts` created 1 entity per org (79) + Qatar Foundation main entity
+  (holds super). Entities admin now lists all 82.
+- **Per-entity logins** (commit f8011f9): `prisma/entity-admins-seed.ts` — one ENTITY_ADMIN per
+  entity (`admin.<slug>@qf.test / Passw0rd!`, 80 created). SSO deferred until client IdP.
+- **Expert-request workflow** (commit d32d672, migration 20260706193000): `ExpertRequest` model.
+  `/catalog` limited catalogue (name/region/expertise only), `lib/requests/{queries,actions}`,
+  request → `/admin/requests` (super) → approve links expert (PersonEntity) + unlocks profile.
+  Marketplace restricted to QF main entity. `SessionContext` now carries entityName + entityIsMain.
+- **Admin hierarchy** (commit dea91d3): super manages all; entity admin only its own entity.
+  Global config super-only (hidden + `requireSuperAdmin` guard on roles/tags/expertise/statuses/
+  integrations/settings/reports; entities/grants already). Users, governance, validation,
+  data-health scoped to entity/visible experts; audit already scoped.
+
+**Verified:** WISE admin cannot see a QF-R&D-only expert (profile 404 + absent from search) while
+super can + sees the Entities manager; catalogue request → super approve → expert appears in that
+entity's People; entity /marketplace redirects, super's does not; entity admin admin-sidebar has 5
+items and /admin/roles redirects while /admin/users shows only its own user; super sidebar 15 items
+incl. Requests, /admin/users shows all 84.
+
+**Deferred:** live SSO (needs client Entra ID / IdP) + login-page factoring; search/pagination for
+super-admin views that list all 82 entities.
+
+**Also (non-app deliverables):** two DXC-branded ~30-slide decks mapping the R1–R4 roadmap to the
+delivered Xperience solution with live app screenshots — one via the uploaded `sap-proposal` skill
+(`Downloads/Xperience-DXC-Roadmap.pptx`, python-pptx), one via the `dxc-presentations` skill (staged,
+not yet built). Screenshots captured with Playwright against prod.

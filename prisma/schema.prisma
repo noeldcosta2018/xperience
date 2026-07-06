@@ -131,6 +131,7 @@ model Organization {
   ownerEntityId  String?
 
   affiliations Affiliation[]
+  entity       QFEntity? // the tenant entity that represents this organization
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -415,6 +416,13 @@ model QFEntity {
   logoUrl      String?
   primaryColor String?
   status       QFEntityStatus @default(ACTIVE)
+  // Qatar Foundation is the main/parent entity that holds the super admin.
+  isMain       Boolean        @default(false)
+  // An entity may represent a directory organization (org and entity are the
+  // same thing: a consumer that can request experts). Null for QF-native
+  // entities such as Qatar Foundation itself, WISE, and QF R&D.
+  organizationId String?      @unique
+  organization   Organization? @relation(fields: [organizationId], references: [id])
   // Governance (R2): the accountable focal person (a User) and the data-quality
   // SLA in days (target for reviewing / validating this entity's records).
   focalUserId        String?

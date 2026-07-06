@@ -8,7 +8,15 @@ vi.mock("@/lib/db/prisma", () => ({ prisma: { position: { findUnique } } }));
 import { assertCanManagePosition } from "@/lib/succession/guard";
 
 function ctx(roleName: string, qfEntityId = "ent-rnd"): SessionContext {
-  return { userId: "u1", email: "u@qf.test", qfEntityId, roleId: "r", roleName };
+  return {
+    userId: "u1",
+    email: "u@qf.test",
+    qfEntityId,
+    entityName: "Test",
+    entityIsMain: false,
+    roleId: "r",
+    roleName,
+  };
 }
 
 describe("assertCanManagePosition", () => {

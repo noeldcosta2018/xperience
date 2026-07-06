@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getI18n } from "@/lib/i18n/server";
 import { getSessionContext } from "@/lib/auth/session";
 import { canEditProfiles } from "@/lib/access/can";
@@ -15,12 +16,11 @@ const STATUS_STYLE: Record<string, string> = {
 };
 
 export default async function MarketplacePage() {
-  const [{ t }, ctx, opportunities] = await Promise.all([
-    getI18n(),
-    getSessionContext(),
-    listOpportunities(),
-  ]);
-  const canPost = ctx ? canEditProfiles(ctx.roleName) : false;
+  // The marketplace belongs to Qatar Foundation, the main entity.
+  const ctx = await getSessionContext();
+  if (!ctx || !ctx.entityIsMain) redirect("/directory");
+  const [{ t }, opportunities] = await Promise.all([getI18n(), listOpportunities()]);
+  const canPost = canEditProfiles(ctx.roleName);
 
   return (
     <div className="flex flex-col gap-8">

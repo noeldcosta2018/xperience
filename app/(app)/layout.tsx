@@ -25,6 +25,7 @@ export default async function AppLayout({
         entityName={entity?.name ?? ""}
         email={ctx.email}
         roleName={ctx.roleName}
+        isMain={ctx.entityIsMain}
       />
       <div className="mx-auto w-full max-w-6xl flex-1 p-6">{children}</div>
       <Footer />

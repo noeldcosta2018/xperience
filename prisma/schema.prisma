@@ -89,6 +89,7 @@ model Person {
   publications   Publication[]
   inferredSkills InferredSkill[]
   entityLinks    PersonEntity[]
+  expertRequests ExpertRequest[]
   opportunityMatches OpportunityMatch[]
   projectMemberships ProjectMember[]
 
@@ -270,6 +271,33 @@ model PersonEntity {
   @@index([entityId])
 }
 
+enum ExpertRequestStatus {
+  PENDING
+  APPROVED
+  DECLINED
+}
+
+// An entity requests access to an expert from the limited catalog. Qatar
+// Foundation (super admin) approves or declines. Approval links the expert to
+// the entity (creates a PersonEntity), unlocking the full profile.
+model ExpertRequest {
+  id            String              @id @default(uuid())
+  personId      String
+  person        Person              @relation(fields: [personId], references: [id], onDelete: Cascade)
+  entityId      String
+  entity        QFEntity            @relation(fields: [entityId], references: [id], onDelete: Cascade)
+  requestedById String
+  status        ExpertRequestStatus @default(PENDING)
+  note          String?
+  decidedById   String?
+  decidedAt     DateTime?
+  createdAt     DateTime            @default(now())
+
+  @@index([entityId])
+  @@index([personId])
+  @@index([status])
+}
+
 // ===========================================================================
 // TAGS (typed, admin-extensible — not hardcoded enums)
 // ===========================================================================
@@ -434,6 +462,7 @@ model QFEntity {
   opportunities Opportunity[]
   projects     Project[]
   linkedPeople PersonEntity[]
+  expertRequests ExpertRequest[]
   createdAt    DateTime       @default(now())
 }
 

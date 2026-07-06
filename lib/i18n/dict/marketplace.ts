@@ -2,6 +2,8 @@
 export const marketplaceDict = {
   en: {
     "nav.marketplace": "Marketplace",
+    "nav.catalog": "Catalogue",
+    "nav.requests": "Expert requests",
 
     "mkt.title": "Talent marketplace",
     "mkt.intro":
@@ -55,6 +57,8 @@ export const marketplaceDict = {
   },
   ar: {
     "nav.marketplace": "السوق",
+    "nav.catalog": "الكتالوج",
+    "nav.requests": "طلبات الخبراء",
 
     "mkt.title": "سوق المواهب",
     "mkt.intro":

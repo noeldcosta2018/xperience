@@ -16,13 +16,16 @@ export async function TopNav({
   entityName,
   email,
   roleName,
+  isMain,
 }: {
   entityName: string;
   email: string;
   roleName: string;
+  isMain: boolean;
 }) {
   const { t } = await getI18n();
   const admin = canAccessAdmin(roleName);
+  const isSuper = roleName === "SUPER_ADMIN";
 
   // Primary navigation grouped into structured block menus (see NavMenu). Groups
   // keep the bar to a few clear categories instead of a long, clipped strip.
@@ -33,6 +36,7 @@ export async function TopNav({
         { href: "/directory", label: t("nav.directory") },
         { href: "/people", label: t("nav.people") },
         { href: "/organizations", label: t("nav.organizations") },
+        { href: "/catalog", label: t("nav.catalog") },
       ],
     },
     {
@@ -47,7 +51,8 @@ export async function TopNav({
     {
       label: t("nav.grp.talent"),
       items: [
-        { href: "/marketplace", label: t("nav.marketplace") },
+        // The marketplace is Qatar Foundation's tool (the main entity only).
+        ...(isMain ? [{ href: "/marketplace", label: t("nav.marketplace") }] : []),
         { href: "/positions", label: t("nav.positions") },
         { href: "/projects", label: t("nav.projects") },
         { href: "/tasks", label: t("nav.tasks") },
@@ -57,6 +62,7 @@ export async function TopNav({
       label: t("nav.grp.more"),
       items: [
         { href: "/inspiration", label: t("nav.inspiration") },
+        ...(isSuper ? [{ href: "/admin/requests", label: t("nav.requests") }] : []),
         ...(admin
           ? [
               { href: "/import", label: t("nav.import") },

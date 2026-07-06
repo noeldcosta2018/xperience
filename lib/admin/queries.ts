@@ -8,8 +8,12 @@ export async function listEntitiesFull() {
   });
 }
 
-export async function listUsers() {
+export async function listUsers(viewer?: { roleName: string; qfEntityId: string }) {
+  // An entity admin manages only its own entity's users; super admin sees all.
+  const where =
+    viewer && viewer.roleName !== "SUPER_ADMIN" ? { qfEntityId: viewer.qfEntityId } : {};
   return prisma.user.findMany({
+    where,
     orderBy: { createdAt: "desc" },
     select: {
       id: true,

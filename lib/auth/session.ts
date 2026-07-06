@@ -39,3 +39,13 @@ export async function requireSession(): Promise<SessionContext> {
   if (!ctx) throw new Error("Unauthorized");
   return ctx;
 }
+
+// Page guard for Qatar Foundation (super admin) only surfaces. Redirects any
+// other user away. Global admin config (entities, roles, taxonomies,
+// integrations, settings, reports, requests) is managed by QF alone.
+export async function requireSuperAdmin(): Promise<SessionContext> {
+  const { redirect } = await import("next/navigation");
+  const ctx = await getSessionContext();
+  if (!ctx || ctx.roleName !== "SUPER_ADMIN") redirect("/directory");
+  return ctx!;
+}

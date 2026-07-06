@@ -1,10 +1,13 @@
 import { getI18n } from "@/lib/i18n/server";
+import { getSessionContext } from "@/lib/auth/session";
 import { getDataHealth } from "@/lib/quality/benchmarks";
 
 export const metadata = { title: "Data health · Xperience" };
 
 export default async function DataHealthPage() {
-  const [{ t }, h] = await Promise.all([getI18n(), getDataHealth()]);
+  const [{ t }, ctx] = await Promise.all([getI18n(), getSessionContext()]);
+  const viewer = ctx ? { roleName: ctx.roleName, qfEntityId: ctx.qfEntityId } : undefined;
+  const h = await getDataHealth(viewer);
   const distMax = Math.max(1, ...h.distribution.map((d) => d.count));
 
   return (

@@ -1,10 +1,12 @@
 import { getI18n } from "@/lib/i18n/server";
+import { requireSuperAdmin } from "@/lib/auth/session";
 import { REPORT_TYPES } from "@/lib/reports/csv";
 import { Download } from "lucide-react";
 
 export const metadata = { title: "Reports · Xperience" };
 
 export default async function ReportsPage() {
+  await requireSuperAdmin();
   const { t } = await getI18n();
   const standards = ["rep.standard1", "rep.standard2", "rep.standard3", "rep.standard4"];
 

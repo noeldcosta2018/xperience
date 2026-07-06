@@ -1,4 +1,5 @@
 import { getI18n } from "@/lib/i18n/server";
+import { requireSuperAdmin } from "@/lib/auth/session";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Link2, BookMarked, FileText, BarChart3, Newspaper } from "lucide-react";
@@ -14,6 +15,7 @@ const CONNECTORS = [
 ] as const;
 
 export default async function IntegrationsPage() {
+  await requireSuperAdmin();
   const { t } = await getI18n();
 
   return (

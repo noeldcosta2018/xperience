@@ -1,17 +1,24 @@
 import { prisma } from "@/lib/db/prisma";
+import { visiblePersonWhere, type Viewer } from "@/lib/access/visibility";
 
-// Governance overview: per-entity focal person + SLA, and a directory-wide
-// data-quality snapshot.
-export async function getGovernanceOverview() {
+// Governance overview: per-entity focal person + SLA, and a data-quality
+// snapshot. Super admin sees every entity and the whole directory; an entity
+// admin sees only its own entity row and its own visible experts.
+export async function getGovernanceOverview(viewer?: Viewer) {
+  const isSuper = !viewer || viewer.roleName === "SUPER_ADMIN";
+  const entityWhere = isSuper ? {} : { id: viewer.qfEntityId };
+  const userWhere = isSuper
+    ? { status: "ACTIVE" as const }
+    : { status: "ACTIVE" as const, qfEntityId: viewer.qfEntityId };
   const [entities, users, people] = await Promise.all([
-    prisma.qFEntity.findMany({ orderBy: { name: "asc" } }),
+    prisma.qFEntity.findMany({ where: entityWhere, orderBy: { name: "asc" } }),
     prisma.user.findMany({
-      where: { status: "ACTIVE" },
+      where: userWhere,
       select: { id: true, name: true, qfEntityId: true },
       orderBy: { name: "asc" },
     }),
     prisma.person.findMany({
-      where: { deletedAt: null },
+      where: { deletedAt: null, ...(await visiblePersonWhere(viewer)) },
       select: {
         primaryEmail: true,
         phone: true,

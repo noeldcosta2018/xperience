@@ -9,8 +9,10 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { getI18n } from "@/lib/i18n/server";
+import { requireSuperAdmin } from "@/lib/auth/session";
 
 export default async function AdminTagsPage() {
+  await requireSuperAdmin();
   const { t } = await getI18n();
   const categories = await listAdminTagCategories();
 

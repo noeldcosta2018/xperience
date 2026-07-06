@@ -1,13 +1,14 @@
 import { getFieldGatingEnabled } from "@/lib/admin/config";
 import { setFieldGating } from "@/lib/admin/settings";
-import { getSessionContext } from "@/lib/auth/session";
+import { requireSuperAdmin } from "@/lib/auth/session";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { getI18n } from "@/lib/i18n/server";
 
 export default async function AdminSettingsPage() {
-  const [enabled, ctx] = await Promise.all([getFieldGatingEnabled(), getSessionContext()]);
-  const isSuper = ctx?.roleName === "SUPER_ADMIN";
+  const ctx = await requireSuperAdmin();
+  const enabled = await getFieldGatingEnabled();
+  const isSuper = ctx.roleName === "SUPER_ADMIN";
   const { t } = await getI18n();
 
   return (

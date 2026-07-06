@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db/prisma";
 import { scorePerson, COMPLETENESS_DIMENSIONS } from "@/lib/validation/score";
+import { visiblePersonWhere, type Viewer } from "@/lib/access/visibility";
 
 // Institutional data-quality benchmarks (P2.5). Targets the directory is held
 // to; the data-health view scores the shared record set against them.
@@ -28,9 +29,9 @@ export type DataHealth = {
 };
 
 // Score the shared directory against the benchmarks and summarise its health.
-export async function getDataHealth(): Promise<DataHealth> {
+export async function getDataHealth(viewer?: Viewer): Promise<DataHealth> {
   const people = await prisma.person.findMany({
-    where: { deletedAt: null, status: "ACTIVE" },
+    where: { deletedAt: null, status: "ACTIVE", ...(await visiblePersonWhere(viewer)) },
     select: {
       primaryEmail: true,
       phone: true,

@@ -17,21 +17,28 @@ export default async function AdminLayout({
   if (!ctx || !canAccessAdmin(ctx.roleName)) redirect("/");
   const { t } = await getI18n();
 
+  // Qatar Foundation (super admin) manages everything. An entity admin manages
+  // only its own entity: its users, governance row, and audit, plus the
+  // profile-quality views. Global config (entities, roles, shared taxonomies,
+  // integrations, settings, reports, grants, expert requests) is QF only, so
+  // those items are hidden from entity admins and their pages redirect.
+  const isSuper = ctx.roleName === "SUPER_ADMIN";
   const links: { href: string; label: string; show: boolean }[] = [
     { href: "/admin/governance", label: t("admin.nav.governance"), show: true },
     { href: "/admin/validation", label: t("nav.validation"), show: true },
     { href: "/admin/data-health", label: t("nav.dataHealth"), show: true },
-    { href: "/admin/reports", label: t("nav.reports"), show: true },
-    { href: "/admin/integrations", label: t("nav.integrations"), show: true },
-    { href: "/admin/entities", label: t("admin.nav.entities"), show: canManageEntities(ctx.roleName) },
     { href: "/admin/users", label: t("admin.nav.users"), show: true },
-    { href: "/admin/roles", label: t("admin.nav.roles"), show: true },
-    { href: "/admin/tags", label: t("admin.nav.tagCategories"), show: true },
-    { href: "/admin/expertise", label: t("admin.nav.expertise"), show: true },
-    { href: "/admin/statuses", label: t("admin.nav.statuses"), show: true },
-    { href: "/admin/grants", label: t("admin.nav.grants"), show: canViewGrants(ctx.roleName) },
     { href: "/admin/audit", label: t("admin.nav.audit"), show: true },
-    { href: "/admin/settings", label: t("admin.nav.settings"), show: true },
+    { href: "/admin/requests", label: t("nav.requests"), show: isSuper },
+    { href: "/admin/entities", label: t("admin.nav.entities"), show: canManageEntities(ctx.roleName) },
+    { href: "/admin/roles", label: t("admin.nav.roles"), show: isSuper },
+    { href: "/admin/tags", label: t("admin.nav.tagCategories"), show: isSuper },
+    { href: "/admin/expertise", label: t("admin.nav.expertise"), show: isSuper },
+    { href: "/admin/statuses", label: t("admin.nav.statuses"), show: isSuper },
+    { href: "/admin/integrations", label: t("nav.integrations"), show: isSuper },
+    { href: "/admin/reports", label: t("nav.reports"), show: isSuper },
+    { href: "/admin/grants", label: t("admin.nav.grants"), show: canViewGrants(ctx.roleName) },
+    { href: "/admin/settings", label: t("admin.nav.settings"), show: isSuper },
   ];
 
   return (

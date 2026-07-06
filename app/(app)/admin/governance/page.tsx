@@ -19,11 +19,9 @@ const inputClass =
   "border-input bg-background text-foreground h-9 rounded-md border px-2.5 text-sm outline-none";
 
 export default async function GovernancePage() {
-  const [{ t }, ctx, data] = await Promise.all([
-    getI18n(),
-    getSessionContext(),
-    getGovernanceOverview(),
-  ]);
+  const [{ t }, ctx] = await Promise.all([getI18n(), getSessionContext()]);
+  const viewer = ctx ? { roleName: ctx.roleName, qfEntityId: ctx.qfEntityId } : undefined;
+  const data = await getGovernanceOverview(viewer);
   const isSuper = ctx?.roleName === "SUPER_ADMIN";
   const canEdit = (entityId: string) =>
     isSuper || (ctx?.roleName === "ENTITY_ADMIN" && ctx?.qfEntityId === entityId);

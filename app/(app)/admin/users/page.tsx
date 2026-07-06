@@ -10,8 +10,9 @@ export default async function AdminUsersPage() {
   const ctx = await getSessionContext();
   const isSuper = ctx?.roleName === "SUPER_ADMIN";
   const { t } = await getI18n();
+  const viewer = ctx ? { roleName: ctx.roleName, qfEntityId: ctx.qfEntityId } : undefined;
   const [users, entities, roles] = await Promise.all([
-    listUsers(),
+    listUsers(viewer),
     listEntitiesFull(),
     listRolesWithCounts(),
   ]);

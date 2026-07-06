@@ -1,8 +1,10 @@
 import { listRolesWithCounts } from "@/lib/admin/queries";
 import { Badge } from "@/components/ui/badge";
 import { getI18n } from "@/lib/i18n/server";
+import { requireSuperAdmin } from "@/lib/auth/session";
 
 export default async function AdminRolesPage() {
+  await requireSuperAdmin();
   const { t } = await getI18n();
   const roles = await listRolesWithCounts();
   return (

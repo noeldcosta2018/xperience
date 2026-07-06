@@ -10,11 +10,9 @@ import { Button, buttonVariants } from "@/components/ui/button";
 export const metadata = { title: "Profile validation · Xperience" };
 
 export default async function ValidationPage() {
-  const [{ t }, ctx, data] = await Promise.all([
-    getI18n(),
-    getSessionContext(),
-    getValidationOverview(),
-  ]);
+  const [{ t }, ctx] = await Promise.all([getI18n(), getSessionContext()]);
+  const viewer = ctx ? { roleName: ctx.roleName, qfEntityId: ctx.qfEntityId } : undefined;
+  const data = await getValidationOverview(viewer);
   const canValidate = ctx ? canValidateProfiles(ctx.roleName) : false;
 
   const labels = {

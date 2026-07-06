@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db/prisma";
 import { scorePerson } from "@/lib/validation/score";
+import { visiblePersonWhere, type Viewer } from "@/lib/access/visibility";
 
 // Resolve the name of the QF entity that validated a profile, for attribution.
 export async function getEntityName(id: string | null): Promise<string | null> {
@@ -32,10 +33,10 @@ export type ValidationOverview = {
 
 // Directory-wide validation + completeness overview. The queue is every profile
 // not yet verified, worst first, so the accountable team works the gaps down.
-export async function getValidationOverview(): Promise<ValidationOverview> {
+export async function getValidationOverview(viewer?: Viewer): Promise<ValidationOverview> {
   const [people, entities] = await Promise.all([
     prisma.person.findMany({
-      where: { deletedAt: null, status: "ACTIVE" },
+      where: { deletedAt: null, status: "ACTIVE", ...(await visiblePersonWhere(viewer)) },
       select: {
         id: true,
         fullName: true,

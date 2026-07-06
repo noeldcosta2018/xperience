@@ -12,6 +12,7 @@ export async function getPerson(id: string) {
     include: {
       affiliations: { include: { organization: true } },
       expertise: { include: { expertise: true } },
+      inferredSkills: { orderBy: { confidence: "desc" } },
     },
   });
   if (!person) return null;

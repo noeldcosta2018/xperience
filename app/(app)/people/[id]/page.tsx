@@ -388,6 +388,33 @@ export default async function PersonProfilePage({
             )}
           </section>
 
+          {person.inferredSkills.length > 0 && (
+            <section data-testid="inferred-skills" className="bg-card rounded-xl border p-5">
+              <h2 className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+                {t("people.inferredSkills")}
+              </h2>
+              <p className="text-muted-foreground/70 mt-1 mb-4 text-[11px] leading-relaxed">
+                {t("people.inferredSkillsHint")}
+              </p>
+              <ul className="flex flex-col gap-3">
+                {person.inferredSkills.map((s) => (
+                  <li key={s.id}>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-sm leading-tight">{s.name}</span>
+                      <span className="text-muted-foreground text-xs tabular-nums">{s.confidence}%</span>
+                    </div>
+                    <div className="bg-muted mt-1.5 h-1.5 overflow-hidden rounded-full">
+                      <div
+                        className="bg-coral h-full rounded-full"
+                        style={{ width: `${s.confidence}%` }}
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {canEdit && !archived && (
             <section className="bg-card rounded-xl border p-5">
               <h2 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">

@@ -39,12 +39,13 @@ export default async function OrganizationProfilePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const data = await getOrganization(id);
+  const ctx = await getSessionContext();
+  const viewer = ctx ? { roleName: ctx.roleName, qfEntityId: ctx.qfEntityId } : undefined;
+  const data = await getOrganization(id, viewer);
   if (!data) notFound();
   const { organization, affiliations, interactions, tags, grants } = data;
 
   const { t } = await getI18n();
-  const ctx = await getSessionContext();
   const level = ctx
     ? resolveResourceLevel(
         { roleName: ctx.roleName, userEntityId: ctx.qfEntityId, userId: ctx.userId },

@@ -14,8 +14,10 @@ import {
   canManageGrants,
   resolveResourceLevel,
 } from "@/lib/access/policy";
+import { canSeePerson } from "@/lib/access/visibility";
 import { TagManager } from "@/components/directory/TagManager";
 import { AccessManager } from "@/components/access/AccessManager";
+import { EntityLinksManager } from "@/components/access/EntityLinksManager";
 import { Portrait } from "@/components/directory/Portrait";
 import { ResumeSection } from "@/components/directory/ResumeSection";
 import {
@@ -57,6 +59,10 @@ export default async function PersonProfilePage({
 
   const { t } = await getI18n();
   const ctx = await getSessionContext();
+  // Entity-scoped visibility: an expert only shows for a linked entity (or a
+  // grant, or SUPER_ADMIN). Hidden experts 404 rather than leak their existence.
+  const viewer = ctx ? { roleName: ctx.roleName, qfEntityId: ctx.qfEntityId } : undefined;
+  if (!(await canSeePerson(viewer, id))) notFound();
   const level = ctx
     ? resolveResourceLevel(
         { roleName: ctx.roleName, userEntityId: ctx.qfEntityId, userId: ctx.userId },
@@ -450,6 +456,20 @@ export default async function PersonProfilePage({
               canManage={canTag && !archived}
             />
           </section>
+
+          {canGrant && (
+            <section className="bg-card rounded-xl border p-5">
+              <h2 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">
+                {t("people.entities")}
+              </h2>
+              <EntityLinksManager
+                personId={person.id}
+                linked={person.entityLinks.map((l) => l.entity)}
+                entities={entities}
+                canManage={canGrant}
+              />
+            </section>
+          )}
 
           {canGrant && (
             <section className="bg-card rounded-xl border p-5">

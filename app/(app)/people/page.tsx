@@ -9,7 +9,9 @@ import { PageHeader } from "@/components/app/PageHeader";
 import { getI18n } from "@/lib/i18n/server";
 
 export default async function PeoplePage() {
-  const [people, ctx] = await Promise.all([listPeople(), getSessionContext()]);
+  const ctx = await getSessionContext();
+  const viewer = ctx ? { roleName: ctx.roleName, qfEntityId: ctx.qfEntityId } : undefined;
+  const people = await listPeople(viewer);
   const { t } = await getI18n();
   const canEdit = ctx ? canEditProfiles(ctx.roleName) : false;
 

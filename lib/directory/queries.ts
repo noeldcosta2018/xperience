@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db/prisma";
 import { activeFilter } from "./constants";
 import { sortAffiliationsNewestFirst } from "./affiliations";
 import { buildPersonTimelines } from "./timelines";
+import { visiblePersonWhere, type Viewer } from "@/lib/access/visibility";
 
 // A person profile: the record + expertise, plus its TWO separate histories
 // (affiliations and QF interactions) fetched independently. Returns the person
@@ -13,6 +14,7 @@ export async function getPerson(id: string) {
       affiliations: { include: { organization: true } },
       expertise: { include: { expertise: true } },
       inferredSkills: { orderBy: { confidence: "desc" } },
+      entityLinks: { include: { entity: { select: { id: true, name: true } } } },
     },
   });
   if (!person) return null;
@@ -41,11 +43,14 @@ export async function getPerson(id: string) {
 
 // An organization profile: the record + EVERYONE ever affiliated (past and
 // present) and QF interactions with the org.
-export async function getOrganization(id: string) {
+export async function getOrganization(id: string, viewer?: Viewer) {
+  // Only show affiliations to experts this viewer may see. Organizations stay
+  // shared, but their people list is entity-scoped like the rest of the directory.
+  const personWhere = await visiblePersonWhere(viewer);
   const organization = await prisma.organization.findUnique({
     where: { id },
     include: {
-      affiliations: { include: { person: true } },
+      affiliations: { where: { person: personWhere }, include: { person: true } },
     },
   });
   if (!organization) return null;
@@ -67,9 +72,9 @@ export async function getOrganization(id: string) {
   return { organization, affiliations: organization.affiliations, interactions, tags, grants };
 }
 
-export async function listPeople() {
+export async function listPeople(viewer?: Viewer) {
   return prisma.person.findMany({
-    where: activeFilter,
+    where: { ...activeFilter, ...(await visiblePersonWhere(viewer)) },
     orderBy: { updatedAt: "desc" },
     take: 100,
     include: {
@@ -96,9 +101,13 @@ export async function listExpertise() {
 
 // Featured experts for the directory landing marquee: active people with a
 // current affiliation, with their current role + organization.
-export async function listFeaturedExperts() {
+export async function listFeaturedExperts(viewer?: Viewer) {
   const rows = await prisma.person.findMany({
-    where: { deletedAt: null, affiliations: { some: { isCurrent: true } } },
+    where: {
+      deletedAt: null,
+      affiliations: { some: { isCurrent: true } },
+      ...(await visiblePersonWhere(viewer)),
+    },
     select: {
       id: true,
       fullName: true,

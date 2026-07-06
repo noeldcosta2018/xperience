@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { hasPeopleOnlyFilters, type SearchFilters } from "./params";
+import { visiblePersonSqlForP, type Viewer } from "@/lib/access/visibility";
 
 const LIMIT = 50;
 
@@ -12,8 +13,13 @@ function reorder<T extends { id: string }>(rows: T[], ids: string[]): T[] {
 
 // Full-text (tsvector) + fuzzy (pg_trgm) with composable EXISTS filters. All
 // user input is bound as parameters via Prisma.sql — never interpolated.
-async function searchPeopleIds(f: SearchFilters): Promise<string[]> {
+async function searchPeopleIds(f: SearchFilters, viewer?: Viewer): Promise<string[]> {
   const conds: Prisma.Sql[] = [Prisma.sql`p."deletedAt" IS NULL`];
+
+  // Entity-scoped visibility: a non-super-admin only sees experts linked to
+  // their entity (or opened to it by an access grant).
+  const vis = visiblePersonSqlForP(viewer);
+  if (vis) conds.push(vis);
 
   if (f.q) {
     conds.push(
@@ -139,12 +145,12 @@ export type SearchResults = {
   counts: { people: number; organizations: number };
 };
 
-export async function searchDirectory(f: SearchFilters): Promise<SearchResults> {
+export async function searchDirectory(f: SearchFilters, viewer?: Viewer): Promise<SearchResults> {
   const runPeople = f.scope === "all" || f.scope === "people";
   const runOrgs = f.scope === "all" || f.scope === "orgs";
 
   const [peopleIds, orgIds] = await Promise.all([
-    runPeople ? searchPeopleIds(f) : Promise.resolve<string[]>([]),
+    runPeople ? searchPeopleIds(f, viewer) : Promise.resolve<string[]>([]),
     runOrgs ? searchOrgIds(f) : Promise.resolve<string[]>([]),
   ]);
 

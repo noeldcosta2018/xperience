@@ -4,6 +4,7 @@ import { parseSearchParams, hasActiveFilters } from "@/lib/search/params";
 import { searchDirectory } from "@/lib/search/query";
 import { listExpertise, listActiveTagsGrouped, listFeaturedExperts } from "@/lib/directory/queries";
 import { getStories } from "@/lib/inspiration";
+import { getSessionContext } from "@/lib/auth/session";
 import { SearchControls } from "@/components/search/SearchControls";
 import { Portrait } from "@/components/directory/Portrait";
 import { OrgMonogram } from "@/components/directory/OrgMonogram";
@@ -23,6 +24,8 @@ export default async function DirectoryPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { t } = await getI18n();
+  const ctx = await getSessionContext();
+  const viewer = ctx ? { roleName: ctx.roleName, qfEntityId: ctx.qfEntityId } : undefined;
   const filters = parseSearchParams(await searchParams);
   const active = hasActiveFilters(filters);
 
@@ -35,8 +38,8 @@ export default async function DirectoryPage({
   const [expertise, tagCategories, results, experts, stories] = await Promise.all([
     listExpertise(),
     listActiveTagsGrouped(),
-    active ? searchDirectory(filters) : Promise.resolve(null),
-    active ? Promise.resolve([]) : listFeaturedExperts(),
+    active ? searchDirectory(filters, viewer) : Promise.resolve(null),
+    active ? Promise.resolve([]) : listFeaturedExperts(viewer),
     active ? Promise.resolve([]) : getStories(),
   ]);
 

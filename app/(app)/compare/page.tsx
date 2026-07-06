@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getI18n } from "@/lib/i18n/server";
+import { getSessionContext } from "@/lib/auth/session";
 import { getComparison } from "@/lib/decision/compare";
 import { ContactActions } from "@/components/directory/ContactActions";
 import { ValidationBadge } from "@/components/validation/ValidationBadge";
@@ -13,8 +14,10 @@ export default async function ComparePage({
 }) {
   const { ids: idsRaw } = await searchParams;
   const { t } = await getI18n();
+  const ctx = await getSessionContext();
+  const viewer = ctx ? { roleName: ctx.roleName, qfEntityId: ctx.qfEntityId } : undefined;
   const ids = (idsRaw ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-  const cols = await getComparison(ids);
+  const cols = await getComparison(ids, viewer);
 
   const valLabels = {
     VERIFIED: t("validation.status.VERIFIED"),

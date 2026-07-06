@@ -88,6 +88,7 @@ model Person {
   mappings       PositionMapping[]
   publications   Publication[]
   inferredSkills InferredSkill[]
+  entityLinks    PersonEntity[]
   opportunityMatches OpportunityMatch[]
   projectMemberships ProjectMember[]
 
@@ -254,6 +255,20 @@ model InferredSkill {
   @@index([personId])
 }
 
+// Visibility link (many-to-many). An expert belongs to one or more QF entities.
+// Only linked entities can see the expert, plus SUPER_ADMIN and any AccessGrant.
+// Distinct from Person.ownerEntityId, which stays the primary edit owner.
+model PersonEntity {
+  personId  String
+  entityId  String
+  person    Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  entity    QFEntity @relation(fields: [entityId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([personId, entityId])
+  @@index([entityId])
+}
+
 // ===========================================================================
 // TAGS (typed, admin-extensible — not hardcoded enums)
 // ===========================================================================
@@ -410,6 +425,7 @@ model QFEntity {
   tasks        Task[]
   opportunities Opportunity[]
   projects     Project[]
+  linkedPeople PersonEntity[]
   createdAt    DateTime       @default(now())
 }
 

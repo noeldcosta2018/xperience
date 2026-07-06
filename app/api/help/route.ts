@@ -4,6 +4,7 @@ import { getAnthropic, MATCH_MODEL } from "@/lib/ai/anthropic";
 import { getLocale } from "@/lib/i18n/server";
 import { APP_KNOWLEDGE, faqAnswer } from "@/lib/help/knowledge";
 import { searchDirectory, directorySnapshot, countPeople, tokenize } from "@/lib/assistant/tools";
+import type { Viewer } from "@/lib/access/visibility";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -38,28 +39,28 @@ const TOOLS: Anthropic.Tool[] = [
   },
 ];
 
-async function runTool(name: string, input: unknown): Promise<unknown> {
+async function runTool(name: string, input: unknown, viewer: Viewer): Promise<unknown> {
   const q = (input as { query?: unknown })?.query;
   const query = typeof q === "string" ? q : "";
-  if (name === "count_people") return countPeople(query);
-  if (name === "search_directory") return searchDirectory(query);
-  if (name === "directory_snapshot") return directorySnapshot();
+  if (name === "count_people") return countPeople(query, viewer);
+  if (name === "search_directory") return searchDirectory(query, 8, viewer);
+  if (name === "directory_snapshot") return directorySnapshot(viewer);
   return { error: "unknown tool" };
 }
 
 // Offline fallback (no API key): answer count/search questions directly, else
 // fall back to the how-to FAQ.
-async function fallback(question: string): Promise<string> {
+async function fallback(question: string, viewer: Viewer): Promise<string> {
   const q = question.toLowerCase();
   if (/\bhow many\b|\bcount\b|\bnumber of\b/.test(q)) {
     const terms = tokenize(question).filter((t) => t.length > 2);
-    const { count } = await countPeople(question);
+    const { count } = await countPeople(question, viewer);
     return terms.length
       ? `There are ${count} people in the directory whose profile mentions ${terms.slice(0, 3).join(" or ")}.`
       : `There are ${count} people in the directory.`;
   }
   if (/\bwho\b|\bfind\b|\bwhich people\b/.test(q)) {
-    const hits = await searchDirectory(question);
+    const hits = await searchDirectory(question, 8, viewer);
     if (hits.length)
       return (
         "Here are some who match:\n" +
@@ -89,10 +90,11 @@ export async function POST(req: Request) {
 
   const locale = await getLocale();
   const client = getAnthropic();
+  const viewer = { roleName: ctx.roleName, qfEntityId: ctx.qfEntityId };
 
   if (!client) {
     const last = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
-    return Response.json({ reply: await fallback(last) });
+    return Response.json({ reply: await fallback(last, viewer) });
   }
 
   const system =
@@ -123,7 +125,7 @@ export async function POST(req: Request) {
         const results: Anthropic.ToolResultBlockParam[] = [];
         for (const block of res.content) {
           if (block.type === "tool_use") {
-            const output = await runTool(block.name, block.input);
+            const output = await runTool(block.name, block.input, viewer);
             results.push({ type: "tool_result", tool_use_id: block.id, content: JSON.stringify(output) });
           }
         }
@@ -142,6 +144,6 @@ export async function POST(req: Request) {
   } catch (err) {
     console.error("[help] failed:", err);
     const last = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
-    return Response.json({ reply: await fallback(last) });
+    return Response.json({ reply: await fallback(last, viewer) });
   }
 }

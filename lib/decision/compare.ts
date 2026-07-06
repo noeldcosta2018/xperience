@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db/prisma";
 import { scorePerson } from "@/lib/validation/score";
+import { visiblePersonWhere, type Viewer } from "@/lib/access/visibility";
 
 export type CompareColumn = {
   id: string;
@@ -41,12 +42,12 @@ function readiness(input: {
 }
 
 // Side-by-side comparison of several people, in the requested order.
-export async function getComparison(ids: string[]): Promise<CompareColumn[]> {
+export async function getComparison(ids: string[], viewer?: Viewer): Promise<CompareColumn[]> {
   const unique = [...new Set(ids)].filter(Boolean);
   if (!unique.length) return [];
 
   const people = await prisma.person.findMany({
-    where: { id: { in: unique }, deletedAt: null },
+    where: { id: { in: unique }, deletedAt: null, AND: [await visiblePersonWhere(viewer)] },
     include: {
       expertise: { include: { expertise: { select: { name: true } } } },
       affiliations: {

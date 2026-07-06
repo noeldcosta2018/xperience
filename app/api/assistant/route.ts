@@ -3,6 +3,7 @@ import { getSessionContext } from "@/lib/auth/session";
 import { getAnthropic, MATCH_MODEL } from "@/lib/ai/anthropic";
 import { getLocale } from "@/lib/i18n/server";
 import { searchDirectory, directorySnapshot, type DirectoryHit } from "@/lib/assistant/tools";
+import type { Viewer } from "@/lib/access/visibility";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -28,10 +29,10 @@ const TOOLS: Anthropic.Tool[] = [
   },
 ];
 
-async function runTool(name: string, input: unknown): Promise<unknown> {
+async function runTool(name: string, input: unknown, viewer: Viewer): Promise<unknown> {
   const q = (input as { query?: unknown })?.query;
-  if (name === "search_directory") return searchDirectory(typeof q === "string" ? q : "");
-  if (name === "directory_snapshot") return directorySnapshot();
+  if (name === "search_directory") return searchDirectory(typeof q === "string" ? q : "", 8, viewer);
+  if (name === "directory_snapshot") return directorySnapshot(viewer);
   return { error: "unknown tool" };
 }
 
@@ -54,6 +55,7 @@ export async function POST(req: Request) {
 
   const locale = await getLocale();
   const client = getAnthropic();
+  const viewer = { roleName: ctx.roleName, qfEntityId: ctx.qfEntityId };
 
   // People surfaced by the search tool this turn, deduped, to render as cards.
   const found = new Map<string, DirectoryHit>();
@@ -67,7 +69,7 @@ export async function POST(req: Request) {
   // Fallback: keyword search on the last user message.
   if (!client) {
     const last = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
-    const hits = await searchDirectory(last);
+    const hits = await searchDirectory(last, 8, viewer);
     collect(hits);
     const reply = hits.length
       ? `Found ${hits.length} ${hits.length === 1 ? "person" : "people"} in the directory. The closest matches are below.`
@@ -105,7 +107,7 @@ export async function POST(req: Request) {
         const results: Anthropic.ToolResultBlockParam[] = [];
         for (const block of res.content) {
           if (block.type === "tool_use") {
-            const output = await runTool(block.name, block.input);
+            const output = await runTool(block.name, block.input, viewer);
             if (block.name === "search_directory") collect(output);
             results.push({
               type: "tool_result",

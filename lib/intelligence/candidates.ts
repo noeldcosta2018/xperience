@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
+import { visiblePersonSqlForP, type Viewer } from "@/lib/access/visibility";
 
 // How many people we hand to the ranking model. The full profile of each is
 // compact; the model re-ranks and explains the best few.
@@ -11,16 +12,18 @@ export type CandidateRecord = Awaited<ReturnType<typeof getCandidatePool>>[numbe
 // filter (the model does the real judging) — we surface the most relevant
 // profiles by full-text rank, breaking ties by publication volume so
 // high-signal experts are always in the pool.
-export async function getCandidatePool(query: string) {
+export async function getCandidatePool(query: string, viewer?: Viewer) {
   const q = query.trim();
   const rankExpr = q
     ? Prisma.sql`ts_rank(p."searchVector", plainto_tsquery('simple', ${q}))`
     : Prisma.sql`0`;
 
+  const vis = visiblePersonSqlForP(viewer);
+  const visCond = vis ? Prisma.sql`AND ${vis}` : Prisma.empty;
   const ranked = await prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
     SELECT p.id, ${rankExpr} AS rank
     FROM "Person" p
-    WHERE p."deletedAt" IS NULL AND p."status" = 'ACTIVE'
+    WHERE p."deletedAt" IS NULL AND p."status" = 'ACTIVE' ${visCond}
     ORDER BY rank DESC, p."publicationCount" DESC, p."engagementCount" DESC
     LIMIT ${POOL}
   `);

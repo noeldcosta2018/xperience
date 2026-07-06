@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
+import { visiblePersonWhere, type Viewer } from "@/lib/access/visibility";
 
 export type DirectoryHit = {
   id: string;
@@ -51,13 +52,14 @@ function buildOr(words: string[]) {
   ]);
 }
 
-// Tool the assistant calls to look people up. Shared data, so no entity scoping.
-export async function searchDirectory(query: string, limit = 8): Promise<DirectoryHit[]> {
+// Tool the assistant calls to look people up. Entity-scoped: an entity only
+// sees experts linked to it (SUPER_ADMIN sees all).
+export async function searchDirectory(query: string, limit = 8, viewer?: Viewer): Promise<DirectoryHit[]> {
   const words = tokenize(query);
   if (!words.length) return [];
 
   const people = await prisma.person.findMany({
-    where: { deletedAt: null, status: "ACTIVE", OR: buildOr(words) },
+    where: { deletedAt: null, status: "ACTIVE", AND: [{ OR: buildOr(words) }, await visiblePersonWhere(viewer)] },
     include: { expertise: { include: { expertise: { select: { name: true } } } } },
     orderBy: [{ validationStatus: "asc" }, { engagementCount: "desc" }],
     take: limit,
@@ -76,21 +78,26 @@ export async function searchDirectory(query: string, limit = 8): Promise<Directo
 
 // Count active people matching a keyword (role, expertise, name, bio). Used for
 // "how many X are there" questions. Empty query returns the total headcount.
-export async function countPeople(query: string): Promise<{ query: string; count: number }> {
+export async function countPeople(query: string, viewer?: Viewer): Promise<{ query: string; count: number }> {
   const words = tokenize(query);
-  const where = words.length
-    ? { deletedAt: null, status: "ACTIVE" as const, OR: buildOr(words) }
-    : { deletedAt: null, status: "ACTIVE" as const };
+  const vis = await visiblePersonWhere(viewer);
+  const where = {
+    deletedAt: null,
+    status: "ACTIVE" as const,
+    AND: [...(words.length ? [{ OR: buildOr(words) }] : []), vis],
+  };
   const count = await prisma.person.count({ where });
   return { query, count };
 }
 
 // A compact directory snapshot the assistant can cite for "how many" questions.
-export async function directorySnapshot() {
+// People counts are entity-scoped; organizations stay shared.
+export async function directorySnapshot(viewer?: Viewer) {
+  const vis = await visiblePersonWhere(viewer);
   const [people, orgs, verified, engagements, positions] = await Promise.all([
-    prisma.person.count({ where: { deletedAt: null, status: "ACTIVE" } }),
+    prisma.person.count({ where: { deletedAt: null, status: "ACTIVE", AND: [vis] } }),
     prisma.organization.count({ where: { deletedAt: null } }),
-    prisma.person.count({ where: { deletedAt: null, validationStatus: "VERIFIED" } }),
+    prisma.person.count({ where: { deletedAt: null, validationStatus: "VERIFIED", AND: [vis] } }),
     prisma.interaction.count({ where: { deletedAt: null } }),
     prisma.position.count({ where: { status: "OPEN" } }),
   ]);

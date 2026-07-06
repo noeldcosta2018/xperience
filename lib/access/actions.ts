@@ -71,3 +71,45 @@ export async function revokeGrant(grantId: string) {
   });
   revalidatePath(resourcePath(existing.resourceType, existing.resourceId));
 }
+
+// Link an expert to a QF entity: that entity can now see the expert. Managed by
+// the owner entity admin or a super admin (same bar as grants). Idempotent.
+export async function linkPersonEntity(personId: string, formData: FormData) {
+  const ctx = await requireSession();
+  await assertCanManageGrants(ctx, "PERSON", personId);
+
+  const entityId = String(formData.get("entityId") ?? "");
+  if (!entityId) return;
+
+  await prisma.personEntity.upsert({
+    where: { personId_entityId: { personId, entityId } },
+    update: {},
+    create: { personId, entityId },
+  });
+  await writeAudit({
+    userId: ctx.userId,
+    qfEntityId: ctx.qfEntityId,
+    action: "UPDATE",
+    resourceType: "PersonEntity",
+    resourceId: personId,
+    after: toJsonSafe({ personId, entityId, linked: true }),
+  });
+  revalidatePath(`/people/${personId}`);
+}
+
+// Unlink an expert from an entity: that entity can no longer see the expert.
+export async function unlinkPersonEntity(personId: string, entityId: string) {
+  const ctx = await requireSession();
+  await assertCanManageGrants(ctx, "PERSON", personId);
+
+  await prisma.personEntity.deleteMany({ where: { personId, entityId } });
+  await writeAudit({
+    userId: ctx.userId,
+    qfEntityId: ctx.qfEntityId,
+    action: "DELETE",
+    resourceType: "PersonEntity",
+    resourceId: personId,
+    before: toJsonSafe({ personId, entityId, linked: false }),
+  });
+  revalidatePath(`/people/${personId}`);
+}

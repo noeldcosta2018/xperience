@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   if (query.length > 300) query = query.slice(0, 300);
 
   const locale = await getLocale();
-  const pool = await getCandidatePool(query);
+  const pool = await getCandidatePool(query, { roleName: ctx.roleName, qfEntityId: ctx.qfEntityId });
   const { matches, live } = await rankMatches(query, pool.map(toCandidateSignal), 6, locale);
 
   const byId = new Map(pool.map((p) => [p.id, p]));

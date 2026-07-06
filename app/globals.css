@@ -1286,3 +1286,32 @@ html[dir="rtl"] {
     transform: none;
   }
 }
+
+/* =======================================================================
+   Inverse on interaction. Interactive result cards fill with the theme's
+   primary colour on hover, and the font flips to the primary foreground so
+   contrast holds in every theme (the same pairing the primary button uses:
+   burgundy or navy fill with white text). Selected top-nav items get the
+   same treatment, applied in NavMenu.tsx. The avatar/monogram media keeps
+   its own colours.
+   ===================================================================== */
+:root .xp-result-card:hover,
+[data-surface] .xp-result-card:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+.xp-result-card:hover
+  :where(span, p, a, svg, strong, time, small, h1, h2, h3, h4, li):not(.xp-result-media):not(
+    .xp-result-media *
+  ) {
+  color: var(--primary-foreground);
+}
+/* Bordered chips and pills stay legible on the filled card. */
+.xp-result-card:hover :where([class*="border-"]) {
+  border-color: color-mix(in oklab, var(--primary-foreground) 42%, transparent);
+}
+/* The editorial hover halo would fight the filled card, so drop it. */
+[data-surface="editorial"] .xp-result-card:hover::after {
+  opacity: 0;
+}

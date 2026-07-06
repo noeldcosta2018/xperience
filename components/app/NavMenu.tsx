@@ -111,8 +111,8 @@ export function NavMenu({ groups }: { groups: NavGroup[] }) {
           onClick={() => (open === idx ? setOpen(null) : openAt(idx))}
           className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors ${
             groupActive(g) || open === idx
-              ? "text-nav-foreground"
-              : "text-nav-foreground/60 hover:text-nav-foreground"
+              ? "bg-primary text-primary-foreground"
+              : "text-nav-foreground/60 hover:text-nav-foreground hover:bg-nav-foreground/10"
           }`}
         >
           {g.label}

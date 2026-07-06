@@ -37,7 +37,7 @@ export default async function PeoplePage() {
               <li key={p.id}>
                 <Link
                   href={`/people/${p.id}`}
-                  className="bg-card hover:border-coral/50 flex items-center justify-between gap-3 rounded-xl border p-4 transition-colors duration-200"
+                  className="xp-result-card bg-card hover:border-coral/50 flex items-center justify-between gap-3 rounded-xl border p-4 transition-colors duration-200"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <Portrait name={p.fullName} gender={p.gender} id={p.id} className="h-10 w-10" />

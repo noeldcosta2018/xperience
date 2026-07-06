@@ -38,7 +38,7 @@ export default async function OrganizationsPage() {
             <li key={o.id}>
               <Link
                 href={`/organizations/${o.id}`}
-                className="bg-card hover:border-turquoise/50 flex items-center gap-3 rounded-xl border p-4 transition-colors duration-200"
+                className="xp-result-card bg-card hover:border-turquoise/50 flex items-center gap-3 rounded-xl border p-4 transition-colors duration-200"
               >
                 <OrgMonogram name={o.name} className="h-11 w-11" />
                 <div className="min-w-0 flex-1">

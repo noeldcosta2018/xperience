@@ -4,7 +4,9 @@ import { signOutAction } from "@/lib/auth/actions";
 import { canAccessAdmin } from "@/lib/access/can";
 import { ThemeControls } from "@/components/app/ThemeControls";
 import { MobileNav } from "@/components/app/MobileNav";
-import { NavMenu, type NavGroup } from "@/components/app/NavMenu";
+import { type NavGroup } from "@/components/app/NavMenu";
+import { PrimaryNav } from "@/components/app/PrimaryNav";
+import { TnsNav } from "@/components/app/TnsNav";
 import { LanguageToggle } from "@/components/i18n/LanguageToggle";
 import { getI18n } from "@/lib/i18n/server";
 import wordmark from "../../public/xperience-logo.png";
@@ -75,7 +77,9 @@ export async function TopNav({
 
   return (
     <header className="xp-header bg-nav text-nav-foreground sticky top-0 z-40 border-b border-white/10">
-      <div className="mx-auto flex max-w-6xl items-center gap-3 px-5 py-3.5 sm:px-6 lg:gap-7 lg:py-4">
+      <div className="relative mx-auto flex max-w-6xl items-center gap-3 px-5 py-3.5 sm:px-6 lg:gap-7 lg:py-4">
+        {/* QF TNS floating capsule menu (only renders under the tns theme) */}
+        <TnsNav />
         {/* Mobile: hamburger */}
         <MobileNav groups={groups} entityName={entityName} email={email} roleName={roleName} />
 
@@ -97,16 +101,16 @@ export async function TopNav({
           />
         </Link>
 
-        {/* Desktop: primary navigation as grouped block menus */}
-        <NavMenu groups={groups} />
+        {/* Desktop: primary navigation as grouped block menus (classic themes) */}
+        <PrimaryNav groups={groups} />
         <div className="flex-1" />
 
         {/* Desktop: identity + session */}
         <div className="hidden shrink-0 items-center gap-3 text-xs lg:flex">
-          <span className="text-turquoise-ink hidden tracking-[0.12em] uppercase xl:inline">
+          <span className="xp-id-detail text-turquoise-ink hidden tracking-[0.12em] uppercase xl:inline">
             {entityName}
           </span>
-          <span className="text-nav-foreground/45 hidden xl:inline">{email}</span>
+          <span className="xp-id-detail text-nav-foreground/45 hidden xl:inline">{email}</span>
           <span className="rounded-full border border-[color:color-mix(in_oklab,var(--nav-foreground)_22%,transparent)] px-2.5 py-0.5 text-nav-foreground/80">
             {roleName}
           </span>

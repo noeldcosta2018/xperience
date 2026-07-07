@@ -943,6 +943,11 @@
   backdrop-filter: none;
   border-bottom-color: transparent;
 }
+/* The centred capsule owns the middle; drop the entity/email detail to avoid
+   overlap (the concept header carries only the bell on the right). */
+[data-surface="tns"] .xp-id-detail {
+  display: none;
+}
 [data-surface="tns"] .xp-logo {
   display: none;
 }

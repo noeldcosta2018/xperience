@@ -406,16 +406,23 @@
   --coral-ink: #0a3c34;
   --turquoise-ink: #128a65;
 
-  --destructive: #f26e3f;
+  --destructive: #f87227; /* Blocked (sampled) */
   --primary: #0a3c34;
   --primary-foreground: #ffffff;
   --accent-foreground: #ffffff;
-  /* Thematic chart palette from the concept donut/bars */
-  --chart-1: #3e7bc4; /* Artificial Intelligence (blue) */
-  --chart-2: #5bbe7e; /* Operational (green) */
-  --chart-3: #f5b72e; /* amber */
-  --chart-4: #7c6bd1; /* Progressive Education (purple) */
-  --chart-5: #ef9a3d; /* Sustainability (orange) */
+  /* Thematic chart palette, sampled from the concept donut/bars */
+  --chart-1: #6e96cc; /* Artificial Intelligence (blue) */
+  --chart-2: #a34e63; /* Social Progress (maroon) */
+  --chart-3: #7e7bac; /* Progressive Education (purple) */
+  --chart-4: #83c88d; /* Operational (green) */
+  --chart-5: #f3a453; /* Sustainability (orange) */
+
+  /* Concept status palette (sampled) — for status dots/pills/board */
+  --tns-status-progress: #f4ab32;
+  --tns-status-complete: #8ab53f;
+  --tns-status-hold: #41b2df;
+  --tns-status-blocked: #f87227;
+  --tns-green-2: #1d6456; /* lighter green for the primary-card gradient */
 
   --hero-ink: #1a1a1a;
   --hero-ink-muted: rgba(26, 26, 26, 0.62);

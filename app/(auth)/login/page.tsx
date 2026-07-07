@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { AuthError } from "next-auth";
-import { LogIn, ShieldCheck, Users, Network, TreeDeciduous } from "lucide-react";
+import { LogIn, ShieldCheck, Users, Network } from "lucide-react";
 import { signIn } from "@/lib/auth";
 import { getEntityBySlug } from "@/lib/tenant/entity";
 import { XperienceButton } from "@/components/ui/xperience-button";
@@ -48,25 +48,19 @@ export default async function LoginPage({
   return (
     <main className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
       {/* Left — branding panel */}
-      <aside className="xp-auth-hero relative hidden overflow-hidden lg:block">
-        <Image src="/hero-campus.jpg" alt="" fill priority sizes="55vw" className="xp-auth-photo object-cover" />
+      <aside className="relative hidden overflow-hidden lg:block">
+        <Image src="/hero-campus.jpg" alt="" fill priority sizes="55vw" className="object-cover" />
         <div
-          className="xp-auth-overlay absolute inset-0"
+          className="absolute inset-0"
           style={{
             background:
               "linear-gradient(160deg, rgba(122,18,48,0.86) 0%, rgba(20,12,20,0.82) 55%, rgba(11,12,16,0.9) 100%)",
           }}
         />
-        {/* TNS theme watermark: a large faint tree (hidden on other themes) */}
-        <TreeDeciduous
-          className="xp-auth-tree pointer-events-none absolute -right-16 -bottom-24 h-[125%] w-auto"
-          strokeWidth={0.6}
-          aria-hidden
-        />
-        <div className="xp-auth-content relative flex h-full flex-col justify-between p-12 text-white">
+        <div className="relative flex h-full flex-col justify-between p-12 text-white">
           <Image src={wordmark} alt="Xperience" priority className="h-7 w-auto self-start" />
           <div className="max-w-md">
-            <p className="xp-auth-eyebrow text-xs font-semibold tracking-[0.22em] text-white/70 uppercase">
+            <p className="text-xs font-semibold tracking-[0.22em] text-white/70 uppercase">
               {t("login.eyebrow")}
             </p>
             <h2 className="xp-serif mt-4 text-4xl leading-tight font-medium text-balance">
@@ -74,8 +68,8 @@ export default async function LoginPage({
             </h2>
             <ul className="mt-8 flex flex-col gap-4">
               {VALUE_POINTS.map((p) => (
-                <li key={p.key} className="xp-auth-point flex items-start gap-3 text-sm text-white/85">
-                  <span className="xp-auth-ico mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
+                <li key={p.key} className="flex items-start gap-3 text-sm text-white/85">
+                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
                     <p.icon className="h-4 w-4" aria-hidden />
                   </span>
                   <span className="leading-relaxed">{t(p.key)}</span>
@@ -83,7 +77,7 @@ export default async function LoginPage({
               ))}
             </ul>
           </div>
-          <div className="xp-auth-foot flex items-center gap-3 text-xs text-white/60">
+          <div className="flex items-center gap-3 text-xs text-white/60">
             <QatarCrest className="h-9 w-9" />
             <span>{t("login.footnote")}</span>
           </div>

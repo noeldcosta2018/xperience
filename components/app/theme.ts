@@ -11,8 +11,7 @@ export type ThemeId =
   | "cobalt"
   | "horizon-dark"
   | "horizon-light"
-  | "dxc"
-  | "tns";
+  | "dxc";
 
 export type ThemePreview = {
   bg: string;
@@ -25,7 +24,7 @@ export type ThemePreview = {
   image?: string; // photo-hero themes show a thumbnail instead of a flat bg
 };
 
-export type Surface = "classic" | "glass" | "editorial" | "cobalt" | "dxc" | "tns";
+export type Surface = "classic" | "glass" | "editorial" | "cobalt" | "dxc";
 
 export const SURFACE: Record<ThemeId, Surface> = {
   classic: "classic",
@@ -35,7 +34,6 @@ export const SURFACE: Record<ThemeId, Surface> = {
   "horizon-dark": "glass",
   "horizon-light": "editorial",
   dxc: "dxc",
-  tns: "tns",
 };
 
 export const THEMES: {
@@ -117,25 +115,15 @@ export const THEMES: {
       text: "#17162b", teal: "#6399f0", action: "#141329", actionInk: "#ffffff",
     },
   },
-  {
-    id: "tns",
-    label: "QF TNS Light",
-    dark: false,
-    blurb: "Qatar Foundation concept, deep green",
-    preview: {
-      bg: "#ebebec", surface: "#ffffff", surfaceBorder: "#e4e4e6",
-      text: "#1a1a1a", teal: "#43e3a8", action: "#0a3c34", actionInk: "#ffffff",
-    },
-  },
 ];
 
 const KEY = "xp-theme";
 const VALID: ThemeId[] = [
-  "classic", "signal-dark", "signal-light", "cobalt", "horizon-dark", "horizon-light", "dxc", "tns",
+  "classic", "signal-dark", "signal-light", "cobalt", "horizon-dark", "horizon-light", "dxc",
 ];
 
 export function isDarkTheme(id: ThemeId): boolean {
-  return id !== "signal-light" && id !== "horizon-light" && id !== "dxc" && id !== "tns";
+  return id !== "signal-light" && id !== "horizon-light" && id !== "dxc";
 }
 
 export function currentTheme(): ThemeId {

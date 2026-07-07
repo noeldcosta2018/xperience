@@ -1034,6 +1034,43 @@
   color: #0a3c34;
 }
 
+/* ---- TNS motion: mint marker highlight on page titles + card entrance ---- */
+[data-surface="tns"] .xp-page-title {
+  background-image: linear-gradient(
+    color-mix(in oklab, #43e3a8 55%, transparent),
+    color-mix(in oklab, #43e3a8 55%, transparent)
+  );
+  background-repeat: no-repeat;
+  background-position: 0 86%;
+  background-size: 100% 38%;
+  padding: 0 0.06em;
+  margin: 0 -0.06em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-surface="tns"] .xp-page-title {
+    background-size: 0% 38%;
+    animation: tns-mark 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
+  }
+  [data-surface="tns"] .xp-result-card {
+    animation: tns-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@keyframes tns-mark {
+  to {
+    background-size: 100% 38%;
+  }
+}
+@keyframes tns-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* ---- Scope tabs: underlined (glass/editorial) vs pale-pill (cobalt) ---- */
 [data-surface="glass"] .xp-scope,
 [data-surface="editorial"] .xp-scope {

@@ -7,6 +7,15 @@ export const peopleDict = {
     "people.noPeopleYet": "No people yet.",
     "people.local": "Local",
     "people.international": "International",
+    "people.inYourDirectory": "in your directory",
+    "people.moreToRequest": "more you can request",
+    "people.searchPlaceholder": "Search name, region, expertise, or skill",
+    "people.search": "Search",
+    "people.clear": "Clear",
+    "people.restricted": "Restricted",
+    "people.requested": "Requested",
+    "people.requestAccess": "Request access",
+    "people.notLinked": "Not linked",
 
     // Profile page: archived banner
     "people.archivedOn": "Archived on",
@@ -116,6 +125,15 @@ export const peopleDict = {
     "people.noPeopleYet": "لا يوجد أشخاص بعد.",
     "people.local": "محلي",
     "people.international": "دولي",
+    "people.inYourDirectory": "في دليلك",
+    "people.moreToRequest": "متاح للطلب",
+    "people.searchPlaceholder": "ابحث بالاسم أو المنطقة أو الخبرة أو المهارة",
+    "people.search": "بحث",
+    "people.clear": "مسح",
+    "people.restricted": "مقيّد",
+    "people.requested": "تم الطلب",
+    "people.requestAccess": "طلب الوصول",
+    "people.notLinked": "غير مرتبط",
 
     // Profile page: archived banner
     "people.archivedOn": "تمت الأرشفة في",

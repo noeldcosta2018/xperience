@@ -126,9 +126,59 @@ questions #2 and #3 above. Recorded here because this file is higher priority th
   theme's primary colour on hover/active. Tasks board colour-coded by status and fitted to
   the page. Insights charts animate as they scroll into view (reduced-motion respected).
 
+## Azure (Qatar) deployment decisions (2026-07-07)
+
+Target hosting is Microsoft Azure in **Qatar Central** for data residency. Full design in
+`docs/azure-architecture-security.md` (plus a shareable Artifact). Key resolved point:
+
+1. **Vector database: Azure AI Search** (client-directed, "the customer wants a vector
+   database"). On Azure, the dedicated vector store is **Azure AI Search**, not the in-DB
+   `pgvector` approach from AI-matching decision #8. PostgreSQL Flexible Server stays the
+   relational **system of record**; Azure AI Search holds a hybrid (keyword + vector +
+   semantic) index built from it, upserted on write.
+   - **Entity-scoped access must hold in the index.** Each search document carries the
+     expert's linked-entity + grant-entity IDs as a filterable field; every query applies a
+     server-side **security-trimming filter** from the viewer's session, mirroring
+     `lib/access/visibility.ts`. Only SUPER_ADMIN bypasses. The vector layer must not become
+     a cross-entity leak.
+   - Private endpoint, managed-identity data-plane auth, CMK, in region.
+   - This is a **target-deployment** decision; the dev app (Supabase) is unchanged for now.
+2. **AI model residency still open.** Retrieval is settled (in-region Azure AI Search). Where
+   the **embedding + re-rank models** run (Azure OpenAI in region vs Anthropic via a reviewed
+   path) needs client/legal sign-off. Until then, run Azure AI Search **keyword-only** so no
+   profile-derived text reaches a model. Voice STT stays Azure AI Speech in region.
+
 ### Still to do on the entity model
 - Live SSO once the client provides an Entra ID app registration (or a central IdP with
   per-entity mapping). Then retire or fold in the interim per-entity credential logins and
   factor the login page.
 - Super-admin views that list all 82 entities (governance focal-persons table, insights
   "by entity") get long. Add search/pagination. Not broken, just unpolished.
+
+## People/Catalogue merge + workflow engine (2026-07-07) — client-directed
+
+1. **Catalogue merged into People.** The separate `/catalog` route is removed. `/people`
+   is now the single directory: experts the viewer is entitled to see render as full,
+   clickable cards; the rest render limited (name, region, expertise) with a **Request
+   access** action (the old catalogue behaviour). `listPeopleUnified(viewer, q)` in
+   `lib/directory/queries.ts` returns all active experts with a `visible` flag plus
+   `linked`/`requested`. Entity-scoped visibility is unchanged; only the surface merged.
+
+2. **Flexible workflow engine (up to 5 levels).** New generic engine:
+   `WorkflowDefinition` (template, per-entity or shared) → `WorkflowStage` (levels 1..5,
+   each typed REVIEW / TASK / APPROVAL, assignable to ROLE / USER / ENTITY_ADMIN /
+   SUPER_ADMIN / INITIATOR, with SLA and an onReject behaviour RESTART / STEP_BACK /
+   CANCEL) → `WorkflowInstance` → `WorkflowStep`. Engine in `lib/workflow/engine.ts`
+   (start, act = approve/reject/complete/reassign/comment, resolve, escalate via dueAt,
+   authorise). Admin builder at `/admin/workflows` (+ `[id]` stage builder); "My work"
+   queue at `/workflows` (+ `[id]` instance ladder). Every action audited.
+   - **Wired flows:** raising an expert access request starts a workflow instance
+     (subject EXPERT_REQUEST); approving the final step links the expert (PersonEntity)
+     and sets the request APPROVED via `onInstanceResolved`. `/admin/requests` approve/
+     decline route through the current step when an instance exists, else the direct
+     fallback. Tasks resolve to DONE when their workflow approves.
+   - **Default seed** (`prisma/workflow-seed.ts`): a shared "Expert access approval" with a
+     single SUPER_ADMIN level (behaviour matches the previous direct approval, now
+     configurable) and a generic two-step review + approval example.
+   - Migration `20260707120000_workflow_engine`. Gate green (typecheck, lint, 79 tests,
+     build). Verified end-to-end: request -> queue -> approve -> expert linked.

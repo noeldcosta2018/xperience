@@ -30,6 +30,7 @@ export default async function AdminLayout({
     { href: "/admin/users", label: t("admin.nav.users"), show: true },
     { href: "/admin/audit", label: t("admin.nav.audit"), show: true },
     { href: "/admin/requests", label: t("nav.requests"), show: isSuper },
+    { href: "/admin/workflows", label: t("nav.workflows"), show: true },
     { href: "/admin/entities", label: t("admin.nav.entities"), show: canManageEntities(ctx.roleName) },
     { href: "/admin/roles", label: t("admin.nav.roles"), show: isSuper },
     { href: "/admin/tags", label: t("admin.nav.tagCategories"), show: isSuper },

@@ -11,7 +11,7 @@ export const APP_KNOWLEDGE =
   "- Intelligence: natural-language search that ranks experts for a need, with a match percentage and reasoning.\n" +
   "- Assistant: ask in plain language and get matching people from the directory as linked cards.\n" +
   "- Insights: operational analytics, engagement trends, coverage, top themes and expertise, succession pipeline, " +
-  "data quality, tasks, marketplace, projects, and a per-entity radar.\n" +
+  "data quality, tasks, marketplace, projects, and a sortable per-entity comparison table.\n" +
   "- Marketplace: post opportunities (gig, project, mentoring, advisory); the directory is matched to each and you " +
   "work candidates through a shortlist pipeline.\n" +
   "- Positions: register succession positions, map candidates, move them through stages, compare candidates and " +

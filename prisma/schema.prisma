@@ -43,53 +43,53 @@ model AppConfig {
 // ===========================================================================
 
 model Person {
-  id           String       @id @default(uuid())
-  fullName     String
-  honorific    String?
-  gender       Gender?
+  id                  String           @id @default(uuid())
+  fullName            String
+  honorific           String?
+  gender              Gender?
   /// @sensitive
-  primaryEmail String?
+  primaryEmail        String?
   /// @sensitive
-  phone        String?
-  locationType LocationType
-  country      String?
-  region       String?
-  bio          String?
+  phone               String?
+  locationType        LocationType
+  country             String?
+  region              String?
+  bio                 String?
   // Free-form professional history / CV, stored per person and editable on the
   // profile. Distinct from bio (short summary) and the affiliation timeline.
-  resume       String?
+  resume              String?
   // Uploaded profile photo (stored as a data URL) and LinkedIn profile link,
   // both editable on the profile. Photo falls back to a generated avatar.
-  photoUrl     String?
-  linkedinUrl  String?
+  photoUrl            String?
+  linkedinUrl         String?
   /// @sensitive
-  notes        String?
-  status       RecordStatus @default(ACTIVE)
+  notes               String?
+  status              RecordStatus     @default(ACTIVE)
   // Talent-intelligence signals. publicationCount / engagementCount are stored
   // counts shown on the profile and briefing panel (engagementCount mirrors the
   // number of QF Interactions). openToEngage flags availability for outreach.
-  openToEngage     Boolean @default(false)
-  publicationCount Int     @default(0)
-  engagementCount  Int     @default(0)
+  openToEngage        Boolean          @default(false)
+  publicationCount    Int              @default(0)
+  engagementCount     Int              @default(0)
   // Entity validation (R3): a profile is confirmed accurate by an accountable
   // entity, or flagged as needing an update. validatedByEntityId records which
   // QF entity signed it off. Institutional trust signal, distinct from soft-delete.
-  validationStatus   ValidationStatus @default(UNVERIFIED)
-  validatedById      String?
+  validationStatus    ValidationStatus @default(UNVERIFIED)
+  validatedById       String?
   validatedByEntityId String?
-  validatedAt        DateTime?
-  createdById  String
+  validatedAt         DateTime?
+  createdById         String
   // Owning QF entity (scalar ref to QFEntity). Owner gets FULL edit; others get
   // baseline VIEW unless an AccessGrant opens it up. See docs/access-control.md.
-  ownerEntityId String?
+  ownerEntityId       String?
 
-  affiliations   Affiliation[]
-  expertise      PersonExpertise[]
-  mappings       PositionMapping[]
-  publications   Publication[]
-  inferredSkills InferredSkill[]
-  entityLinks    PersonEntity[]
-  expertRequests ExpertRequest[]
+  affiliations       Affiliation[]
+  expertise          PersonExpertise[]
+  mappings           PositionMapping[]
+  publications       Publication[]
+  inferredSkills     InferredSkill[]
+  entityLinks        PersonEntity[]
+  expertRequests     ExpertRequest[]
   opportunityMatches OpportunityMatch[]
   projectMemberships ProjectMember[]
 
@@ -210,12 +210,12 @@ model Interaction {
 // ===========================================================================
 
 model Expertise {
-  id          String            @id @default(uuid())
-  name        String            @unique
-  description String?
-  people      PersonExpertise[]
+  id            String                 @id @default(uuid())
+  name          String                 @unique
+  description   String?
+  people        PersonExpertise[]
   opportunities OpportunityExpertise[]
-  createdAt   DateTime          @default(now())
+  createdAt     DateTime               @default(now())
 }
 
 model PersonExpertise {
@@ -403,20 +403,20 @@ model MappingStatus {
 // ===========================================================================
 
 model Task {
-  id          String       @id @default(uuid())
+  id          String           @id @default(uuid())
   title       String
   description String?
-  status      TaskStatus   @default(TODO)
-  priority    TaskPriority @default(MEDIUM)
+  status      TaskStatus       @default(TODO)
+  priority    TaskPriority     @default(MEDIUM)
   // Owning QF entity. Cross-entity visibility is a read concern (R3), not a
   // second owner.
   qfEntityId  String
-  qfEntity    QFEntity     @relation(fields: [qfEntityId], references: [id])
+  qfEntity    QFEntity         @relation(fields: [qfEntityId], references: [id])
   // Actor pointers (scalar refs to User.id, per the schema convention).
   assigneeId  String?
   reviewerId  String? // approves an IN_REVIEW task into DONE, or sends it back
   createdById String
-  dueDate     DateTime?    @db.Date
+  dueDate     DateTime?        @db.Date
   // Optional link to a directory record the task is about.
   subjectType TaskSubjectType?
   subjectId   String?
@@ -438,32 +438,34 @@ model Task {
 // Internal QF entity (the tenant). Scopes users, access, branding, position
 // ownership — NOT directory data.
 model QFEntity {
-  id           String         @id @default(uuid())
-  name         String
-  slug         String         @unique
-  logoUrl      String?
-  primaryColor String?
-  status       QFEntityStatus @default(ACTIVE)
+  id                  String               @id @default(uuid())
+  name                String
+  slug                String               @unique
+  logoUrl             String?
+  primaryColor        String?
+  status              QFEntityStatus       @default(ACTIVE)
   // Qatar Foundation is the main/parent entity that holds the super admin.
-  isMain       Boolean        @default(false)
+  isMain              Boolean              @default(false)
   // An entity may represent a directory organization (org and entity are the
   // same thing: a consumer that can request experts). Null for QF-native
   // entities such as Qatar Foundation itself, WISE, and QF R&D.
-  organizationId String?      @unique
-  organization   Organization? @relation(fields: [organizationId], references: [id])
+  organizationId      String?              @unique
+  organization        Organization?        @relation(fields: [organizationId], references: [id])
   // Governance (R2): the accountable focal person (a User) and the data-quality
   // SLA in days (target for reviewing / validating this entity's records).
-  focalUserId        String?
-  dataQualitySlaDays Int?
-  users        User[]
-  positions    Position[]
-  interactions Interaction[]
-  tasks        Task[]
-  opportunities Opportunity[]
-  projects     Project[]
-  linkedPeople PersonEntity[]
-  expertRequests ExpertRequest[]
-  createdAt    DateTime       @default(now())
+  focalUserId         String?
+  dataQualitySlaDays  Int?
+  users               User[]
+  positions           Position[]
+  interactions        Interaction[]
+  tasks               Task[]
+  opportunities       Opportunity[]
+  projects            Project[]
+  linkedPeople        PersonEntity[]
+  expertRequests      ExpertRequest[]
+  workflowDefinitions WorkflowDefinition[]
+  workflowInstances   WorkflowInstance[]
+  createdAt           DateTime             @default(now())
 }
 
 model User {
@@ -840,4 +842,147 @@ enum ProjectStatus {
   ACTIVE
   ON_HOLD
   COMPLETED
+}
+
+// ---------------------------------------------------------------------------
+// Flexible workflow engine (client-directed). A configurable, up-to-5-level
+// approval/review/task engine. A WorkflowDefinition is a template with ordered
+// WorkflowStages (levels 1..5). Running a subject creates a WorkflowInstance
+// with a WorkflowStep per level. Actor pointers are scalar User.id strings, per
+// the schema convention. Every action is also written to AuditLog.
+// ---------------------------------------------------------------------------
+model WorkflowDefinition {
+  id          String              @id @default(uuid())
+  name        String
+  description String?
+  subjectType WorkflowSubjectType @default(GENERIC)
+  // Owning entity (null = global/shared definition usable by any entity).
+  qfEntityId  String?
+  qfEntity    QFEntity?           @relation(fields: [qfEntityId], references: [id])
+  isActive    Boolean             @default(true)
+  isSystem    Boolean             @default(false)
+  createdById String?
+  stages      WorkflowStage[]
+  instances   WorkflowInstance[]
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  @@index([subjectType])
+  @@index([qfEntityId])
+}
+
+model WorkflowStage {
+  id               String                 @id @default(uuid())
+  definitionId     String
+  definition       WorkflowDefinition     @relation(fields: [definitionId], references: [id], onDelete: Cascade)
+  level            Int // 1..5 hierarchy level
+  name             String
+  type             WorkflowStageType      @default(APPROVAL)
+  assigneeType     WorkflowAssigneeType   @default(ROLE)
+  assigneeRole     String? // when assigneeType = ROLE
+  assigneeUserId   String? // when assigneeType = USER (scalar User.id ref)
+  assigneeEntityId String? // optional entity scope for ENTITY_ADMIN
+  slaHours         Int? // reminder/escalation window
+  onReject         WorkflowRejectBehavior @default(RESTART)
+  steps            WorkflowStep[]
+  createdAt        DateTime               @default(now())
+
+  @@unique([definitionId, level])
+  @@index([definitionId])
+}
+
+model WorkflowInstance {
+  id            String                 @id @default(uuid())
+  definitionId  String
+  definition    WorkflowDefinition     @relation(fields: [definitionId], references: [id])
+  subjectType   WorkflowSubjectType
+  subjectId     String? // the record this instance governs (e.g. ExpertRequest.id)
+  title         String
+  status        WorkflowInstanceStatus @default(IN_PROGRESS)
+  currentLevel  Int                    @default(1)
+  initiatedById String // scalar User.id ref
+  qfEntityId    String?
+  qfEntity      QFEntity?              @relation(fields: [qfEntityId], references: [id])
+  steps         WorkflowStep[]
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+  closedAt      DateTime?
+
+  @@index([status])
+  @@index([subjectType, subjectId])
+  @@index([qfEntityId])
+}
+
+model WorkflowStep {
+  id               String               @id @default(uuid())
+  instanceId       String
+  instance         WorkflowInstance     @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+  stageId          String?
+  stage            WorkflowStage?       @relation(fields: [stageId], references: [id])
+  level            Int
+  name             String
+  type             WorkflowStageType
+  status           WorkflowStepStatus   @default(PENDING)
+  // Resolved assignee (copied from the stage at start, so reassignment on the
+  // step does not mutate the template).
+  assigneeType     WorkflowAssigneeType
+  assigneeRole     String?
+  assigneeUserId   String?
+  assigneeEntityId String?
+  comment          String?
+  decidedById      String? // scalar User.id ref
+  decidedAt        DateTime?
+  dueAt            DateTime?
+  createdAt        DateTime             @default(now())
+
+  @@index([instanceId])
+  @@index([status])
+  @@index([assigneeUserId])
+}
+
+enum WorkflowSubjectType {
+  EXPERT_REQUEST
+  PERSON
+  ORGANIZATION
+  POSITION
+  TASK
+  GENERIC
+}
+
+enum WorkflowStageType {
+  REVIEW
+  TASK
+  APPROVAL
+}
+
+enum WorkflowAssigneeType {
+  ROLE
+  USER
+  ENTITY_ADMIN
+  SUPER_ADMIN
+  INITIATOR
+}
+
+enum WorkflowInstanceStatus {
+  IN_PROGRESS
+  APPROVED
+  REJECTED
+  COMPLETED
+  CANCELLED
+}
+
+enum WorkflowStepStatus {
+  PENDING
+  IN_PROGRESS
+  APPROVED
+  REJECTED
+  DONE
+  SKIPPED
+  REASSIGNED
+}
+
+enum WorkflowRejectBehavior {
+  RESTART
+  STEP_BACK
+  CANCEL
 }

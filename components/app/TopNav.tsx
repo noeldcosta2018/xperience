@@ -36,7 +36,6 @@ export async function TopNav({
         { href: "/directory", label: t("nav.directory") },
         { href: "/people", label: t("nav.people") },
         { href: "/organizations", label: t("nav.organizations") },
-        { href: "/catalog", label: t("nav.catalog") },
       ],
     },
     {
@@ -56,6 +55,7 @@ export async function TopNav({
         { href: "/positions", label: t("nav.positions") },
         { href: "/projects", label: t("nav.projects") },
         { href: "/tasks", label: t("nav.tasks") },
+        { href: "/workflows", label: t("nav.workflows") },
       ],
     },
     {

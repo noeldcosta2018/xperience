@@ -13,8 +13,8 @@ import {
   CoverageDonut,
   RingGauge,
   StatusDonut,
-  EntityRadar,
 } from "@/components/insights/Charts";
+import { EntityTable } from "@/components/insights/EntityTable";
 
 export const metadata = { title: "Insights · Xperience" };
 
@@ -41,7 +41,11 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-export default async function InsightsPage() {
+export default async function InsightsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ es?: string; ed?: string }>;
+}) {
   const [{ t }, a, gaps, entities, ops, rels] = await Promise.all([
     getI18n(),
     getOperationalAnalytics(),
@@ -51,20 +55,27 @@ export default async function InsightsPage() {
     getEntityRelationships(),
   ]);
 
-  // Entity radar: normalize each metric to its own max so a large axis
-  // (engagements) does not flatten the others.
-  const radarMetrics: { label: string; get: (e: (typeof entities)[number]) => number }[] = [
-    { label: t("insights.teamCol"), get: (e) => e.users },
-    { label: t("insights.engagementsCol"), get: (e) => e.interactions },
-    { label: t("insights.opportunitiesCol"), get: (e) => e.opportunities },
-    { label: t("insights.positionsCol"), get: (e) => e.positions },
-    { label: t("insights.tasksCol"), get: (e) => e.tasks },
+  // Per-entity comparison: a sortable table across the five metrics. Each cell
+  // gets a proportional bar normalised to that column's max, so relative
+  // strength reads at a glance without an unreadable 80-series radar.
+  const entityCols = [
+    { key: "users", label: t("insights.teamCol") },
+    { key: "interactions", label: t("insights.engagementsCol") },
+    { key: "opportunities", label: t("insights.opportunitiesCol") },
+    { key: "positions", label: t("insights.positionsCol") },
+    { key: "tasks", label: t("insights.tasksCol") },
   ];
-  const radarIndicators = radarMetrics.map((m) => ({
-    name: m.label,
-    max: Math.max(1, ...entities.map(m.get)),
-  }));
-  const radarSeries = entities.map((e) => ({ name: e.name, values: radarMetrics.map((m) => m.get(e)) }));
+  const { es, ed } = await searchParams;
+  const entitySort = entityCols.some((c) => c.key === es) ? (es as string) : "users";
+  const entityDir: "asc" | "desc" = ed === "asc" ? "asc" : "desc";
+  const entityMax = Object.fromEntries(
+    entityCols.map((c) => [c.key, Math.max(1, ...entities.map((e) => Number(e[c.key as keyof typeof e])))]),
+  );
+  const entityRows = [...entities].sort((x, y) => {
+    const dx = Number(x[entitySort as keyof typeof x]);
+    const dy = Number(y[entitySort as keyof typeof y]);
+    return entityDir === "asc" ? dx - dy : dy - dx;
+  });
 
   const attention: { key: string; value: number }[] = [
     { key: "insights.attn.unverified", value: a.attention.unverified },
@@ -285,9 +296,16 @@ export default async function InsightsPage() {
 
       {/* Per-entity comparison */}
       <Section title={t("insights.byEntityTitle")}>
-        <p className="text-muted-foreground -mt-1 text-xs">{t("insights.compareEntities")}</p>
-        <div className="mx-auto w-full max-w-xl">
-          <EntityRadar indicators={radarIndicators} series={radarSeries} />
+        <div id="by-entity" className="flex scroll-mt-24 flex-col gap-3">
+          <p className="text-muted-foreground -mt-1 text-xs">{t("insights.compareEntities")}</p>
+          <EntityTable
+            rows={entityRows}
+            cols={entityCols}
+            maxes={entityMax}
+            sortKey={entitySort}
+            dir={entityDir}
+            entityLabel={t("insights.entity")}
+          />
         </div>
       </Section>
 

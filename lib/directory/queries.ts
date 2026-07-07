@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { activeFilter } from "./constants";
 import { sortAffiliationsNewestFirst } from "./affiliations";
@@ -85,6 +86,103 @@ export async function listPeople(viewer?: Viewer) {
       },
     },
   });
+}
+
+// The unified People directory. Merges the old catalogue into People: EVERY
+// active expert appears, but the viewer only sees the full record for the ones
+// their entity is entitled to (linked or granted, or all for SUPER_ADMIN). The
+// rest appear in limited form (name, region, expertise) and can be requested.
+export type PeopleEntry = {
+  id: string;
+  fullName: string;
+  honorific: string | null;
+  region: string | null;
+  locationType: string;
+  gender: string | null;
+  expertise: string[];
+  visible: boolean;
+  linked: boolean;
+  requested: boolean;
+  current: { role: string; org: string } | null;
+};
+
+export async function listPeopleUnified(
+  viewer: Viewer | undefined,
+  q?: string,
+): Promise<PeopleEntry[]> {
+  const term = (q ?? "").trim();
+  const where: Prisma.PersonWhereInput = { ...activeFilter };
+  if (term) {
+    where.OR = [
+      { fullName: { contains: term, mode: "insensitive" } },
+      { region: { contains: term, mode: "insensitive" } },
+      { expertise: { some: { expertise: { name: { contains: term, mode: "insensitive" } } } } },
+      { inferredSkills: { some: { name: { contains: term, mode: "insensitive" } } } },
+    ];
+  }
+
+  const people = await prisma.person.findMany({
+    where,
+    take: 120,
+    orderBy: { fullName: "asc" },
+    select: {
+      id: true,
+      fullName: true,
+      honorific: true,
+      region: true,
+      locationType: true,
+      gender: true,
+      expertise: { select: { expertise: { select: { name: true } } } },
+      affiliations: {
+        where: { isCurrent: true },
+        take: 1,
+        select: { role: true, organization: { select: { name: true } } },
+      },
+    },
+  });
+
+  const ids = people.map((p) => p.id);
+  // Which of these the viewer is entitled to see in full.
+  const visibleRows = await prisma.person.findMany({
+    where: { id: { in: ids }, ...(await visiblePersonWhere(viewer)) },
+    select: { id: true },
+  });
+  const visible = new Set(visibleRows.map((r) => r.id));
+
+  // Which the viewer's entity already has linked, or has a pending request for.
+  let linked = new Set<string>();
+  let pending = new Set<string>();
+  const entityId = viewer?.qfEntityId;
+  if (entityId) {
+    const [links, reqs] = await Promise.all([
+      prisma.personEntity.findMany({
+        where: { entityId, personId: { in: ids } },
+        select: { personId: true },
+      }),
+      prisma.expertRequest.findMany({
+        where: { entityId, status: "PENDING", personId: { in: ids } },
+        select: { personId: true },
+      }),
+    ]);
+    linked = new Set(links.map((l) => l.personId));
+    pending = new Set(reqs.map((r) => r.personId));
+  }
+
+  return people.map((p) => ({
+    id: p.id,
+    fullName: p.fullName,
+    honorific: p.honorific,
+    region: p.region,
+    locationType: p.locationType,
+    gender: p.gender as string | null,
+    expertise: p.expertise.map((e) => e.expertise.name),
+    visible: visible.has(p.id),
+    linked: linked.has(p.id),
+    requested: pending.has(p.id),
+    current: p.affiliations[0]
+      ? { role: p.affiliations[0].role, org: p.affiliations[0].organization.name }
+      : null,
+  }));
 }
 
 export async function listOrganizations() {

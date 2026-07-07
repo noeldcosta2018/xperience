@@ -375,6 +375,69 @@
   --hero-display-tracking: -0.005em;
 }
 
+/* QF TNS Light — client Figma concept (QF-TNS-Concept-Light V.1). Deep pine
+   green on light warm-gray, mint accent, playful status/thematic colours, fully
+   rounded pills + soft shadows, Inter throughout. Primary green sampled from the
+   design (#0A3C34). Structural pieces (floating capsule nav, chart/chip styles,
+   hero motion) land as flagged tns components; this block reskins the token base. */
+[data-theme="tns"] {
+  color-scheme: light;
+
+  --background: #ebebec;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-muted: #f1f1f2;
+  --foreground: #1a1a1a;
+  --foreground-muted: #8a8a8e;
+  --border: #e4e4e6;
+  --border-strong: #d6d6da;
+  --accent-teal: #17a67a; /* readable mint-green (pure highlight is --signal-line) */
+  --accent-coral: #0a3c34; /* PRIMARY deep pine green (sampled) */
+  --accent-coral-hover: #0c4a3f;
+  --focus-ring: #0a3c34;
+  --hero-overlay: #e4e4e6;
+  --signal-line: color-mix(in oklab, #43e3a8 42%, transparent);
+
+  --nav: #ebebec;
+  --nav-foreground: #1a1a1a;
+  --ink: #ebebec;
+  --ink-elevated: #ffffff;
+
+  --coral-ink: #0a3c34;
+  --turquoise-ink: #128a65;
+
+  --destructive: #f26e3f;
+  --primary: #0a3c34;
+  --primary-foreground: #ffffff;
+  --accent-foreground: #ffffff;
+  /* Thematic chart palette from the concept donut/bars */
+  --chart-1: #3e7bc4; /* Artificial Intelligence (blue) */
+  --chart-2: #5bbe7e; /* Operational (green) */
+  --chart-3: #f5b72e; /* amber */
+  --chart-4: #7c6bd1; /* Progressive Education (purple) */
+  --chart-5: #ef9a3d; /* Sustainability (orange) */
+
+  --hero-ink: #1a1a1a;
+  --hero-ink-muted: rgba(26, 26, 26, 0.62);
+  --hero-eyebrow: #0a3c34;
+  --hero-search-bg: #ffffff;
+  --hero-search-border: #e4e4e6;
+  --hero-search-focus: #0a3c34;
+  --hero-search-ink: #1a1a1a;
+  --hero-search-ph: rgba(26, 26, 26, 0.4);
+  --hero-display-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --hero-display-transform: none;
+  --hero-display-tracking: -0.02em;
+
+  /* TNS is Inter throughout — no serif display */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Rounder shapes (soft, pill-forward) */
+  --radius: 0.85rem;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -859,6 +922,68 @@
 }
 [data-surface="dxc"] .xp-btn-primary:hover:not(:disabled) {
   background-color: #1f1d3d;
+  transform: translateY(-1px);
+}
+
+/* ---- QF TNS Light surface: dot-grid ground, soft cards, green pill CTA ---- */
+[data-surface="tns"] body {
+  background-color: #ebebec;
+}
+[data-surface="tns"] .xp-bg {
+  background-color: #ebebec;
+  background-image:
+    radial-gradient(color-mix(in oklab, #1a1a1a 6%, transparent) 1px, transparent 1.6px),
+    radial-gradient(42% 32% at 50% -8%, #ffffff 0%, transparent 55%),
+    linear-gradient(180deg, #eeeeef 0%, #e6e6e7 100%);
+  background-size: 22px 22px, 100% 100%, 100% 100%;
+  background-position: -1px -1px, 0 0, 0 0;
+}
+[data-surface="tns"] .xp-header {
+  background: transparent;
+  backdrop-filter: none;
+  border-bottom-color: transparent;
+}
+[data-surface="tns"] .xp-logo {
+  display: none;
+}
+[data-surface="tns"] .xp-logo-ink {
+  display: block;
+}
+[data-surface="tns"] .xp-dxc-mark {
+  display: none;
+}
+[data-surface="tns"] .xp-result-card,
+[data-surface="tns"] .xp-filter-panel {
+  background: #ffffff;
+  border-color: transparent;
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgba(16, 40, 34, 0.04), 0 18px 46px -26px rgba(16, 48, 40, 0.2);
+}
+[data-surface="tns"] .xp-filter-panel {
+  padding: 1.5rem;
+}
+[data-surface="tns"] .xp-result-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 2px 6px rgba(16, 48, 40, 0.08), 0 28px 56px -22px rgba(16, 48, 40, 0.28);
+}
+[data-surface="tns"] .xp-empty {
+  background: #ffffff;
+  border-style: dashed;
+  border-color: #d6d6da;
+  box-shadow: 0 14px 34px -24px rgba(16, 48, 40, 0.18);
+}
+/* TNS CTA: solid deep-green pill, soft green shadow. */
+[data-surface="tns"] .xp-btn-primary {
+  background-image: none;
+  background-color: #0a3c34;
+  color: #ffffff;
+  border-color: #0a3c34;
+  border-radius: 999px;
+  text-shadow: none;
+  box-shadow: 0 1px 2px rgba(10, 60, 52, 0.22), 0 12px 26px -12px rgba(10, 60, 52, 0.5);
+}
+[data-surface="tns"] .xp-btn-primary:hover:not(:disabled) {
+  background-color: #0c4a3f;
   transform: translateY(-1px);
 }
 

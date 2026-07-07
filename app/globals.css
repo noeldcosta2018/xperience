@@ -999,6 +999,41 @@
   transform: translateY(-1px);
 }
 
+/* ---- TNS login hero: light panel + faint tree, dark-green text ---- */
+.xp-auth-tree {
+  display: none;
+}
+[data-surface="tns"] .xp-auth-photo {
+  display: none;
+}
+[data-surface="tns"] .xp-auth-overlay {
+  background:
+    radial-gradient(color-mix(in oklab, #1a1a1a 5%, transparent) 1px, transparent 1.6px),
+    radial-gradient(70% 60% at 28% 38%, #ffffff 0%, transparent 60%),
+    linear-gradient(160deg, #eeeeef 0%, #e6e6e7 100%) !important;
+  background-size: 22px 22px, 100% 100%, 100% 100% !important;
+}
+[data-surface="tns"] .xp-auth-tree {
+  display: block;
+  color: color-mix(in oklab, #0a3c34 10%, transparent);
+}
+[data-surface="tns"] .xp-auth-content {
+  color: #1a1a1a;
+}
+[data-surface="tns"] .xp-auth-eyebrow {
+  color: #0a3c34;
+}
+[data-surface="tns"] .xp-auth-point {
+  color: color-mix(in oklab, #1a1a1a 82%, transparent);
+}
+[data-surface="tns"] .xp-auth-foot {
+  color: color-mix(in oklab, #1a1a1a 55%, transparent);
+}
+[data-surface="tns"] .xp-auth-ico {
+  background: color-mix(in oklab, #0a3c34 12%, transparent);
+  color: #0a3c34;
+}
+
 /* ---- Scope tabs: underlined (glass/editorial) vs pale-pill (cobalt) ---- */
 [data-surface="glass"] .xp-scope,
 [data-surface="editorial"] .xp-scope {

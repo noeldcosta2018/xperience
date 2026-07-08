@@ -208,11 +208,11 @@ export default async function LoginPage({
           <span className="mb-10 lg:hidden" aria-label="Qatar Foundation">
             <QfTree style={{ color: "#00483a", height: "38px", width: "auto" }} />
           </span>
-          <div style={{ maxWidth: "540px" }}>
+          <div style={{ maxWidth: "460px" }}>
             <h2 style={{ fontWeight: 700, fontSize: "31px", lineHeight: 1.2, letterSpacing: "-0.01em", color: "#050505" }}>
               Sign In to continue
             </h2>
-            <p style={{ marginTop: "18px", fontWeight: 400, fontSize: "19px", lineHeight: 1.4, color: "#5d646a" }}>
+            <p style={{ marginTop: "12px", fontWeight: 400, fontSize: "19px", lineHeight: 1.4, color: "#5d646a" }}>
               Sign in with your Qatar Foundation account to continue.
             </p>
             {error && (
@@ -220,23 +220,66 @@ export default async function LoginPage({
                 {t("login.errorInvalid")}
               </p>
             )}
-            <form action={loginEntra} style={{ marginTop: "32px" }}>
+
+            {/* Standard email + password (the seeded accounts) */}
+            <form action={login} className="mt-7 flex flex-col gap-4">
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="tns-email" className="text-[13px] font-medium" style={{ color: "#5d646a" }}>
+                  Email
+                </label>
+                <input
+                  id="tns-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  placeholder="you@qf.org.qa"
+                  className="h-[52px] w-full rounded-full border border-[#dfe4e2] bg-[#f7f8f7] px-5 text-[15px] text-[#1a1a1a] outline-none transition placeholder:text-[#9aa0a3] focus:border-[#0a3c34] focus:ring-2 focus:ring-[#0a3c34]/20"
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="tns-password" className="text-[13px] font-medium" style={{ color: "#5d646a" }}>
+                  Password
+                </label>
+                <input
+                  id="tns-password"
+                  name="password"
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  placeholder="••••••••"
+                  className="h-[52px] w-full rounded-full border border-[#dfe4e2] bg-[#f7f8f7] px-5 text-[15px] text-[#1a1a1a] outline-none transition placeholder:text-[#9aa0a3] focus:border-[#0a3c34] focus:ring-2 focus:ring-[#0a3c34]/20"
+                />
+              </div>
               <button
                 type="submit"
-                className="group inline-flex items-center transition-transform hover:-translate-y-0.5"
+                className="mt-1 h-[52px] w-full rounded-full text-[15px] font-semibold text-white shadow-[0_10px_24px_-8px_rgba(10,60,52,0.5)] transition hover:-translate-y-0.5"
+                style={{ background: "#0a3c34" }}
+              >
+                Sign in
+              </button>
+            </form>
+
+            {/* Divider */}
+            <div className="my-6 flex items-center gap-3 text-xs" style={{ color: "#9aa0a3" }}>
+              <span className="h-px flex-1" style={{ background: "#dfe4e2" }} aria-hidden />
+              or
+              <span className="h-px flex-1" style={{ background: "#dfe4e2" }} aria-hidden />
+            </div>
+
+            {/* Microsoft Entra ID (SSO) */}
+            <form action={loginEntra}>
+              <button
+                type="submit"
+                className="group flex h-[64px] w-full items-center justify-center gap-3 rounded-full transition-transform hover:-translate-y-0.5"
                 style={{
-                  width: "303px",
-                  height: "75px",
                   background: "#f4f7f7",
                   border: "1px solid rgba(0,0,0,0.06)",
-                  borderRadius: "38px",
-                  paddingLeft: "32px",
-                  gap: "18px",
                   boxShadow: "0 10px 22px rgba(0,0,0,0.06)",
                 }}
               >
-                <MicrosoftMark size={32} />
-                <span style={{ fontWeight: 600, fontSize: "16px", letterSpacing: "0.02em", color: "#7b8083", textTransform: "uppercase" }}>
+                <MicrosoftMark size={28} />
+                <span style={{ fontWeight: 600, fontSize: "15px", letterSpacing: "0.02em", color: "#7b8083", textTransform: "uppercase" }}>
                   Login via Entra ID
                 </span>
               </button>

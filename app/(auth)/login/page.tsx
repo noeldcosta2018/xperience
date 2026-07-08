@@ -3,8 +3,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { AuthError } from "next-auth";
-import { LogIn, ShieldCheck, Users, Network, TreeDeciduous } from "lucide-react";
+import { LogIn, ShieldCheck, Users, Network } from "lucide-react";
 import { signIn } from "@/lib/auth";
+import { QfTree } from "@/components/app/QfTree";
 import { getEntityBySlug } from "@/lib/tenant/entity";
 import { XperienceButton } from "@/components/ui/xperience-button";
 import { QatarCrest } from "@/components/app/QatarCrest";
@@ -177,15 +178,13 @@ export default async function LoginPage({
             }}
           />
           {/* large faint tree watermark behind the headline */}
-          <TreeDeciduous
+          <QfTree
             className="pointer-events-none absolute"
-            style={{ left: "27%", top: "26%", width: "67%", height: "auto", color: "#ffffff", opacity: 0.42 }}
-            strokeWidth={1}
-            aria-hidden
+            style={{ left: "23%", top: "24%", width: "62%", height: "auto", color: "#ffffff", opacity: 0.5 }}
           />
           {/* logo top-left, ~94/27, deep green */}
           <span className="absolute" style={{ left: "94px", top: "27px" }} aria-label="Qatar Foundation">
-            <TreeDeciduous style={{ color: "#00483a", height: "40px", width: "auto" }} strokeWidth={2} aria-hidden />
+            <QfTree style={{ color: "#00483a", height: "42px", width: "auto" }} />
           </span>
           {/* headline block, left-aligned, near vertical centre */}
           <div className="relative flex h-full flex-col justify-center" style={{ paddingLeft: "92px", paddingRight: "40px" }}>
@@ -207,7 +206,7 @@ export default async function LoginPage({
         >
           <div className="absolute inset-y-0 start-0 hidden w-px bg-white/90 lg:block" aria-hidden />
           <span className="mb-10 lg:hidden" aria-label="Qatar Foundation">
-            <TreeDeciduous style={{ color: "#00483a", height: "38px", width: "auto" }} strokeWidth={2} aria-hidden />
+            <QfTree style={{ color: "#00483a", height: "38px", width: "auto" }} />
           </span>
           <div style={{ maxWidth: "540px" }}>
             <h2 style={{ fontWeight: 700, fontSize: "31px", lineHeight: 1.2, letterSpacing: "-0.01em", color: "#050505" }}>

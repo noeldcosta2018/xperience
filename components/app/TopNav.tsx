@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { TreeDeciduous } from "lucide-react";
+import { QfTree } from "@/components/app/QfTree";
 import { signOutAction } from "@/lib/auth/actions";
 import { canAccessAdmin } from "@/lib/access/can";
 import { ThemeControls } from "@/components/app/ThemeControls";
@@ -102,7 +102,7 @@ export async function TopNav({
             className="xp-logo-ink h-[18px] w-auto sm:h-5"
           />
           <span className="xp-logo-tns items-center text-[#0a3c34]" aria-label="Qatar Foundation">
-            <TreeDeciduous className="h-8 w-8" strokeWidth={1.5} aria-hidden />
+            <QfTree style={{ height: "30px", width: "auto" }} />
           </span>
         </Link>
 

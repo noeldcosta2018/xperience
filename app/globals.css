@@ -955,13 +955,31 @@
 [data-surface="tns"] .xp-id-detail {
   display: none;
 }
+.xp-logo-tns {
+  display: none;
+}
 [data-surface="tns"] .xp-logo {
   display: none;
 }
 [data-surface="tns"] .xp-logo-ink {
-  display: block;
+  display: none;
+}
+[data-surface="tns"] .xp-logo-tns {
+  display: inline-flex;
 }
 [data-surface="tns"] .xp-dxc-mark {
+  display: none;
+}
+
+/* TNS ships its own login layout (client Figma spec); the classic split login is
+   used by every other theme. Toggle which one renders by theme. */
+.xp-login-tns {
+  display: none;
+}
+[data-surface="tns"] .xp-login-tns {
+  display: grid;
+}
+[data-surface="tns"] .xp-login-classic {
   display: none;
 }
 [data-surface="tns"] .xp-result-card,
@@ -1032,6 +1050,30 @@
 [data-surface="tns"] .xp-auth-ico {
   background: color-mix(in oklab, #0a3c34 12%, transparent);
   color: #0a3c34;
+}
+[data-surface="tns"] .xp-word-login {
+  display: none;
+}
+/* TNS login copy matches the client Figma; hide the app's copy + footnote */
+.xp-auth-tns-copy {
+  display: none;
+}
+[data-surface="tns"] .xp-auth-app {
+  display: none;
+}
+[data-surface="tns"] .xp-auth-tns-copy {
+  display: block;
+}
+[data-surface="tns"] .xp-auth-foot {
+  display: none;
+}
+[data-surface="tns"] .xp-auth-content {
+  justify-content: center;
+}
+[data-surface="tns"] .xp-auth-content .xp-logo-tns {
+  position: absolute;
+  top: 3rem;
+  inset-inline-start: 3rem;
 }
 
 /* ---- TNS motion: mint marker highlight on page titles + card entrance ---- */

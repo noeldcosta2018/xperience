@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { QfTree } from "@/components/app/QfTree";
 import { signOutAction } from "@/lib/auth/actions";
 import { canAccessAdmin } from "@/lib/access/can";
 import { ThemeControls } from "@/components/app/ThemeControls";
@@ -83,8 +84,9 @@ export async function TopNav({
         {/* Mobile: hamburger */}
         <MobileNav groups={groups} entityName={entityName} email={email} roleName={roleName} />
 
-        {/* Wordmark — left aligned */}
-        <Link href="/" aria-label="Xperience home" className="shrink-0 leading-none">
+        {/* Brand — left aligned. Xperience wordmark on classic/DXC themes; the QF
+            tree mark on the TNS theme (client design has no Xperience branding). */}
+        <Link href="/" aria-label="Home" className="shrink-0 leading-none">
           <Image
             src={wordmark}
             alt="Xperience"
@@ -99,6 +101,9 @@ export async function TopNav({
             sizes="120px"
             className="xp-logo-ink h-[18px] w-auto sm:h-5"
           />
+          <span className="xp-logo-tns items-center text-[#0a3c34]" aria-label="Qatar Foundation">
+            <QfTree style={{ height: "30px", width: "auto" }} />
+          </span>
         </Link>
 
         {/* Desktop: primary navigation as grouped block menus (classic themes) */}

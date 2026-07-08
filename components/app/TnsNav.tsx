@@ -10,7 +10,7 @@ import { useThemeId } from "./useTheme";
 // at the right end. Only rendered under the "tns" theme; every other theme keeps
 // the classic grouped NavMenu.
 const ITEMS = [
-  { href: "/", label: "QF", Icon: TreeDeciduous },
+  { href: "/discover", label: "QF", Icon: TreeDeciduous },
   { href: "/insights", label: "Insights", Icon: PieChart },
   { href: "/people", label: "People", Icon: Users },
   { href: "/projects", label: "Projects", Icon: FolderClosed },

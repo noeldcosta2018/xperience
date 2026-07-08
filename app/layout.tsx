@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Newsreader, Archivo, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Plus_Jakarta_Sans, Newsreader, Archivo, Inter, IBM_Plex_Sans_Arabic } from "next/font/google";
 import "./globals.css";
 import { getI18n } from "@/lib/i18n/server";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
@@ -23,6 +23,13 @@ const archivo = Archivo({
   variable: "--font-display",
   subsets: ["latin"],
   weight: ["600", "700", "800"],
+});
+
+// Inter drives the QF TNS Light theme (client Figma concept). Scoped to that
+// theme via --font-inter in globals.css; other themes keep Plus Jakarta Sans.
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
 });
 
 // Arabic typeface, applied when the UI is in Arabic (dir="rtl"). See globals.css.
@@ -53,7 +60,7 @@ export default async function RootLayout({
     <html
       lang={locale}
       dir={dir}
-      className={`${jakarta.variable} ${newsreader.variable} ${archivo.variable} ${arabic.variable} dark h-full antialiased`}
+      className={`${jakarta.variable} ${newsreader.variable} ${archivo.variable} ${inter.variable} ${arabic.variable} dark h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">
@@ -62,7 +69,7 @@ export default async function RootLayout({
             (Classic dark / Signal Light). Legacy values migrate. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var s=localStorage.getItem('xp-theme');var m={light:'signal-light',dawn:'signal-light',dark:'classic',obsidian:'classic',midnight:'cobalt'};if(m[s])s=m[s];var surf={classic:'classic','signal-dark':'glass','signal-light':'editorial',cobalt:'cobalt','horizon-dark':'glass','horizon-light':'editorial',dxc:'dxc'};var t=surf[s]?s:((window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'signal-light':'classic');var light=(t==='signal-light'||t==='horizon-light'||t==='dxc');var el=document.documentElement;el.setAttribute('data-theme',t);el.setAttribute('data-surface',surf[t]);if(light){el.classList.remove('dark')}else{el.classList.add('dark')}}catch(e){var el=document.documentElement;el.setAttribute('data-theme','classic');el.setAttribute('data-surface','classic');el.classList.add('dark')}})();`,
+            __html: `(function(){try{var s=localStorage.getItem('xp-theme');var m={light:'signal-light',dawn:'signal-light',dark:'classic',obsidian:'classic',midnight:'cobalt'};if(m[s])s=m[s];var surf={classic:'classic','signal-dark':'glass','signal-light':'editorial',cobalt:'cobalt','horizon-dark':'glass','horizon-light':'editorial',dxc:'dxc',tns:'tns'};var t=surf[s]?s:((window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'signal-light':'classic');var light=(t==='signal-light'||t==='horizon-light'||t==='dxc'||t==='tns');var el=document.documentElement;el.setAttribute('data-theme',t);el.setAttribute('data-surface',surf[t]);if(light){el.classList.remove('dark')}else{el.classList.add('dark')}}catch(e){var el=document.documentElement;el.setAttribute('data-theme','classic');el.setAttribute('data-surface','classic');el.classList.add('dark')}})();`,
           }}
         />
         <I18nProvider locale={locale} dir={dir} dict={dict}>

@@ -1125,6 +1125,65 @@
   }
 }
 
+/* QF discover hero (client concept): staggered entrance, spring badge pop, a
+   painted-in brush stroke, and a gentle idle float. Purely additive — base
+   styles are the final visible state, so under reduced motion the hero renders
+   fully and statically. Scoped to the tns hero so no other theme is touched. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-surface="tns"] .tns-hero .tns-rise {
+    animation: tns-hero-rise 0.7s cubic-bezier(0.16, 0.84, 0.44, 1) both;
+  }
+  [data-surface="tns"] .tns-hero .tns-pop {
+    animation: tns-hero-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  [data-surface="tns"] .tns-hero .tns-draw {
+    animation: tns-hero-draw 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+  }
+  [data-surface="tns"] .tns-hero .tns-float {
+    animation: tns-hero-float 6s ease-in-out infinite;
+  }
+}
+@keyframes tns-hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tns-hero-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes tns-hero-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes tns-hero-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
 /* ---- Scope tabs: underlined (glass/editorial) vs pale-pill (cobalt) ---- */
 [data-surface="glass"] .xp-scope,
 [data-surface="editorial"] .xp-scope {

@@ -44,3 +44,4 @@ next-env.d.ts
 .vercel_token
 
 .vercel
+_tns*.mjs

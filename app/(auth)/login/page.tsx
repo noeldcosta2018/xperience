@@ -6,6 +6,7 @@ import { AuthError } from "next-auth";
 import { LogIn, ShieldCheck, Users, Network } from "lucide-react";
 import { signIn } from "@/lib/auth";
 import { QfTree } from "@/components/app/QfTree";
+import { ThemeControls } from "@/components/app/ThemeControls";
 import { getEntityBySlug } from "@/lib/tenant/entity";
 import { XperienceButton } from "@/components/ui/xperience-button";
 import { QatarCrest } from "@/components/app/QatarCrest";
@@ -72,6 +73,12 @@ export default async function LoginPage({
 
   return (
     <>
+      {/* Theme picker — available before login in every theme, including tns
+          (it sits outside both login blocks so the CSS toggle never hides it). */}
+      <div className="fixed top-4 end-4 z-50">
+        <ThemeControls />
+      </div>
+
       {/* ===================== Classic login (all themes except TNS) ===================== */}
       <main className="xp-login-classic grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
         <aside className="relative hidden overflow-hidden lg:block">

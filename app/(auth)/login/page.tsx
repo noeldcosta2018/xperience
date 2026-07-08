@@ -17,6 +17,18 @@ const VALUE_POINTS = [
   { icon: Users, key: "login.point3" as const },
 ];
 
+// The Microsoft four-square mark, per the client login spec.
+function MicrosoftMark({ size = 34 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 21 21" aria-hidden focusable="false">
+      <rect x="1" y="1" width="9" height="9" fill="#f25022" />
+      <rect x="11" y="1" width="9" height="9" fill="#7fba00" />
+      <rect x="1" y="11" width="9" height="9" fill="#00a4ef" />
+      <rect x="11" y="11" width="9" height="9" fill="#ffb900" />
+    </svg>
+  );
+}
+
 export default async function LoginPage({
   searchParams,
 }: {
@@ -42,159 +54,198 @@ export default async function LoginPage({
     }
   }
 
+  // TNS sign-in: Microsoft Entra ID (SSO). Works once Entra is provisioned; in
+  // environments without it, next-auth reports the error and we surface it.
+  async function loginEntra() {
+    "use server";
+    try {
+      await signIn("microsoft-entra-id", { redirectTo: "/directory" });
+    } catch (err) {
+      if (err instanceof AuthError) redirect("/login?error=1");
+      throw err;
+    }
+  }
+
   const inputClass =
     "border-border-strong bg-background text-foreground placeholder:text-foreground-muted focus-visible:border-accent-coral focus-visible:ring-accent-coral/30 h-11 w-full rounded-lg border px-3.5 text-sm outline-none transition focus-visible:ring-2";
 
   return (
-    <main className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
-      {/* Left — branding panel */}
-      <aside className="xp-auth-hero relative hidden overflow-hidden lg:block">
-        <Image src="/hero-campus.jpg" alt="" fill priority sizes="55vw" className="xp-auth-photo object-cover" />
-        <div
-          className="xp-auth-overlay absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(160deg, rgba(122,18,48,0.86) 0%, rgba(20,12,20,0.82) 55%, rgba(11,12,16,0.9) 100%)",
-          }}
-        />
-        {/* TNS theme watermark: a large faint tree (hidden on other themes) */}
-        <TreeDeciduous
-          className="xp-auth-tree pointer-events-none absolute -right-16 -bottom-24 h-[125%] w-auto"
-          strokeWidth={0.6}
-          aria-hidden
-        />
-        <div className="xp-auth-content relative flex h-full flex-col justify-between p-12 text-white">
-          <Image src={wordmark} alt="Xperience" priority className="xp-word-login h-7 w-auto self-start" />
-          <span className="xp-logo-tns self-start" aria-label="Qatar Foundation">
-            <TreeDeciduous className="h-10 w-10 text-[#0a3c34]" strokeWidth={1.5} aria-hidden />
-          </span>
-          {/* App copy (all themes except TNS) */}
-          <div className="xp-auth-app max-w-md">
-            <p className="xp-auth-eyebrow text-xs font-semibold tracking-[0.22em] text-white/70 uppercase">
-              {t("login.eyebrow")}
-            </p>
-            <h2 className="xp-serif mt-4 text-4xl leading-tight font-medium text-balance">
-              {t("login.title")}
-            </h2>
-            <ul className="mt-8 flex flex-col gap-4">
-              {VALUE_POINTS.map((p) => (
-                <li key={p.key} className="xp-auth-point flex items-start gap-3 text-sm text-white/85">
-                  <span className="xp-auth-ico mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
-                    <p.icon className="h-4 w-4" aria-hidden />
-                  </span>
-                  <span className="leading-relaxed">{t(p.key)}</span>
-                </li>
-              ))}
-            </ul>
+    <>
+      {/* ===================== Classic login (all themes except TNS) ===================== */}
+      <main className="xp-login-classic grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
+        <aside className="relative hidden overflow-hidden lg:block">
+          <Image src="/hero-campus.jpg" alt="" fill priority sizes="55vw" className="object-cover" />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(160deg, rgba(122,18,48,0.86) 0%, rgba(20,12,20,0.82) 55%, rgba(11,12,16,0.9) 100%)",
+            }}
+          />
+          <div className="relative flex h-full flex-col justify-between p-12 text-white">
+            <Image src={wordmark} alt="Xperience" priority className="h-7 w-auto self-start" />
+            <div className="max-w-md">
+              <p className="text-xs font-semibold tracking-[0.22em] text-white/70 uppercase">
+                {t("login.eyebrow")}
+              </p>
+              <h2 className="xp-serif mt-4 text-4xl leading-tight font-medium text-balance">
+                {t("login.title")}
+              </h2>
+              <ul className="mt-8 flex flex-col gap-4">
+                {VALUE_POINTS.map((p) => (
+                  <li key={p.key} className="flex items-start gap-3 text-sm text-white/85">
+                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
+                      <p.icon className="h-4 w-4" aria-hidden />
+                    </span>
+                    <span className="leading-relaxed">{t(p.key)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="flex items-center gap-3 text-xs text-white/60">
+              <QatarCrest className="h-9 w-9" />
+              <span>{t("login.footnote")}</span>
+            </div>
           </div>
-          {/* TNS copy (matches the client Figma exactly) */}
-          <div className="xp-auth-tns-copy max-w-xl">
-            <h2 className="text-[2.6rem] leading-[1.1] font-semibold tracking-[-0.02em] text-[#1a1a1a]">
-              Welcome, To Qatar Foundation Talents Networking Solution
-            </h2>
-            <p className="mt-4 max-w-sm text-base leading-relaxed text-[#5a5a5e]">
+        </aside>
+
+        <div className="flex flex-col justify-center px-6 py-10 sm:px-12">
+          <div className="mx-auto w-full max-w-sm">
+            <div className="mb-8 lg:hidden">
+              <Image src={wordmark} alt="Xperience" className="h-6 w-auto" />
+            </div>
+            <h1 className="text-2xl font-semibold tracking-tight">{t("login.signIn")}</h1>
+            <p className="text-muted-foreground mt-1.5 text-sm" data-testid="entity-name">
+              {entity ? entity.name : t("login.subtitle")}
+            </p>
+            {error && (
+              <p
+                className="border-destructive/30 bg-destructive/10 text-destructive mt-5 rounded-lg border px-3.5 py-2.5 text-sm"
+                data-testid="login-error"
+                role="alert"
+              >
+                {t("login.errorInvalid")}
+              </p>
+            )}
+            <form action={login} className="mt-6 flex flex-col gap-4">
+              <div className="grid gap-1.5">
+                <label htmlFor="email" className="text-foreground text-sm font-medium">
+                  {t("login.workEmail")}
+                </label>
+                <input id="email" name="email" type="email" autoComplete="email" required placeholder={t("login.emailPlaceholder")} className={inputClass} />
+              </div>
+              <div className="grid gap-1.5">
+                <label htmlFor="password" className="text-foreground text-sm font-medium">
+                  {t("login.password")}
+                </label>
+                <input id="password" name="password" type="password" autoComplete="current-password" required placeholder="••••••••" className={inputClass} />
+              </div>
+              <XperienceButton type="submit" variant="primary" size="md" leadingIcon={<LogIn className="xp-flip-rtl h-4 w-4" />} className="mt-1 w-full">
+                {t("login.signInCta")}
+              </XperienceButton>
+            </form>
+            <p className="text-muted-foreground bg-muted/60 border-border mt-6 rounded-lg border px-3.5 py-3 text-xs leading-relaxed">
+              {t("login.note")}
+            </p>
+            <div className="text-muted-foreground mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+              <Link href="/help" className="hover:text-foreground transition-colors">{t("login.help")}</Link>
+              <Link href="/support" className="hover:text-foreground transition-colors">{t("footer.support")}</Link>
+              <Link href="/terms" className="hover:text-foreground transition-colors">{t("footer.terms")}</Link>
+              <Link href="/privacy" className="hover:text-foreground transition-colors">{t("footer.privacy")}</Link>
+              <span className="text-muted-foreground/70 ms-auto">
+                {t("login.needAccess")}{" "}
+                <a href="mailto:directory-support@qf.org.qa" className="text-coral-ink hover:underline">{t("login.contactUs")}</a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      {/* ===================== TNS login (client Figma spec, tns theme only) ===================== */}
+      <div
+        className="xp-login-tns min-h-dvh grid lg:grid-cols-[1.24fr_1fr]"
+        style={{ fontFamily: "var(--font-inter), Inter, Arial, sans-serif" }}
+      >
+        {/* Left — branding + headline */}
+        <aside className="relative hidden overflow-hidden lg:block" style={{ backgroundColor: "#f5f6f4" }}>
+          {/* subtle dot grid */}
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage: "radial-gradient(#e5e8e6 1.2px, transparent 1.2px)",
+              backgroundSize: "14px 14px",
+              opacity: 0.55,
+            }}
+          />
+          {/* large faint tree watermark, mostly behind the headline */}
+          <TreeDeciduous
+            className="pointer-events-none absolute"
+            style={{ left: "6%", top: "16%", width: "62%", height: "auto", color: "#ffffff", opacity: 0.5 }}
+            strokeWidth={1}
+            aria-hidden
+          />
+          {/* logo top-left */}
+          <span className="absolute left-[92px] top-7" aria-label="Qatar Foundation">
+            <TreeDeciduous style={{ color: "#004538" }} className="h-11 w-auto" strokeWidth={2} aria-hidden />
+          </span>
+          {/* headline, centered slightly above the middle */}
+          <div className="relative flex h-full flex-col justify-center pr-10 pl-[92px]">
+            <h1 style={{ fontWeight: 800, fontSize: "clamp(1.9rem,3.1vw,46px)", lineHeight: 1.24, letterSpacing: "-0.02em", color: "#030303" }}>
+              Welcome, To Qatar Foundation
+              <br />
+              Talents Networking Solution
+            </h1>
+            <p style={{ marginTop: "20px", fontWeight: 400, fontSize: "clamp(1rem,1.4vw,21px)", lineHeight: 1.45, color: "#5d6063", maxWidth: "34ch" }}>
               Pioneering research and innovative solutions for global challenges.
             </p>
           </div>
-          <div className="xp-auth-foot flex items-center gap-3 text-xs text-white/60">
-            <QatarCrest className="h-9 w-9" />
-            <span>{t("login.footnote")}</span>
-          </div>
-        </div>
-      </aside>
+        </aside>
 
-      {/* Right — sign-in */}
-      <div className="flex flex-col justify-center px-6 py-10 sm:px-12">
-        <div className="mx-auto w-full max-w-sm">
-          <div className="mb-8 lg:hidden">
-            <Image src={wordmark} alt="Xperience" className="xp-word-login h-6 w-auto" />
-            <span className="xp-logo-tns" aria-label="Qatar Foundation">
-              <TreeDeciduous className="h-8 w-8 text-[#0a3c34]" strokeWidth={1.5} aria-hidden />
-            </span>
-          </div>
-
-          <h1 className="text-2xl font-semibold tracking-tight">{t("login.signIn")}</h1>
-          <p className="text-muted-foreground mt-1.5 text-sm" data-testid="entity-name">
-            {entity ? entity.name : t("login.subtitle")}
-          </p>
-
-          {error && (
-            <p
-              className="border-destructive/30 bg-destructive/10 text-destructive mt-5 rounded-lg border px-3.5 py-2.5 text-sm"
-              data-testid="login-error"
-              role="alert"
-            >
-              {t("login.errorInvalid")}
+        {/* Right — Entra ID sign-in only */}
+        <div
+          className="relative flex flex-col justify-center px-8 sm:px-12 lg:px-16"
+          style={{ background: "linear-gradient(135deg,#f7f8f7 0%,#eef2f0 40%,#e7ecea 72%,#f4f5f4 100%)" }}
+        >
+          <div className="absolute inset-y-0 start-0 hidden w-px bg-white/90 lg:block" aria-hidden />
+          <span className="mb-10 lg:hidden" aria-label="Qatar Foundation">
+            <TreeDeciduous style={{ color: "#004538" }} className="h-9 w-auto" strokeWidth={2} aria-hidden />
+          </span>
+          <div style={{ maxWidth: "560px" }}>
+            <h2 style={{ fontWeight: 800, fontSize: "clamp(1.6rem,2.4vw,33px)", lineHeight: 1.2, letterSpacing: "-0.02em", color: "#050505" }}>
+              Sign In to continue
+            </h2>
+            <p style={{ marginTop: "12px", fontWeight: 400, fontSize: "clamp(1rem,1.35vw,20px)", lineHeight: 1.45, color: "#666b70" }}>
+              Sign in with your Qatar Foundation account to continue.
             </p>
-          )}
-
-          <form action={login} className="mt-6 flex flex-col gap-4">
-            <div className="grid gap-1.5">
-              <label htmlFor="email" className="text-foreground text-sm font-medium">
-                {t("login.workEmail")}
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                placeholder={t("login.emailPlaceholder")}
-                className={inputClass}
-              />
-            </div>
-            <div className="grid gap-1.5">
-              <label htmlFor="password" className="text-foreground text-sm font-medium">
-                {t("login.password")}
-              </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-                placeholder="••••••••"
-                className={inputClass}
-              />
-            </div>
-            <XperienceButton
-              type="submit"
-              variant="primary"
-              size="md"
-              leadingIcon={<LogIn className="xp-flip-rtl h-4 w-4" />}
-              className="mt-1 w-full"
-            >
-              {t("login.signInCta")}
-            </XperienceButton>
-          </form>
-
-          {/* Data-sharing disclaimer */}
-          <p className="text-muted-foreground bg-muted/60 border-border mt-6 rounded-lg border px-3.5 py-3 text-xs leading-relaxed">
-            {t("login.note")}
-          </p>
-
-          <div className="text-muted-foreground mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-            <Link href="/help" className="hover:text-foreground transition-colors">
-              {t("login.help")}
-            </Link>
-            <Link href="/support" className="hover:text-foreground transition-colors">
-              {t("footer.support")}
-            </Link>
-            <Link href="/terms" className="hover:text-foreground transition-colors">
-              {t("footer.terms")}
-            </Link>
-            <Link href="/privacy" className="hover:text-foreground transition-colors">
-              {t("footer.privacy")}
-            </Link>
-            <span className="text-muted-foreground/70 ms-auto">
-              {t("login.needAccess")}{" "}
-              <a href="mailto:directory-support@qf.org.qa" className="text-coral-ink hover:underline">
-                {t("login.contactUs")}
-              </a>
-            </span>
+            {error && (
+              <p className="mt-6 rounded-2xl border px-4 py-3 text-sm" style={{ borderColor: "#e3b7a6", background: "#fbeee7", color: "#b4552a" }} role="alert">
+                {t("login.errorInvalid")}
+              </p>
+            )}
+            <form action={loginEntra} className="mt-8">
+              <button
+                type="submit"
+                className="group inline-flex items-center transition-transform hover:-translate-y-0.5"
+                style={{
+                  height: "76px",
+                  minWidth: "298px",
+                  background: "#f7f8f7",
+                  border: "1px solid #dfe4e2",
+                  borderRadius: "38px",
+                  paddingInline: "33px",
+                  gap: "18px",
+                  boxShadow: "0 8px 18px rgba(207,214,210,0.35)",
+                }}
+              >
+                <MicrosoftMark size={34} />
+                <span style={{ fontWeight: 700, fontSize: "17px", letterSpacing: "0.02em", color: "#8a8d8f", textTransform: "uppercase" }}>
+                  Login via Entra ID
+                </span>
+              </button>
+            </form>
           </div>
         </div>
       </div>
-    </main>
+    </>
   );
 }

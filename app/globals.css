@@ -970,6 +970,18 @@
 [data-surface="tns"] .xp-dxc-mark {
   display: none;
 }
+
+/* TNS ships its own login layout (client Figma spec); the classic split login is
+   used by every other theme. Toggle which one renders by theme. */
+.xp-login-tns {
+  display: none;
+}
+[data-surface="tns"] .xp-login-tns {
+  display: grid;
+}
+[data-surface="tns"] .xp-login-classic {
+  display: none;
+}
 [data-surface="tns"] .xp-result-card,
 [data-surface="tns"] .xp-filter-panel {
   background: #ffffff;

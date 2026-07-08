@@ -36,11 +36,23 @@ export async function Footer() {
   return (
     <footer className="xp-footer mt-16">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-10 sm:flex-row sm:justify-between">
-        <div className="max-w-xs">
+        {/* Brand — Xperience on the classic/DXC themes; the QF programme name on
+            the TNS theme (client design carries no Xperience branding). Toggled
+            by CSS on [data-surface="tns"] (see .xp-foot-brand rules). */}
+        <div className="xp-foot-brand max-w-xs">
           <p className="xp-serif text-foreground text-lg font-medium">
             <span className="text-coral-ink">X</span>perience
           </p>
           <p className="text-muted-foreground mt-2 text-sm leading-relaxed">{t("footer.tagline")}</p>
+        </div>
+        <div className="xp-foot-brand-tns max-w-xs">
+          <p className="text-foreground text-lg leading-snug font-semibold">
+            Qatar Foundation Talent Networking Program
+          </p>
+          <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
+            Qatar Foundation&apos;s talent networking program connecting experts, organizations,
+            projects, and institutional knowledge across the QF network.
+          </p>
         </div>
         <nav className="flex flex-wrap gap-x-12 gap-y-8">
           {cols.map((col) => (

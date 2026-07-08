@@ -971,6 +971,18 @@
   display: none;
 }
 
+/* Footer brand: Xperience wordmark on classic themes, the QF programme name on
+   TNS (client design has no Xperience branding). */
+.xp-foot-brand-tns {
+  display: none;
+}
+[data-surface="tns"] .xp-foot-brand {
+  display: none;
+}
+[data-surface="tns"] .xp-foot-brand-tns {
+  display: block;
+}
+
 /* TNS ships its own login layout (client Figma spec); the classic split login is
    used by every other theme. Toggle which one renders by theme. */
 .xp-login-tns {

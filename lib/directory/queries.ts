@@ -232,6 +232,22 @@ export async function listFeaturedExperts(viewer?: Viewer) {
   }));
 }
 
+// Hero counts for the /discover landing. The Person model has no talent-type
+// field, so these bind to real, defensible slices of the directory (surfaced on
+// the page): "Alumni" = people with a past (ended) affiliation; "QF Talents" =
+// local talent; "External Experts" = international talent. Entity-scoped so the
+// numbers respect the viewer's visibility, like every other people query.
+export async function discoverCounts(viewer?: Viewer) {
+  const scope = await visiblePersonWhere(viewer);
+  const base = { deletedAt: null, ...scope };
+  const [alumni, qfTalents, external] = await Promise.all([
+    prisma.person.count({ where: { ...base, affiliations: { some: { isCurrent: false } } } }),
+    prisma.person.count({ where: { ...base, locationType: "LOCAL" } }),
+    prisma.person.count({ where: { ...base, locationType: "INTERNATIONAL" } }),
+  ]);
+  return { alumni, qfTalents, external };
+}
+
 export async function listEntities() {
   return prisma.qFEntity.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } });
 }

@@ -168,34 +168,33 @@ export default async function LoginPage({
       >
         {/* Left — branding + headline */}
         <aside className="relative hidden overflow-hidden lg:block" style={{ backgroundColor: "#f5f6f4" }}>
-          {/* subtle dot grid */}
+          {/* subtle dot grid, ~12px spacing */}
           <div
             className="pointer-events-none absolute inset-0"
             style={{
-              backgroundImage: "radial-gradient(#e5e8e6 1.2px, transparent 1.2px)",
-              backgroundSize: "14px 14px",
-              opacity: 0.55,
+              backgroundImage: "radial-gradient(rgba(20,30,26,0.06) 1px, transparent 1.3px)",
+              backgroundSize: "12px 12px",
             }}
           />
-          {/* large faint tree watermark, mostly behind the headline */}
+          {/* large faint tree watermark behind the headline */}
           <TreeDeciduous
             className="pointer-events-none absolute"
-            style={{ left: "6%", top: "16%", width: "62%", height: "auto", color: "#ffffff", opacity: 0.5 }}
+            style={{ left: "27%", top: "26%", width: "67%", height: "auto", color: "#ffffff", opacity: 0.42 }}
             strokeWidth={1}
             aria-hidden
           />
-          {/* logo top-left */}
-          <span className="absolute left-[92px] top-7" aria-label="Qatar Foundation">
-            <TreeDeciduous style={{ color: "#004538" }} className="h-11 w-auto" strokeWidth={2} aria-hidden />
+          {/* logo top-left, ~94/27, deep green */}
+          <span className="absolute" style={{ left: "94px", top: "27px" }} aria-label="Qatar Foundation">
+            <TreeDeciduous style={{ color: "#00483a", height: "40px", width: "auto" }} strokeWidth={2} aria-hidden />
           </span>
-          {/* headline, centered slightly above the middle */}
-          <div className="relative flex h-full flex-col justify-center pr-10 pl-[92px]">
-            <h1 style={{ fontWeight: 800, fontSize: "clamp(1.9rem,3.1vw,46px)", lineHeight: 1.24, letterSpacing: "-0.02em", color: "#030303" }}>
+          {/* headline block, left-aligned, near vertical centre */}
+          <div className="relative flex h-full flex-col justify-center" style={{ paddingLeft: "92px", paddingRight: "40px" }}>
+            <h1 style={{ fontWeight: 800, fontSize: "clamp(2rem,2.55vw,48px)", lineHeight: 1.28, letterSpacing: "-0.02em", color: "#050505" }}>
               Welcome, To Qatar Foundation
               <br />
               Talents Networking Solution
             </h1>
-            <p style={{ marginTop: "20px", fontWeight: 400, fontSize: "clamp(1rem,1.4vw,21px)", lineHeight: 1.45, color: "#5d6063", maxWidth: "34ch" }}>
+            <p style={{ marginTop: "18px", fontWeight: 400, fontSize: "21px", lineHeight: 1.4, color: "#5f6368", maxWidth: "740px" }}>
               Pioneering research and innovative solutions for global challenges.
             </p>
           </div>
@@ -203,18 +202,18 @@ export default async function LoginPage({
 
         {/* Right — Entra ID sign-in only */}
         <div
-          className="relative flex flex-col justify-center px-8 sm:px-12 lg:px-16"
+          className="relative flex flex-col justify-center px-8 sm:px-12 lg:pl-[130px] lg:pr-16"
           style={{ background: "linear-gradient(135deg,#f7f8f7 0%,#eef2f0 40%,#e7ecea 72%,#f4f5f4 100%)" }}
         >
           <div className="absolute inset-y-0 start-0 hidden w-px bg-white/90 lg:block" aria-hidden />
           <span className="mb-10 lg:hidden" aria-label="Qatar Foundation">
-            <TreeDeciduous style={{ color: "#004538" }} className="h-9 w-auto" strokeWidth={2} aria-hidden />
+            <TreeDeciduous style={{ color: "#00483a", height: "38px", width: "auto" }} strokeWidth={2} aria-hidden />
           </span>
-          <div style={{ maxWidth: "560px" }}>
-            <h2 style={{ fontWeight: 800, fontSize: "clamp(1.6rem,2.4vw,33px)", lineHeight: 1.2, letterSpacing: "-0.02em", color: "#050505" }}>
+          <div style={{ maxWidth: "540px" }}>
+            <h2 style={{ fontWeight: 700, fontSize: "31px", lineHeight: 1.2, letterSpacing: "-0.01em", color: "#050505" }}>
               Sign In to continue
             </h2>
-            <p style={{ marginTop: "12px", fontWeight: 400, fontSize: "clamp(1rem,1.35vw,20px)", lineHeight: 1.45, color: "#666b70" }}>
+            <p style={{ marginTop: "18px", fontWeight: 400, fontSize: "19px", lineHeight: 1.4, color: "#5d646a" }}>
               Sign in with your Qatar Foundation account to continue.
             </p>
             {error && (
@@ -222,23 +221,23 @@ export default async function LoginPage({
                 {t("login.errorInvalid")}
               </p>
             )}
-            <form action={loginEntra} className="mt-8">
+            <form action={loginEntra} style={{ marginTop: "32px" }}>
               <button
                 type="submit"
                 className="group inline-flex items-center transition-transform hover:-translate-y-0.5"
                 style={{
-                  height: "76px",
-                  minWidth: "298px",
-                  background: "#f7f8f7",
-                  border: "1px solid #dfe4e2",
+                  width: "303px",
+                  height: "75px",
+                  background: "#f4f7f7",
+                  border: "1px solid rgba(0,0,0,0.06)",
                   borderRadius: "38px",
-                  paddingInline: "33px",
+                  paddingLeft: "32px",
                   gap: "18px",
-                  boxShadow: "0 8px 18px rgba(207,214,210,0.35)",
+                  boxShadow: "0 10px 22px rgba(0,0,0,0.06)",
                 }}
               >
-                <MicrosoftMark size={34} />
-                <span style={{ fontWeight: 700, fontSize: "17px", letterSpacing: "0.02em", color: "#8a8d8f", textTransform: "uppercase" }}>
+                <MicrosoftMark size={32} />
+                <span style={{ fontWeight: 600, fontSize: "16px", letterSpacing: "0.02em", color: "#7b8083", textTransform: "uppercase" }}>
                   Login via Entra ID
                 </span>
               </button>

@@ -955,11 +955,17 @@
 [data-surface="tns"] .xp-id-detail {
   display: none;
 }
+.xp-logo-tns {
+  display: none;
+}
 [data-surface="tns"] .xp-logo {
   display: none;
 }
 [data-surface="tns"] .xp-logo-ink {
-  display: block;
+  display: none;
+}
+[data-surface="tns"] .xp-logo-tns {
+  display: inline-flex;
 }
 [data-surface="tns"] .xp-dxc-mark {
   display: none;
@@ -1032,6 +1038,9 @@
 [data-surface="tns"] .xp-auth-ico {
   background: color-mix(in oklab, #0a3c34 12%, transparent);
   color: #0a3c34;
+}
+[data-surface="tns"] .xp-word-login {
+  display: none;
 }
 
 /* ---- TNS motion: mint marker highlight on page titles + card entrance ---- */

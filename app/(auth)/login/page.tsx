@@ -64,7 +64,10 @@ export default async function LoginPage({
           aria-hidden
         />
         <div className="xp-auth-content relative flex h-full flex-col justify-between p-12 text-white">
-          <Image src={wordmark} alt="Xperience" priority className="h-7 w-auto self-start" />
+          <Image src={wordmark} alt="Xperience" priority className="xp-word-login h-7 w-auto self-start" />
+          <span className="xp-logo-tns self-start" aria-label="Qatar Foundation">
+            <TreeDeciduous className="h-10 w-10 text-[#0a3c34]" strokeWidth={1.5} aria-hidden />
+          </span>
           <div className="max-w-md">
             <p className="xp-auth-eyebrow text-xs font-semibold tracking-[0.22em] text-white/70 uppercase">
               {t("login.eyebrow")}
@@ -94,7 +97,10 @@ export default async function LoginPage({
       <div className="flex flex-col justify-center px-6 py-10 sm:px-12">
         <div className="mx-auto w-full max-w-sm">
           <div className="mb-8 lg:hidden">
-            <Image src={wordmark} alt="Xperience" className="h-6 w-auto" />
+            <Image src={wordmark} alt="Xperience" className="xp-word-login h-6 w-auto" />
+            <span className="xp-logo-tns" aria-label="Qatar Foundation">
+              <TreeDeciduous className="h-8 w-8 text-[#0a3c34]" strokeWidth={1.5} aria-hidden />
+            </span>
           </div>
 
           <h1 className="text-2xl font-semibold tracking-tight">{t("login.signIn")}</h1>

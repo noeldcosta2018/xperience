@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Newsreader, Archivo, Inter, IBM_Plex_Sans_Arabic } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { getI18n } from "@/lib/i18n/server";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
@@ -32,6 +33,16 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
+// Lato (self-hosted): used for the login page's main headline. --font-lato.
+const lato = localFont({
+  variable: "--font-lato",
+  display: "swap",
+  src: [
+    { path: "./fonts/Lato-Regular.ttf", weight: "400", style: "normal" },
+    { path: "./fonts/Lato-Bold.ttf", weight: "700", style: "normal" },
+  ],
+});
+
 // Arabic typeface, applied when the UI is in Arabic (dir="rtl"). See globals.css.
 const arabic = IBM_Plex_Sans_Arabic({
   variable: "--font-arabic",
@@ -60,7 +71,7 @@ export default async function RootLayout({
     <html
       lang={locale}
       dir={dir}
-      className={`${jakarta.variable} ${newsreader.variable} ${archivo.variable} ${inter.variable} ${arabic.variable} dark h-full antialiased`}
+      className={`${jakarta.variable} ${newsreader.variable} ${archivo.variable} ${inter.variable} ${lato.variable} ${arabic.variable} dark h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">

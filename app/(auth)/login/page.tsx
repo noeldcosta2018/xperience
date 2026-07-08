@@ -195,10 +195,10 @@ export default async function LoginPage({
           </span>
           {/* headline block, left-aligned, near vertical centre */}
           <div className="relative flex h-full flex-col justify-center" style={{ paddingLeft: "92px", paddingRight: "40px" }}>
-            <h1 style={{ fontWeight: 800, fontSize: "clamp(2rem,2.55vw,48px)", lineHeight: 1.28, letterSpacing: "-0.02em", color: "#050505" }}>
-              Welcome, To Qatar Foundation
+            <h1 style={{ fontFamily: "var(--font-lato), 'Lato', Arial, sans-serif", fontWeight: 700, fontSize: "clamp(2rem,2.55vw,48px)", lineHeight: 1.28, letterSpacing: "-0.02em", color: "#050505" }}>
+              Welcome to Qatar Foundation
               <br />
-              Talents Networking Solution
+              Talent Networking Program
             </h1>
             <p style={{ marginTop: "18px", fontWeight: 400, fontSize: "21px", lineHeight: 1.4, color: "#5f6368", maxWidth: "740px" }}>
               Pioneering research and innovative solutions for global challenges.

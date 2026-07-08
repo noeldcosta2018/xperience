@@ -1042,6 +1042,27 @@
 [data-surface="tns"] .xp-word-login {
   display: none;
 }
+/* TNS login copy matches the client Figma; hide the app's copy + footnote */
+.xp-auth-tns-copy {
+  display: none;
+}
+[data-surface="tns"] .xp-auth-app {
+  display: none;
+}
+[data-surface="tns"] .xp-auth-tns-copy {
+  display: block;
+}
+[data-surface="tns"] .xp-auth-foot {
+  display: none;
+}
+[data-surface="tns"] .xp-auth-content {
+  justify-content: center;
+}
+[data-surface="tns"] .xp-auth-content .xp-logo-tns {
+  position: absolute;
+  top: 3rem;
+  inset-inline-start: 3rem;
+}
 
 /* ---- TNS motion: mint marker highlight on page titles + card entrance ---- */
 [data-surface="tns"] .xp-page-title {

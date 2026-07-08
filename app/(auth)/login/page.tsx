@@ -68,7 +68,8 @@ export default async function LoginPage({
           <span className="xp-logo-tns self-start" aria-label="Qatar Foundation">
             <TreeDeciduous className="h-10 w-10 text-[#0a3c34]" strokeWidth={1.5} aria-hidden />
           </span>
-          <div className="max-w-md">
+          {/* App copy (all themes except TNS) */}
+          <div className="xp-auth-app max-w-md">
             <p className="xp-auth-eyebrow text-xs font-semibold tracking-[0.22em] text-white/70 uppercase">
               {t("login.eyebrow")}
             </p>
@@ -85,6 +86,15 @@ export default async function LoginPage({
                 </li>
               ))}
             </ul>
+          </div>
+          {/* TNS copy (matches the client Figma exactly) */}
+          <div className="xp-auth-tns-copy max-w-xl">
+            <h2 className="text-[2.6rem] leading-[1.1] font-semibold tracking-[-0.02em] text-[#1a1a1a]">
+              Welcome, To Qatar Foundation Talents Networking Solution
+            </h2>
+            <p className="mt-4 max-w-sm text-base leading-relaxed text-[#5a5a5e]">
+              Pioneering research and innovative solutions for global challenges.
+            </p>
           </div>
           <div className="xp-auth-foot flex items-center gap-3 text-xs text-white/60">
             <QatarCrest className="h-9 w-9" />

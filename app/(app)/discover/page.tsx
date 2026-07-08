@@ -10,8 +10,16 @@ import { getStories } from "@/lib/inspiration";
 import { Portrait } from "@/components/directory/Portrait";
 import { ExpertsCarousel, type MarqueeExpert } from "@/components/directory/ExpertsCarousel";
 import { StoriesGrid } from "@/components/directory/StoriesGrid";
+import { HlsVideo } from "@/components/directory/HlsVideo";
 
 export const metadata = { title: "Discover · Qatar Foundation" };
+
+// The "Qatar Foundation in Motion" clip — the same Mux HLS stream the directory
+// landing uses on every other theme (kept in sync; do not fork).
+const VIDEO_SRC =
+  "https://stream.mux.com/6lYrz00u1JmCIor01AZCy2lftv8BNsE0101Ev28IHSt78G4.m3u8";
+const VIDEO_POSTER =
+  "https://image.mux.com/6lYrz00u1JmCIor01AZCy2lftv8BNsE0101Ev28IHSt78G4/thumbnail.jpg?width=1920&height=1080&fit_mode=smartcrop";
 
 // The Qatar Foundation Talent Networking Program landing (client TNS concept).
 // Rendered at /discover; the floating capsule nav points here. All content is
@@ -264,20 +272,10 @@ export default async function DiscoverPage() {
             </span>
           </div>
           <figure
-            className="overflow-hidden rounded-[26px] shadow-[0_18px_45px_rgba(15,18,20,0.12)]"
+            className="overflow-hidden rounded-[26px] bg-black shadow-[0_18px_45px_rgba(15,18,20,0.12)]"
             style={{ aspectRatio: "16 / 6.8" }}
           >
-            {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
-            <video
-              className="h-full w-full object-cover"
-              controls
-              muted
-              playsInline
-              preload="none"
-              poster="/hero-campus.jpg"
-            >
-              <source src="/qf-in-motion.mp4" type="video/mp4" />
-            </video>
+            <HlsVideo src={VIDEO_SRC} poster={VIDEO_POSTER} className="h-full w-full object-cover" />
           </figure>
         </div>
       </section>

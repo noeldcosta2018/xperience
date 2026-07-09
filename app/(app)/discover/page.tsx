@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronUp, GraduationCap, Search } from "lucide-react";
+import { GraduationCap, Search } from "lucide-react";
 import { getSessionContext } from "@/lib/auth/session";
 import {
   discoverCounts,
@@ -11,6 +11,7 @@ import { Portrait } from "@/components/directory/Portrait";
 import { ExpertsCarousel, type MarqueeExpert } from "@/components/directory/ExpertsCarousel";
 import { StoriesGrid } from "@/components/directory/StoriesGrid";
 import { HlsVideo } from "@/components/directory/HlsVideo";
+import { ExpertiseExplorer } from "@/components/discover/ExpertiseExplorer";
 
 export const metadata = { title: "Discover · Qatar Foundation" };
 
@@ -33,8 +34,6 @@ function compactPlus(n: number): string {
 
 type StackPerson = MarqueeExpert;
 
-// A live avatar in the illustration (real photo, initials fallback), with an
-// optional coloured ring to echo the card's badge colour.
 function Avatar({ p, className, ring }: { p?: StackPerson; className: string; ring?: string }) {
   if (!p) return <span className={`rounded-full bg-black/[0.06] ${className}`} aria-hidden />;
   return (
@@ -47,8 +46,6 @@ function Avatar({ p, className, ring }: { p?: StackPerson; className: string; ri
   );
 }
 
-// Floating count badge: three overlapping live avatars + the count, with a
-// pointer tail aimed at the illustration. Pops in (spring) after the card.
 function CountBadge({
   n,
   color,
@@ -82,77 +79,62 @@ function CountBadge({
   );
 }
 
-// A faint "profile card" that peeks from behind the central illustration —
-// gives each card the layered depth of the reference. Optional live avatar.
+// A faint "profile card" peeking from behind the central illustration.
 function GhostCard({ className, avatar, lines = 2 }: { className: string; avatar?: StackPerson; lines?: number }) {
   return (
     <span
-      className={`absolute flex items-center gap-2 rounded-2xl border border-black/[0.03] bg-white p-2.5 shadow-[0_10px_28px_-16px_rgba(15,18,20,0.28)] ${className}`}
+      className={`absolute flex items-center gap-2 rounded-xl border border-black/[0.03] bg-white p-2 shadow-[0_10px_28px_-16px_rgba(15,18,20,0.28)] ${className}`}
       aria-hidden
     >
       {avatar ? (
-        <Avatar p={avatar} className="h-8 w-8" />
+        <Avatar p={avatar} className="h-7 w-7" />
       ) : (
-        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#0a3c34]/[0.08] text-[#0a3c34]">
-          <GraduationCap className="size-4" strokeWidth={1.8} />
+        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#0a3c34]/[0.08] text-[#0a3c34]">
+          <GraduationCap className="size-3.5" strokeWidth={1.8} />
         </span>
       )}
       <span className="flex flex-1 flex-col gap-1.5">
         {Array.from({ length: lines }).map((_, i) => (
-          <span
-            key={i}
-            className="h-1.5 rounded-full bg-black/[0.06]"
-            style={{ width: i === lines - 1 ? "55%" : "90%" }}
-          />
+          <span key={i} className="h-1.5 rounded-full bg-black/[0.06]" style={{ width: i === lines - 1 ? "55%" : "90%" }} />
         ))}
       </span>
     </span>
   );
 }
 
-// The three hero illustrations, layered to match the reference: ghost profile
-// cards behind a deep-green primary element (badge / chat bubble / search box),
-// carrying live avatars where the reference shows faces.
-function CardArt({
-  art,
-  people,
-  float,
-}: {
-  art: "alumni" | "chat" | "search";
-  people: StackPerson[];
-  float: string;
-}) {
-  const box = "relative flex items-center justify-center";
+// The three hero illustrations, sized to sit inside the card's grey top panel.
+function CardArt({ art, people, float }: { art: "alumni" | "chat" | "search"; people: StackPerson[]; float: string }) {
+  const box = "relative flex h-full w-full items-center justify-center";
   if (art === "alumni") {
     return (
-      <div className={`${box} h-[176px]`}>
-        <span className="absolute h-[104px] w-[86px] -translate-x-[52px] rotate-[-9deg] rounded-2xl bg-white shadow-[0_10px_28px_-16px_rgba(15,18,20,0.28)]" aria-hidden>
-          <span className="absolute inset-x-3 top-4 grid place-items-center">
-            <span className="grid size-8 place-items-center rounded-full bg-black/[0.05] text-black/25">
-              <GraduationCap className="size-4" strokeWidth={1.8} />
+      <div className={box}>
+        <span className="absolute h-[92px] w-[76px] -translate-x-[46px] rotate-[-9deg] rounded-xl bg-white shadow-[0_10px_28px_-16px_rgba(15,18,20,0.28)]" aria-hidden>
+          <span className="absolute inset-x-0 top-4 grid place-items-center">
+            <span className="grid size-7 place-items-center rounded-full bg-black/[0.05] text-black/25">
+              <GraduationCap className="size-3.5" strokeWidth={1.8} />
             </span>
           </span>
         </span>
-        <span className="absolute h-[104px] w-[86px] translate-x-[52px] rotate-[9deg] rounded-2xl bg-white shadow-[0_10px_28px_-16px_rgba(15,18,20,0.28)]" aria-hidden>
-          <span className="absolute inset-x-3 top-4 grid place-items-center">
-            <span className="grid size-8 place-items-center rounded-full bg-black/[0.05] text-black/25">
-              <GraduationCap className="size-4" strokeWidth={1.8} />
+        <span className="absolute h-[92px] w-[76px] translate-x-[46px] rotate-[9deg] rounded-xl bg-white shadow-[0_10px_28px_-16px_rgba(15,18,20,0.28)]" aria-hidden>
+          <span className="absolute inset-x-0 top-4 grid place-items-center">
+            <span className="grid size-7 place-items-center rounded-full bg-black/[0.05] text-black/25">
+              <GraduationCap className="size-3.5" strokeWidth={1.8} />
             </span>
           </span>
         </span>
-        <span className="tns-float relative grid size-[100px] place-items-center rounded-[26px] bg-[#0a3c34] text-white shadow-[0_18px_36px_-14px_rgba(10,60,52,0.6)]" style={{ animationDelay: float }}>
-          <GraduationCap className="size-11" strokeWidth={1.7} />
+        <span className="tns-float relative grid size-[88px] place-items-center rounded-[22px] bg-[#0a3c34] text-white shadow-[0_18px_36px_-14px_rgba(10,60,52,0.6)]" style={{ animationDelay: float }}>
+          <GraduationCap className="size-10" strokeWidth={1.7} />
         </span>
       </div>
     );
   }
   if (art === "chat") {
     return (
-      <div className={`${box} h-[196px]`}>
-        <GhostCard className="left-6 top-1 w-[150px] -rotate-6" avatar={people[1]} lines={2} />
-        <GhostCard className="bottom-2 right-4 w-[140px] rotate-3" avatar={people[2]} lines={2} />
-        <span className="tns-float relative flex w-[232px] items-center gap-3 rounded-3xl bg-[#0a3c34] p-3.5 shadow-[0_20px_40px_-16px_rgba(10,60,52,0.6)]" style={{ animationDelay: float }}>
-          <Avatar p={people[0]} className="h-11 w-11 shrink-0" ring="#e9439b" />
+      <div className={box}>
+        <GhostCard className="left-4 top-2 w-[128px] -rotate-6" avatar={people[1]} lines={2} />
+        <GhostCard className="bottom-3 right-3 w-[120px] rotate-3" avatar={people[2]} lines={2} />
+        <span className="tns-float relative flex w-[204px] items-center gap-2.5 rounded-2xl bg-[#0a3c34] p-3 shadow-[0_20px_40px_-16px_rgba(10,60,52,0.6)]" style={{ animationDelay: float }}>
+          <Avatar p={people[0]} className="h-10 w-10 shrink-0" ring="#e9439b" />
           <span className="flex flex-1 flex-col gap-2">
             <span className="h-2.5 w-full rounded-full bg-white/25" />
             <span className="h-2.5 w-2/3 rounded-full bg-white/20" />
@@ -162,16 +144,16 @@ function CardArt({
     );
   }
   return (
-    <div className={`${box} h-[176px]`}>
-      <GhostCard className="left-4 top-4 w-[120px] -rotate-6" lines={2} />
-      <GhostCard className="bottom-3 right-3 w-[120px] rotate-6" lines={3} />
-      <span className="tns-float relative flex w-[232px] items-center gap-3 rounded-3xl bg-[#0a3c34] p-4 shadow-[0_20px_40px_-16px_rgba(10,60,52,0.6)]" style={{ animationDelay: float }}>
+    <div className={box}>
+      <GhostCard className="left-3 top-4 w-[108px] -rotate-6" lines={2} />
+      <GhostCard className="bottom-3 right-2 w-[108px] rotate-6" lines={3} />
+      <span className="tns-float relative flex w-[204px] items-center gap-3 rounded-2xl bg-[#0a3c34] p-3.5 shadow-[0_20px_40px_-16px_rgba(10,60,52,0.6)]" style={{ animationDelay: float }}>
         <span className="flex flex-1 flex-col gap-2">
           <span className="h-2.5 w-full rounded-full bg-white/25" />
           <span className="h-2.5 w-3/4 rounded-full bg-white/20" />
           <span className="h-2.5 w-1/2 rounded-full bg-white/15" />
         </span>
-        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white text-[#0a3c34] shadow-inner">
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-[#0a3c34] shadow-inner">
           <Search className="size-5" strokeWidth={2.6} />
         </span>
       </span>
@@ -202,10 +184,10 @@ export default async function DiscoverPage() {
       href: "/people",
       art: "alumni" as const,
       badge: { n: compactPlus(counts.alumni), color: "#39bde8" },
-      position: "-bottom-3 start-5",
+      position: "-bottom-3 start-4",
       tail: "-top-1 right-6",
       people: stackFor(0),
-      featured: false,
+      raised: false,
       rise: "0.35s",
       pop: "0.85s",
       float: "0s",
@@ -216,10 +198,10 @@ export default async function DiscoverPage() {
       href: "/people",
       art: "chat" as const,
       badge: { n: compactPlus(counts.qfTalents), color: "#e9439b" },
-      position: "-top-3 end-6",
+      position: "-top-3 end-5",
       tail: "-bottom-1 left-8",
       people: stackFor(1),
-      featured: true,
+      raised: true,
       rise: "0.45s",
       pop: "0.95s",
       float: "0.6s",
@@ -230,10 +212,10 @@ export default async function DiscoverPage() {
       href: "/directory",
       art: "search" as const,
       badge: { n: compactPlus(counts.external), color: "#72c91e" },
-      position: "-bottom-3 end-6",
+      position: "-bottom-3 end-5",
       tail: "-top-1 left-8",
       people: stackFor(2),
-      featured: false,
+      raised: false,
       rise: "0.55s",
       pop: "1.05s",
       float: "1s",
@@ -241,16 +223,30 @@ export default async function DiscoverPage() {
   ];
 
   return (
-    <div
-      className="tns-hero -mx-6 -my-6 overflow-hidden"
-      style={{ fontFamily: "var(--font-inter), Inter, sans-serif" }}
-    >
-      {/* Hero */}
-      <section className="px-6 pt-12 pb-12 text-center">
+    <div className="tns-hero -mx-6 -my-6" style={{ fontFamily: "var(--font-inter), Inter, sans-serif" }}>
+      {/* Hero — two-tone dotted background: lighter above, slightly greyer behind
+          the cards, with a soft transition between them. */}
+      <section className="relative isolate overflow-hidden px-6 pt-12 pb-14 text-center">
+        <div
+          className="pointer-events-none absolute inset-0 -z-20"
+          style={{
+            background:
+              "linear-gradient(180deg,#fbfbfc 0%,#fafafb 38%,#f2f2f3 64%,#ececed 100%)",
+          }}
+          aria-hidden
+        />
+        <div
+          className="pointer-events-none absolute inset-0 -z-10"
+          style={{
+            backgroundImage: "radial-gradient(rgba(17,17,17,0.05) 1px, transparent 1.5px)",
+            backgroundSize: "18px 18px",
+          }}
+          aria-hidden
+        />
+
         <h1 className="tns-rise mx-auto max-w-[820px] text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.06] font-extrabold tracking-[-0.04em] text-[#111111]" style={{ animationDelay: "0.05s" }}>
           Discover Qatar Foundation&rsquo;s{" "}
-          <span className="relative isolate inline-block whitespace-nowrap px-2 pb-1">
-            {/* Rough mint brush stroke behind the words; "paints" in on load. */}
+          <span className="relative isolate inline-block px-2 pb-1 whitespace-nowrap">
             <span className="tns-draw absolute inset-0 -z-10" aria-hidden>
               <svg viewBox="0 0 340 84" preserveAspectRatio="none" className="h-full w-full">
                 <path
@@ -267,20 +263,19 @@ export default async function DiscoverPage() {
           research and technology
         </p>
 
-        {/* Category cards */}
-        <div className="mx-auto mt-16 grid max-w-5xl items-center gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Category cards — equal size, grey top panel, middle card raised. */}
+        <div className="mx-auto mt-16 grid max-w-[1120px] grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:items-start">
           {cards.map((c) => (
-            <div key={c.key} className="tns-rise" style={{ animationDelay: c.rise }}>
+            <div key={c.key} className={`tns-rise ${c.raised ? "lg:-mt-[22px]" : ""}`} style={{ animationDelay: c.rise }}>
               <Link
                 href={c.href}
-                className={`group relative block rounded-[28px] border border-black/[0.04] bg-white text-left transition-transform duration-300 hover:-translate-y-1.5 ${
-                  c.featured
-                    ? "p-7 shadow-[0_30px_70px_-30px_rgba(15,48,40,0.32)]"
-                    : "p-6 shadow-[0_18px_45px_rgba(15,18,20,0.07)]"
-                }`}
+                className="group relative block h-[300px] rounded-[28px] border border-black/[0.05] bg-white text-left shadow-[0_18px_45px_-20px_rgba(15,18,20,0.16)] transition-transform duration-300 hover:-translate-y-1.5"
               >
+                {/* Grey visual panel */}
                 <div className="relative">
-                  <CardArt art={c.art} people={c.people} float={c.float} />
+                  <div className="h-[190px] overflow-hidden rounded-t-[27px] bg-[#f1f2f1] ring-1 ring-inset ring-black/[0.035]">
+                    <CardArt art={c.art} people={c.people} float={c.float} />
+                  </div>
                   <CountBadge
                     n={c.badge.n}
                     color={c.badge.color}
@@ -290,38 +285,21 @@ export default async function DiscoverPage() {
                     delay={c.pop}
                   />
                 </div>
-                <h3 className="mt-5 text-[22px] leading-[1.2] font-bold text-[#111111]">{c.title}</h3>
-                <p className="mt-1.5 text-[15px] leading-[1.5] text-[#8d9096]">
-                  Thousands of experts, projects, facilities, and resources
-                </p>
+                {/* White content */}
+                <div className="px-5 pt-4">
+                  <h3 className="text-[20px] leading-[1.2] font-bold text-[#111111]">{c.title}</h3>
+                  <p className="mt-1.5 text-[14px] leading-[1.5] text-[#8d9096]">
+                    Thousands of experts, projects, facilities, and resources
+                  </p>
+                </div>
               </Link>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Expertise — live taxonomy, white band */}
-      {expertise.length > 0 && (
-        <section className="border-y border-[color:var(--border)] bg-white">
-          <div className="mx-auto max-w-6xl px-6 py-9">
-            <div className="mb-5 flex items-center gap-2 text-[15px] font-semibold text-[#111111]">
-              Expertise
-              <ChevronUp className="h-4 w-4 text-[#8d9096]" aria-hidden />
-            </div>
-            <div className="flex flex-wrap gap-3.5">
-              {expertise.map((e) => (
-                <Link
-                  key={e.id}
-                  href={`/directory?q=${encodeURIComponent(e.name)}`}
-                  className="inline-flex h-[42px] items-center rounded-full border border-[color:var(--border)] bg-white px-[22px] text-[16px] text-[#85888f] transition-colors hover:border-[#0a3c34]/40 hover:text-[#0a3c34]"
-                >
-                  {e.name}
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      {/* Expertise — rising globe with orbiting labels + inline skills reveal */}
+      <ExpertiseExplorer expertise={expertise} />
 
       {/* Experts across the network — live carousel (3 at a time) */}
       <section className="px-6 pt-12 pb-6">

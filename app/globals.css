@@ -1184,6 +1184,56 @@
   }
 }
 
+/* QF expertise globe (client concept): a slowly spinning dotted sphere, gently
+   swaying orbit of category labels, drifting orbit rings, and floating
+   particles. Scoped to tns; disabled under reduced motion (globe renders
+   static). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-surface="tns"] .tns-globe-spin {
+    animation: tns-globe-spin 46s linear infinite;
+  }
+  [data-surface="tns"] .tns-orbit {
+    animation: tns-orbit-sway 44s ease-in-out infinite;
+  }
+  [data-surface="tns"] .tns-orbit-ring {
+    animation: tns-orbit-ring 60s linear infinite;
+    transform-origin: 50% 50%;
+  }
+  [data-surface="tns"] .tns-particle {
+    animation: tns-particle 7s ease-in-out infinite;
+  }
+}
+@keyframes tns-globe-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes tns-orbit-sway {
+  0%,
+  100% {
+    transform: rotate(-13deg);
+  }
+  50% {
+    transform: rotate(13deg);
+  }
+}
+@keyframes tns-orbit-ring {
+  to {
+    transform: translateX(-50%) rotate(360deg);
+  }
+}
+@keyframes tns-particle {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translateY(-14px);
+    opacity: 0.9;
+  }
+}
+
 /* ---- Scope tabs: underlined (glass/editorial) vs pale-pill (cobalt) ---- */
 [data-surface="glass"] .xp-scope,
 [data-surface="editorial"] .xp-scope {

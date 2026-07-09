@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { GraduationCap, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { getSessionContext } from "@/lib/auth/session";
 import {
   discoverCounts,
@@ -89,8 +89,8 @@ function GhostCard({ className, avatar, lines = 2 }: { className: string; avatar
       {avatar ? (
         <Avatar p={avatar} className="h-7 w-7" />
       ) : (
-        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#0a3c34]/[0.08] text-[#0a3c34]">
-          <GraduationCap className="size-3.5" strokeWidth={1.8} />
+        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#0a3c34]/[0.08] text-[#0a3c34]/70">
+          <GraduateGlyph className="size-4" />
         </span>
       )}
       <span className="flex flex-1 flex-col gap-1.5">
@@ -102,28 +102,34 @@ function GhostCard({ className, avatar, lines = 2 }: { className: string; avatar
   );
 }
 
+// A graduate: mortarboard + tassel over a head and shoulders. Filled, so it
+// reads white on the green tile and as a faint silhouette on the ID cards
+// (matching the client reference).
+function GraduateGlyph({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 48 48" fill="currentColor" className={className} aria-hidden>
+      <path d="M24 7 L43 13 L24 19 L5 13 Z" />
+      <path d="M40.6 13.6 V19 a1.4 1.4 0 1 1-2.8 0 v-3.8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="24" cy="26" r="5.6" />
+      <path d="M12.5 42 c0-6 5.2-9 11.5-9 s11.5 3 11.5 9 z" />
+    </svg>
+  );
+}
+
 // The three hero illustrations, sized to sit inside the card's grey top panel.
 function CardArt({ art, people, float }: { art: "alumni" | "chat" | "search"; people: StackPerson[]; float: string }) {
   const box = "relative flex h-full w-full items-center justify-center";
   if (art === "alumni") {
     return (
       <div className={box}>
-        <span className="absolute h-[92px] w-[76px] -translate-x-[46px] rotate-[-9deg] rounded-xl bg-white shadow-[0_10px_28px_-16px_rgba(15,18,20,0.28)]" aria-hidden>
-          <span className="absolute inset-x-0 top-4 grid place-items-center">
-            <span className="grid size-7 place-items-center rounded-full bg-black/[0.05] text-black/25">
-              <GraduationCap className="size-3.5" strokeWidth={1.8} />
-            </span>
-          </span>
+        <span className="absolute grid h-[96px] w-[74px] -translate-x-[46px] rotate-[-9deg] place-items-center rounded-xl bg-white shadow-[0_10px_28px_-16px_rgba(15,18,20,0.28)]" aria-hidden>
+          <GraduateGlyph className="h-11 w-11 text-black/[0.12]" />
         </span>
-        <span className="absolute h-[92px] w-[76px] translate-x-[46px] rotate-[9deg] rounded-xl bg-white shadow-[0_10px_28px_-16px_rgba(15,18,20,0.28)]" aria-hidden>
-          <span className="absolute inset-x-0 top-4 grid place-items-center">
-            <span className="grid size-7 place-items-center rounded-full bg-black/[0.05] text-black/25">
-              <GraduationCap className="size-3.5" strokeWidth={1.8} />
-            </span>
-          </span>
+        <span className="absolute grid h-[96px] w-[74px] translate-x-[46px] rotate-[9deg] place-items-center rounded-xl bg-white shadow-[0_10px_28px_-16px_rgba(15,18,20,0.28)]" aria-hidden>
+          <GraduateGlyph className="h-11 w-11 text-black/[0.12]" />
         </span>
-        <span className="tns-float relative grid size-[88px] place-items-center rounded-[22px] bg-[#0a3c34] text-white shadow-[0_18px_36px_-14px_rgba(10,60,52,0.6)]" style={{ animationDelay: float }}>
-          <GraduationCap className="size-10" strokeWidth={1.7} />
+        <span className="tns-float relative grid size-[92px] place-items-center rounded-[22px] bg-[#0a3c34] text-white shadow-[0_18px_36px_-14px_rgba(10,60,52,0.6)]" style={{ animationDelay: float }}>
+          <GraduateGlyph className="h-[46px] w-[46px]" />
         </span>
       </div>
     );
@@ -226,20 +232,29 @@ export default async function DiscoverPage() {
     <div className="tns-hero -mx-6 -my-6" style={{ fontFamily: "var(--font-inter), Inter, sans-serif" }}>
       {/* Hero — two-tone dotted background: lighter above, slightly greyer behind
           the cards, with a soft transition between them. */}
-      <section className="relative isolate overflow-hidden px-6 pt-12 pb-14 text-center">
+      <section className="relative isolate px-6 pt-12 pb-14 text-center">
+        {/* One continuous full-bleed light surface: spans the viewport and runs
+            up behind the transparent nav so the top of the page reads as a
+            single dotted plane (no boxed panel), then fades into the page
+            surface below the cards. */}
         <div
-          className="pointer-events-none absolute inset-0 -z-20"
+          className="pointer-events-none absolute left-1/2 -z-20 w-screen -translate-x-1/2"
           style={{
-            background:
-              "linear-gradient(180deg,#fbfbfc 0%,#fafafb 38%,#f2f2f3 64%,#ececed 100%)",
+            top: "-140px",
+            bottom: "-24px",
+            background: "linear-gradient(180deg,#f7f8fa 0%,#f6f7f9 54%,rgba(246,247,249,0) 100%)",
           }}
           aria-hidden
         />
         <div
-          className="pointer-events-none absolute inset-0 -z-10"
+          className="pointer-events-none absolute left-1/2 -z-10 w-screen -translate-x-1/2"
           style={{
+            top: "-140px",
+            bottom: "-24px",
             backgroundImage: "radial-gradient(rgba(17,17,17,0.05) 1px, transparent 1.5px)",
             backgroundSize: "18px 18px",
+            maskImage: "linear-gradient(180deg,#000 0%,#000 54%,transparent 100%)",
+            WebkitMaskImage: "linear-gradient(180deg,#000 0%,#000 54%,transparent 100%)",
           }}
           aria-hidden
         />

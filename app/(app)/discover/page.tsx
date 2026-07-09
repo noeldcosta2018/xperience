@@ -241,8 +241,8 @@ export default async function DiscoverPage() {
           className="pointer-events-none absolute left-1/2 -z-20 w-screen -translate-x-1/2"
           style={{
             top: "-140px",
-            bottom: "-24px",
-            background: "linear-gradient(180deg,#f7f8fa 0%,#f6f7f9 54%,rgba(246,247,249,0) 100%)",
+            bottom: "0px",
+            background: "linear-gradient(180deg,#f7f8fa,#f5f6f8)",
           }}
           aria-hidden
         />
@@ -250,11 +250,9 @@ export default async function DiscoverPage() {
           className="pointer-events-none absolute left-1/2 -z-10 w-screen -translate-x-1/2"
           style={{
             top: "-140px",
-            bottom: "-24px",
+            bottom: "0px",
             backgroundImage: "radial-gradient(rgba(17,17,17,0.05) 1px, transparent 1.5px)",
             backgroundSize: "18px 18px",
-            maskImage: "linear-gradient(180deg,#000 0%,#000 54%,transparent 100%)",
-            WebkitMaskImage: "linear-gradient(180deg,#000 0%,#000 54%,transparent 100%)",
           }}
           aria-hidden
         />

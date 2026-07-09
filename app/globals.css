@@ -1234,6 +1234,34 @@
   }
 }
 
+/* Expertise labels orbit the globe clockwise; each label's text counter-rotates
+   at the same rate so it stays upright and readable. Disabled under reduced
+   motion (labels rest across the top arc, still visible). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-surface="tns"] .tns-lblring {
+    animation: tns-lblspin 42s linear infinite;
+  }
+  [data-surface="tns"] .tns-lblcounter {
+    animation: tns-lblspin-rev 42s linear infinite;
+  }
+}
+@keyframes tns-lblspin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes tns-lblspin-rev {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
 /* ---- Scope tabs: underlined (glass/editorial) vs pale-pill (cobalt) ---- */
 [data-surface="glass"] .xp-scope,
 [data-surface="editorial"] .xp-scope {

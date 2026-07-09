@@ -5,146 +5,184 @@ import Link from "next/link";
 import { ChevronDown, Users } from "lucide-react";
 
 // The five orbiting expertise areas (client concept — NOT database-driven).
+// Ordered left-to-right across the top arc; AI sits at top centre.
 const ORBIT_LABELS = [
-  "PRECISION HEALTH",
-  "EDUCATION",
-  "ARTIFICIAL INTELLIGENCE",
-  "SUSTAINABILITY & CLIMATE",
-  "SOCIAL PROGRESS",
+  { text: "SUSTAINABILITY & CLIMATE", angle: -66 },
+  { text: "PRECISION HEALTH", angle: -34 },
+  { text: "ARTIFICIAL INTELLIGENCE", angle: 0 },
+  { text: "EDUCATION", angle: 34 },
+  { text: "SOCIAL PROGRESS", angle: 66 },
 ];
 
-// Deterministic front-hemisphere dot texture for the globe (mint, faint).
-// Values are rounded so server and client render byte-identical attribute
-// strings (raw doubles serialize differently and trip a hydration mismatch).
+const ORBIT_R = 530; // label orbit radius (px)
+
+// Deterministic front-hemisphere dot texture (rounded so SSR/CSR match).
 function globeDots() {
-  const R = 392;
-  const cx = 410;
-  const cy = 410;
-  const r3 = (v: number) => Math.round(v * 1000) / 1000;
+  const R = 468;
+  const c = 500;
+  const r2 = (v: number) => Math.round(v * 100) / 100;
   const dots: { x: number; y: number; o: number }[] = [];
-  for (let lat = -84; lat <= 84; lat += 6) {
+  for (let lat = -82; lat <= 82; lat += 5) {
     const rad = (lat * Math.PI) / 180;
     const y = R * Math.sin(rad);
     const rowR = R * Math.cos(rad);
-    const count = Math.max(10, Math.round((rowR / R) * 60));
+    const count = Math.max(14, Math.round((rowR / R) * 84));
     for (let i = 0; i < count; i++) {
       const lon = (i / count) * 2 * Math.PI;
       const front = Math.cos(lon);
-      if (front < -0.1) continue;
-      dots.push({ x: r3(cx + rowR * Math.sin(lon)), y: r3(cy + y), o: r3(0.12 + 0.34 * Math.max(0, front)) });
+      if (front < -0.08) continue;
+      dots.push({ x: r2(c + rowR * Math.sin(lon)), y: r2(c + y), o: r2(0.14 + 0.34 * Math.max(0, front)) });
     }
   }
   return dots;
 }
 
-// The QF expertise section: a rising dotted globe with slowly orbiting category
-// labels, an "Explore by expertise" toggle, and the full (database-driven)
-// skills list revealed inline underneath. Recreated in CSS/SVG per the concept.
+// A small deterministic network (nodes + connecting lines) laid over the sphere.
+const NODES = [
+  [500, 120], [640, 200], [760, 330], [820, 500], [700, 640],
+  [560, 720], [400, 700], [280, 560], [250, 380], [360, 230],
+  [500, 420], [610, 470], [430, 520],
+] as const;
+const LINKS = [
+  [0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 0],
+  [10, 1], [10, 3], [10, 9], [11, 2], [11, 4], [12, 6], [12, 8], [10, 11], [10, 12],
+] as const;
+
+// A translucent mint data-globe recreated in SVG (no image asset). Slowly spins.
+function DataGlobe() {
+  const dots = globeDots();
+  return (
+    <svg viewBox="0 0 1000 1000" className="h-full w-full" aria-hidden>
+      <defs>
+        <radialGradient id="tns-sphere" cx="42%" cy="34%" r="72%">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="46%" stopColor="#e8f7f0" />
+          <stop offset="100%" stopColor="#cdeee0" />
+        </radialGradient>
+        <radialGradient id="tns-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#44d7ac" stopOpacity="0.22" />
+          <stop offset="70%" stopColor="#44d7ac" stopOpacity="0.05" />
+          <stop offset="100%" stopColor="#44d7ac" stopOpacity="0" />
+        </radialGradient>
+        <clipPath id="tns-sphere-clip">
+          <circle cx="500" cy="500" r="470" />
+        </clipPath>
+      </defs>
+
+      {/* soft glow halo */}
+      <circle cx="500" cy="500" r="500" fill="url(#tns-glow)" />
+      {/* sphere body */}
+      <circle cx="500" cy="500" r="470" fill="url(#tns-sphere)" fillOpacity="0.9" />
+      <circle cx="500" cy="500" r="470" fill="none" stroke="#1f8f6e" strokeOpacity="0.16" />
+
+      <g clipPath="url(#tns-sphere-clip)">
+        {/* latitude lines (static) */}
+        {[-330, -170, 0, 170, 330].map((dy, i) => (
+          <ellipse key={i} cx="500" cy={500 + dy} rx={Math.sqrt(Math.max(1, 470 * 470 - dy * dy))} ry="26" fill="none" stroke="#1f8f6e" strokeOpacity="0.09" />
+        ))}
+        {/* spinning group: dot texture + longitude lines */}
+        <g className="tns-globe-spin" style={{ transformOrigin: "500px 500px" }}>
+          {dots.map((d, i) => (
+            <circle key={i} cx={d.x} cy={d.y} r="2.1" fill="#1f8f6e" fillOpacity={d.o} />
+          ))}
+          {[110, 260, 400].map((rx, i) => (
+            <ellipse key={i} cx="500" cy="500" rx={rx} ry="470" fill="none" stroke="#1f8f6e" strokeOpacity="0.08" />
+          ))}
+        </g>
+        {/* network overlay (static, faint) */}
+        <g stroke="#1f8f6e" strokeOpacity="0.16" strokeWidth="1">
+          {LINKS.map(([a, b], i) => (
+            <line key={i} x1={NODES[a][0]} y1={NODES[a][1]} x2={NODES[b][0]} y2={NODES[b][1]} />
+          ))}
+        </g>
+        {NODES.map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r={i % 3 === 0 ? 4 : 2.6} fill="#1f8f6e" fillOpacity="0.5" />
+        ))}
+        {/* top light bloom */}
+        <ellipse cx="430" cy="300" rx="230" ry="150" fill="#ffffff" fillOpacity="0.35" />
+      </g>
+    </svg>
+  );
+}
+
+// The QF expertise section: a huge mint data-globe rising from below on the
+// page's own surface (no white box), with five expertise labels orbiting
+// clockwise, and the full database-driven skills list revealed inline.
 export function ExpertiseExplorer({ expertise }: { expertise: { id: string; name: string }[] }) {
   const [open, setOpen] = useState(false);
-  const dots = globeDots();
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-white via-[#f6faf8] to-[#eef5f1] pt-10 pb-4">
+    <div className="relative">
+      {/* Continuous page surface (full-bleed light + dots + mint glow) — no box */}
+      <div
+        className="pointer-events-none absolute left-1/2 top-[-40px] -z-20 h-[720px] w-screen -translate-x-1/2"
+        style={{
+          background: "linear-gradient(180deg,#f6f7f9 0%,#f6f7f9 62%,rgba(246,247,249,0) 100%)",
+        }}
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute left-1/2 top-[-40px] -z-10 h-[720px] w-screen -translate-x-1/2"
+        style={{
+          backgroundImage: "radial-gradient(rgba(17,17,17,0.05) 1px, transparent 1.5px)",
+          backgroundSize: "18px 18px",
+          maskImage: "linear-gradient(180deg,#000 0%,#000 62%,transparent 100%)",
+          WebkitMaskImage: "linear-gradient(180deg,#000 0%,#000 62%,transparent 100%)",
+        }}
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute left-1/2 top-[-40px] -z-10 h-[720px] w-screen -translate-x-1/2"
+        style={{ background: "radial-gradient(circle at 50% 72%, rgba(68,215,172,0.20), transparent 46%)" }}
+        aria-hidden
+      />
+
       {/* Explore toggle */}
-      <div className="relative z-20 flex justify-center">
+      <div className="relative z-20 flex justify-center pt-8">
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          className="inline-flex h-[54px] items-center gap-2.5 rounded-full border border-black/[0.04] bg-white px-7 text-[13px] font-bold tracking-[0.14em] text-[#111111] uppercase shadow-[0_10px_30px_-10px_rgba(15,18,20,0.22)] transition-transform hover:-translate-y-0.5"
+          className="inline-flex h-[58px] items-center gap-3 rounded-full bg-white px-[42px] text-[15px] font-extrabold tracking-[0.20em] text-[#111111] uppercase shadow-[0_18px_42px_rgba(15,18,20,0.10)] transition-transform hover:-translate-y-0.5"
         >
-          <Users className="h-4 w-4 text-[#39bde8]" aria-hidden />
+          <Users className="h-[18px] w-[18px] text-[#39bde8]" aria-hidden />
           {open ? "Hide expertise" : "Explore by expertise"}
         </button>
       </div>
 
-      {/* Globe + orbiting labels */}
-      <div className="relative mx-auto h-[430px] w-full max-w-[1120px]">
-        {/* thin orbit rings */}
-        <svg
-          viewBox="0 0 820 820"
-          className="tns-orbit-ring absolute top-[118px] left-1/2 h-[820px] w-[820px] -translate-x-1/2"
-          aria-hidden
-        >
-          <ellipse cx="410" cy="410" rx="404" ry="150" fill="none" stroke="#1f8f6e" strokeOpacity="0.14" />
-          <ellipse cx="410" cy="410" rx="404" ry="300" fill="none" stroke="#1f8f6e" strokeOpacity="0.1" />
-        </svg>
-
-        {/* dotted globe (rises from below the fold) */}
-        <svg
-          viewBox="0 0 820 820"
-          className="absolute top-[118px] left-1/2 h-[820px] w-[820px] -translate-x-1/2"
-          aria-hidden
-        >
-          <defs>
-            <radialGradient id="tns-globe-fill" cx="42%" cy="34%" r="70%">
-              <stop offset="0%" stopColor="#eafaf3" />
-              <stop offset="60%" stopColor="#d7f2e6" />
-              <stop offset="100%" stopColor="#c3e9d7" />
-            </radialGradient>
-            <clipPath id="tns-globe-clip">
-              <circle cx="410" cy="410" r="394" />
-            </clipPath>
-          </defs>
-          <circle cx="410" cy="410" r="394" fill="url(#tns-globe-fill)" fillOpacity="0.55" />
-          <circle cx="410" cy="410" r="394" fill="none" stroke="#1f8f6e" strokeOpacity="0.14" />
-          <g clipPath="url(#tns-globe-clip)">
-            <g className="tns-globe-spin" style={{ transformOrigin: "410px 410px" }}>
-              {dots.map((d, i) => (
-                <circle key={i} cx={d.x} cy={d.y} r="1.8" fill="#1f8f6e" fillOpacity={d.o} />
-              ))}
-              {/* meridian lines for a subtle rotating-globe read */}
-              {[80, 200, 320].map((rx, i) => (
-                <ellipse key={i} cx="410" cy="410" rx={rx} ry="394" fill="none" stroke="#1f8f6e" strokeOpacity="0.09" />
-              ))}
-            </g>
-            <line x1="16" y1="410" x2="804" y2="410" stroke="#1f8f6e" strokeOpacity="0.08" />
-          </g>
-        </svg>
-
-        {/* floating particles */}
-        {[
-          { left: "24%", top: "42%", d: "0s" },
-          { left: "72%", top: "34%", d: "1.5s" },
-          { left: "38%", top: "22%", d: "3s" },
-          { left: "62%", top: "52%", d: "2.2s" },
-          { left: "50%", top: "16%", d: "0.8s" },
-        ].map((p, i) => (
-          <span
-            key={i}
-            className="tns-particle absolute h-1.5 w-1.5 rounded-full bg-[#1f8f6e]/40"
-            style={{ left: p.left, top: p.top, animationDelay: p.d }}
-            aria-hidden
-          />
-        ))}
-
-        {/* orbiting category labels: a ring centred on the globe centre, gently
-            swaying so all five stay in the visible upper arc. */}
-        <div className="tns-orbit pointer-events-none absolute left-1/2 top-[528px] h-0 w-0" aria-hidden>
-          {ORBIT_LABELS.map((label, i) => {
-            const angle = -70 + (140 / (ORBIT_LABELS.length - 1)) * i; // -70..70 across the top
-            return (
-              <span
-                key={label}
-                className="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full border border-black/[0.04] bg-white px-4 py-2 text-[12px] font-bold tracking-[0.08em] whitespace-nowrap text-[#7a7e84] uppercase shadow-[0_8px_22px_-10px_rgba(15,18,20,0.25)]"
-                style={{ transform: `rotate(${angle}deg) translateY(-445px) rotate(0deg)` }}
+      {/* Globe stage: crops the huge globe rising from below and its orbit */}
+      <div className="relative h-[540px] overflow-hidden">
+        <div className="absolute bottom-[-660px] left-1/2 h-[1200px] w-[1200px] -translate-x-1/2">
+          <DataGlobe />
+          {/* clockwise label orbit centred on the globe centre */}
+          <div className="tns-lblring absolute inset-0">
+            {ORBIT_LABELS.map((l) => (
+              <div
+                key={l.text}
+                className="absolute left-1/2 top-1/2"
+                style={{ transform: `translate(-50%,-50%) rotate(${l.angle}deg) translateY(-${ORBIT_R}px)` }}
               >
-                {label}
-              </span>
-            );
-          })}
+                <div className="tns-lblcounter">
+                  <div style={{ transform: `rotate(${-l.angle}deg)` }}>
+                    <span className="inline-block rounded-full border border-[#e8eae8] bg-white px-7 py-3.5 text-[15px] font-extrabold tracking-[0.08em] whitespace-nowrap text-[#7e8288] uppercase shadow-[0_14px_34px_rgba(15,18,20,0.10)]">
+                      {l.text}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
       {/* Expandable skills — revealed inline, database-driven */}
       <div
-        className="grid transition-[grid-template-rows] duration-500 ease-out"
+        className="relative z-10 grid transition-[grid-template-rows] duration-500 ease-out"
         style={{ gridTemplateRows: open ? "1fr" : "0fr" }}
       >
         <div className="overflow-hidden">
           <div
-            className={`mx-auto mt-6 max-w-6xl rounded-t-[28px] border-t border-[color:var(--border)] bg-white px-6 py-9 transition-opacity duration-500 sm:px-9 ${
+            className={`mx-auto mt-4 max-w-6xl rounded-[28px] border border-[color:var(--border)] bg-white px-6 py-9 transition-opacity duration-500 sm:px-9 ${
               open ? "opacity-100" : "opacity-0"
             }`}
           >
@@ -158,7 +196,7 @@ export function ExpertiseExplorer({ expertise }: { expertise: { id: string; name
                   key={e.id}
                   href={`/directory?q=${encodeURIComponent(e.name)}`}
                   tabIndex={open ? 0 : -1}
-                  className="inline-flex h-[54px] items-center rounded-full border border-[#e4e5e2] bg-white px-6 text-[18px] text-[#777b82] transition-colors hover:border-[#0a3c34]/40 hover:text-[#0a3c34]"
+                  className="inline-flex h-[54px] items-center rounded-full border border-[#e4e5e2] bg-white px-7 text-[18px] text-[#777b82] transition-colors hover:border-[#0a3c34]/40 hover:text-[#0a3c34]"
                 >
                   {e.name}
                 </Link>
@@ -167,6 +205,6 @@ export function ExpertiseExplorer({ expertise }: { expertise: { id: string; name
           </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }
